@@ -1,47 +1,55 @@
 export const meta = {
   name: 'sync-upstream-implement',
-  description: 'Implement approved upstream-sync changes, run deterministic build + consistency gates, then >=2 mandatory independent review passes. Ends at local commits — never pushes.',
+  description: 'Build every approved upstream-sync finding in small serial groups, prove each capability exists, translate, run gates, then >=2 independent review passes. Ends at local commits, never pushes.',
   phases: [
-    { title: 'Implement', detail: 'one implementer, commits per group, shared working tree' },
+    { title: 'Implement', detail: 'serial implementers, one small group of findings each, shared working tree' },
+    { title: 'Parity check', detail: 'read-only: is every capability of every finding really in the code? gaps go back to an implementer' },
+    { title: 'Translate', detail: 'new strings into every language the app ships' },
     { title: 'Version bookkeeping', detail: 'checkout submodule then regen commit map (ordering as code)' },
-    { title: 'Build gates', detail: 'assembleDebug, detekt, iOS link, check' },
+    { title: 'Build gates', detail: 'assembleDebug, detekt and lint-job scripts, browser UI, iOS, check' },
     { title: 'Consistency asserts', detail: 'sha-prefix, HEAD==commit, map-has-pin, landedDate<=synced' },
     { title: 'Independent review', detail: '>=2 stateless passes, CONFIRMED vs PLAUSIBLE, iteration-capped' },
-    { title: 'Test plan', detail: 'user-testable behaviors, split Android / iOS / compat' },
+    { title: 'Test plan', detail: 'one row per capability, for the device-test workflow' },
   ],
 }
 
-// ---------------------------------------------------------------------------
-// WF2 — IMPLEMENT + VERIFY + REVIEW.  Invoked by the sync-upstream skill AFTER the
-// human approval gate. Runs in the SHARED working tree (no worktree isolation) so
-// implement -> verify -> fix operate on the same branch; mutation is sequential,
-// only the read-only review agents fan out.
+// Invoked by the sync-upstream skill once the divergence questions are answered. Runs in the SHARED
+// working tree, so implement -> verify -> fix see the same branch: mutation is sequential, only
+// read-only agents and per-language translators fan out.
 //
-// HARD RULE: this script contains NO `git push` / `gh pr create`, and its agents
-// are told never to run them. It ends at local commits. Device testing + push
-// authorization live in the skill's main loop, never here.
+// HARD RULE: no agent pushes or opens a pull request. The run ends at local commits.
 //
 // args = {
-//   approvedItems: [...]   // human-approved, scoped change list (findings + any direction notes)
+//   items:         [{id, title, area, kind, capabilities (count)}]   findings to build
+//   findingsDir:   absolute path holding <id>.json for each item
+//   decisions:     [{id, decision}]   the user's answers on divergences
 //   mode:          'sync' | 'audit'
 //   targetMode:    'release' | 'rc' | 'partial'
 //   targetCommit:  full SHA
-//   baseVersion:   e.g. "0.8.7"
-//   anchorTag:     e.g. "v0.8.7"   (UPSTREAM_VERSION tag= for partial; the target tag for release/rc)
-//   targetTag:     e.g. "v0.8.8" or "v0.8.8-rc1" (release/rc only; null for partial)
-//   sha8:          first 8 chars of targetCommit (partial only)
-//   bumpVersion:   boolean  // FALSE in audit mode — the pin does not move
-//   branchName:    e.g. "chore/sync-upstream-v0.8.8" | "chore/sync-upstream-dev-6c97a7f4"
-//                  |     "chore/sync-upstream-audit-6c97a7f4"
-//   skillDir, artifactsDir, reportPath
+//   baseVersion, anchorTag, targetTag (release/rc only), sha8 (partial only)
+//   bumpVersion:   FALSE in audit mode (the pin does not move) and for later waves of one sync
+//   createBranch:  FALSE when branchName already exists (later waves)
+//   branchName, skillDir, artifactsDir, reportPath
+//   locales:       values-* directory names to translate into; [] skips the phase
 // }
-// ---------------------------------------------------------------------------
 
-const A = args || {}
+const A = typeof args === 'string' ? JSON.parse(args) : (args || {})
+for (const k of ['items', 'findingsDir', 'mode', 'targetMode', 'targetCommit', 'branchName', 'skillDir', 'reportPath']) {
+  if (!A[k]) throw new Error(`sync-upstream-implement: args.${k} is required`)
+}
+const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v)
+const ITEMS = parse(A.items)
+const DECISIONS = parse(A.decisions) || []
+const LOCALES = parse(A.locales) || []
+if (!ITEMS.length) throw new Error('sync-upstream-implement: args.items is empty')
 
-// Every agent below starts cold. "Switchboard upstream sync" on its own reads as though upstream
-// were also called Switchboard — the old product name happened to carry the backend's identity for
-// free, and the rename took that away. State the relationship once, explicitly, per prompt.
+async function must(prompt, opts) {
+  const r = await agent(prompt, opts)
+  if (!r) throw new Error(`${opts.label} returned nothing (usually a usage limit). Resume this run with resumeFromRunId.`)
+  return r
+}
+
+// Agents start cold, and nothing in the name says that Switchboard is the client and LibreChat the server.
 const CONTEXT = `CONTEXT: Switchboard is a third-party native mobile client for LibreChat.
 "Upstream" always means the official LibreChat server repo (LibreChat-AI/LibreChat), vendored
 read-only at ./upstream. Switchboard is the client, never the upstream.`
@@ -50,86 +58,213 @@ const MAX_BUILD_FIX_ROUNDS = 3
 const MAX_REVIEW_ROUNDS = 4
 const REVIEW_ROLES = ['reviewer', 'auditor']
 
+const GATE = { type: 'string', enum: ['pass', 'fail', 'not-run'] }
 const BUILD_SCHEMA = {
   type: 'object',
   properties: {
-    assembleDebug: { type: 'boolean' }, detekt: { type: 'boolean' },
-    iosLink: { type: 'boolean' }, check: { type: 'boolean' },
-    errors: { type: 'string', description: 'concatenated failing output, empty if all pass' },
+    assembleDebug: GATE, lint: GATE, web: GATE, ios: GATE, check: GATE,
+    iosHow: { type: 'string', description: 'linked, type-checked only, or why it did not run' },
+    errors: { type: 'string', description: 'failing output, empty if all pass' },
   },
-  required: ['assembleDebug', 'detekt', 'iosLink', 'check'],
+  required: ['assembleDebug', 'lint', 'web', 'ios', 'check', 'iosHow'],
 }
 
 async function runBuildGates(round) {
-  return agent(
+  return must(
     `${CONTEXT}
 
-Run the four build gates for the Switchboard sync branch, IN ORDER, and report each pass/fail.
-Do NOT use --ignore-failures. Repo root is CWD.
-1. ./gradlew assembleDebug                                    (Android compiles)
-2. ./gradlew detekt                                           (static analysis, ALL source sets)
-3. ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64      (catches iosMain compile errors assembleDebug skips)
-4. ./gradlew check                                            (unit tests for touched modules)
-Capture the failing output for any gate that fails into "errors". Do not fix anything — just report.`,
+Run the build gates for the Switchboard sync branch, IN ORDER, and report each. Do NOT use
+--ignore-failures. Repo root is CWD. Don't fix anything. Give Gradle calls a 600000 ms timeout.
+1. assembleDebug: ./gradlew assembleDebug
+2. lint: every step of the Lint job in .github/workflows/ci.yml (read it): the vendored-asset, F-Droid listing
+   and Kotlin/Native test-name scripts as well as ./gradlew detekt :app:lint
+3. web: ./gradlew -Plibrechat.web=true compileUiWasm
+4. ios: on macOS, ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64. Elsewhere, run
+   ~/.local/share/switchboard/ioscheck.sh "$(git rev-parse HEAD)" if that script exists (it compiles iosMain against stubs; go by
+   "BUILD SUCCESSFUL" in its output, not the exit code) and set iosHow to "type-checked only". With
+   neither, ios is "not-run".
+5. check: ./gradlew check
+"not-run" is only for a gate this machine cannot run. Put the failing output into errors, cut to what matters.`,
     { label: `build-gates:${round}`, phase: 'Build gates', schema: BUILD_SCHEMA }
   )
 }
 
 function gatesGreen(b) {
-  return b && b.assembleDebug && b.detekt && b.iosLink && b.check
+  return ['assembleDebug', 'lint', 'web', 'check'].every((k) => b[k] === 'pass') && b.ios !== 'fail'
 }
 
 phase('Implement')
 
-await agent(
-  `${CONTEXT}
+// Small groups keep each agent's context short. Keep them serial: they share one working tree.
+const MAX_GROUP_ITEMS = 6
+const MAX_GROUP_CAPABILITIES = 15
+const groups = []
+for (const area of [...new Set(ITEMS.map((i) => i.area))]) {
+  let cur = null
+  for (const item of ITEMS.filter((i) => i.area === area)) {
+    const size = Math.max(1, item.capabilities || 0)
+    if (!cur || cur.items.length >= MAX_GROUP_ITEMS || cur.size + size > MAX_GROUP_CAPABILITIES) {
+      cur = { area, items: [], size: 0 }
+      groups.push(cur)
+    }
+    cur.items.push(item)
+    cur.size += size
+  }
+}
+groups.forEach((g, i) => { g.name = `${i + 1}-${g.area}` })
+log(`${ITEMS.length} findings in ${groups.length} groups`)
 
-You are the implementer for a Switchboard upstream ${A.mode}. Repo root is CWD. Read the root
-CLAUDE.md, ${A.skillDir}/reference/android-architecture.md, and each touched module's CLAUDE.md before editing.
+const itemList = (items) => items.map((i) => {
+  const d = DECISIONS.find((x) => x.id === i.id)
+  return `- ${A.findingsDir}/${i.id}.json: ${i.title}${d ? `\n  The user decided: ${d.decision}` : ''}`
+}).join('\n')
 
-Create the branch first:  git checkout -b ${A.branchName}   (off current HEAD).
+const RULES = `Read the root CLAUDE.md, ${A.skillDir}/reference/android-architecture.md, and each touched module's CLAUDE.md
+before editing.
 
-CONVENTIONS (this project uses KOIN, not Hilt):
+- Build ALL of each finding. Its capabilities list is the definition of done: every entry that is "missing" or
+  "partial" gets built, on Android and iOS. Being large, optional, off by default or for some roles only is no reason to
+  leave one out, and neither is "a follow-up can do it".
+- A capability is only blocked when the server has no route for it or a platform makes it impossible. Then report it as
+  blocked with the evidence; never quietly narrow it.
+- The web client at the target commit is the reference for behaviour (git -C upstream show ${A.targetCommit}:<path>). Fit it to
+  the app's own patterns and components; for a design choice the finding leaves open, take the closest match to the web.
 - safeApiCall for all repository network calls; UDF: UI -> ViewModel -> Repository -> API/Room.
 - Koin DI: viewModelOf(::X)/singleOf(::X)/factoryOf(::X) in feature/*/di and core/*/di; koinViewModel() in
-  Composables; register new modules in the shared Koin module list. Never hiltViewModel()/@HiltViewModel.
-- @Serializable data classes in core/model; Ktor client patterns in core/network.
-- KMP: for every touched module, update BOTH src/commonMain AND src/iosMain (and androidMain when relevant).
-  expect in commonMain REQUIRES actual in every target. The approved items carry an iosMainCoverage flag —
-  honor it.
-- Apply the version gate exactly as each item specifies (isCompatibleOrNewer vs supportsFeature+landedDate).
-- Build what the item needs, with the smallest change that matches the web client's behaviour. Handle
-  an edge case when a user on a supported server reaches it in normal use, or when it loses data, leaks
-  a credential or strands the session; not cases the web client itself ignores.
-- Comments: only a present-tense rule a plausible edit would break, one or two lines. No history and no
-  "upstream changed X in #N" narration (that goes in the commit message). Add to a module CLAUDE.md only
-  a rule that governs many files, stated once; DISCOVERY.md gets the endpoint facts, not the story.
-- Tests: add cases to the class's existing test file; a new test file only for a new class.
+  Composables; register new modules in the shared Koin module list.
+- @Serializable data classes in core/model; Ktor client patterns in core/network; stateless UI in feature/<x>/ui.
+- KMP: update commonMain AND iosMain (and androidMain when relevant). An expect needs an actual in every target,
+  wasmJs included for the modules CLAUDE.md names.
+- Apply each finding's gateForm exactly, and keep a row in VERSION_GATES.md for every gated code path (with the landing commit
+  and landedDate for supportsFeature gates).
+- Handle an edge case when a user on a supported server reaches it in normal use, or when it loses data, leaks a credential
+  or strands the session.
+- Comments: only a present-tense rule a plausible edit would break, one or two lines. No history and no "upstream changed X
+  in #N" (that goes in the commit message). DISCOVERY.md gets endpoint facts.
+- Tests: add cases to the class's existing test file; a new test file only for a new class. No commas or other
+  characters Kotlin/Native rejects in commonTest names (scripts/check-native-test-names.py).
+- Commit per logical group with conventional-commit subjects, no attribution lines.
+HARD RULE: never git push and never gh pr create.`
 
-APPROVED ITEMS (implement each; do not add unapproved scope):
-${JSON.stringify(A.approvedItems)}
+const BUILT = {
+  type: 'object',
+  properties: {
+    items: { type: 'array', items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string', enum: ['built', 'partial', 'blocked'] },
+        blocked: { type: 'array', items: { type: 'string' }, description: 'capability id and evidence' },
+        notes: { type: 'string' },
+      },
+      required: ['id', 'status', 'blocked'],
+    } },
+  },
+  required: ['items'],
+}
 
-Commit per logical group with conventional-commit subjects (e.g. "feat(chat): render SUMMARY blocks").
-Commit locally only.
+if (A.createBranch !== false) {
+  await must(`Create the branch ${A.branchName} off the current HEAD (git checkout -b ${A.branchName}) and confirm it is checked out and the
+tree is clean. If it already exists, check it out instead. Report the branch and HEAD.`, { label: 'branch', phase: 'Implement' })
+}
 
-HARD RULE: do NOT run git push, git push -u, or gh pr create. Ever. The branch stays local.
+const blocked = []
+for (const g of groups) {
+  const r = await must(`${CONTEXT}
 
-Report the full list of files created/modified grouped by module.`,
-  { label: 'implement', phase: 'Implement' }
-)
+You are the implementer for one group of findings in a Switchboard upstream ${A.mode}. Repo root is CWD, branch ${A.branchName}.
+Earlier groups are already committed (git log); build on them.
+
+${RULES}
+
+FINDINGS (read each file in full):
+${itemList(g.items)}
+
+Before you finish, compile what you touched and run its unit tests, then go through every capability once more and check
+it is reachable in the UI. Report each finding.`, { label: `implement:${g.name}`, phase: 'Implement', schema: BUILT })
+  for (const i of r.items) blocked.push(...i.blocked.map((b) => ({ id: i.id, blocked: b })))
+}
+
+phase('Parity check')
+const PARITY = {
+  type: 'object',
+  properties: {
+    gaps: { type: 'array', items: {
+      type: 'object',
+      properties: { id: { type: 'string' }, capability: { type: 'string' }, missing: { type: 'string' } },
+      required: ['id', 'capability', 'missing'],
+    } },
+  },
+  required: ['gaps'],
+}
+const parityCheck = (gs, round) => parallel(gs.map((g) => () => must(`${CONTEXT}
+
+You check whether upstream features were really built. You didn't build them and you edit nothing. Branch ${A.branchName}.
+FINDINGS (read each file in full):
+${itemList(g.items)}
+
+For every finding, and for every entry in its capabilities, trace the code from what the user taps to the request and back:
+the entry point is on a screen people reach, the action calls the endpoint with the right shape, the result and the
+refusals are shown, and both platforms have it. A decoded field nobody reads, a button without an action, a dialog
+nobody opens and a string nobody shows are gaps. So is a finding with no capabilities whose change isn't in the code.
+Also compare with the web client at ${A.targetCommit}: a capability the list forgot is a gap too.
+The implementers reported these as impossible; include one as a gap if you can show it isn't:
+${JSON.stringify(blocked.filter((b) => g.items.some((i) => i.id === b.id)))}
+Return only gaps, each with what exactly is missing.`,
+{ label: `parity:${g.name}${round ? `:r${round}` : ''}`, phase: 'Parity check', schema: PARITY }).then((r) => ({ g, gaps: r.gaps }))))
+
+let unbuilt = []
+let open = groups
+for (let round = 0; round < 3; round++) {
+  const res = await parityCheck(open, round)
+  if (res.some((r) => !r)) throw new Error('sync-upstream-implement: a parity check failed. Resume this run with resumeFromRunId.')
+  const failing = res.filter((r) => r.gaps.length)
+  unbuilt = failing.flatMap((r) => r.gaps)
+  log(`parity check ${round + 1}: ${unbuilt.length} gaps in ${failing.length} groups`)
+  if (!failing.length || round === 2) break
+  for (const { g, gaps } of failing) {
+    await must(`${CONTEXT}
+
+A check found parts of these findings that were not built. Build them now, on branch ${A.branchName}. Repo root is CWD.
+GAPS: ${JSON.stringify(gaps)}
+FINDINGS (for context):
+${itemList(g.items)}
+
+${RULES}
+
+Compile and test what you touched, commit, and report each finding.`,
+    { label: `complete:${g.name}:r${round + 1}`, phase: 'Parity check', schema: BUILT })
+  }
+  open = failing.map((r) => r.g)
+}
+
+if (LOCALES.length) {
+  phase('Translate')
+  const batches = []
+  for (let i = 0; i < LOCALES.length; i += 4) batches.push(LOCALES.slice(i, i + 4))
+  const done = await parallel(batches.map((b, i) => () => must(`${CONTEXT}
+
+Translate the app's new and reworded English strings on branch ${A.branchName} into: ${b.join(', ')}. Repo root is CWD.
+Find them with git diff over composeResources/values/ since the branch point, and with scripts/i18n-coverage.py --json for keys
+missing from your languages. Read the existing translations in each file first and keep their terms, tone and form of
+address; keep placeholders, escapes and plural categories intact. Edit only the strings files of your languages. Don't commit:
+other agents are editing the other languages. Finish with scripts/i18n-coverage.py clean for your languages.`,
+  { label: `translate:${i + 1}`, phase: 'Translate' })))
+  if (done.some((r) => !r)) throw new Error('sync-upstream-implement: a translation agent failed. Resume this run with resumeFromRunId.')
+  await must(`On branch ${A.branchName}, run scripts/i18n-coverage.py --summary, check git status shows only strings files, and commit them as
+"chore(i18n): translate the new upstream strings" with no attribution lines. Never push.`, { label: 'translate:commit', phase: 'Translate' })
+}
 
 if (A.bumpVersion) {
   // Ordering-as-code: submodule checkout MUST precede commit-map regen (the map is
   // keyed off the new pin). Two sequential agents make the order structural.
   phase('Version bookkeeping')
-  await agent(
+  await must(
     `${CONTEXT}
 
 Version bookkeeping for the Switchboard ${A.targetMode} sync (base ${A.baseVersion},
 target commit ${A.targetCommit}). Repo root is CWD. Do these IN ORDER:
-1. Set backendTargetVersion in version.properties to the mode-correct form:
-   release -> "${A.baseVersion}"   rc -> "${A.targetTag ? A.targetTag.replace(/^v/, '') : A.baseVersion}"
-   partial -> "${A.baseVersion}+dev.${A.sha8}"
+1. Set backendTargetVersion in version.properties to "${A.targetMode === 'partial' ? `${A.baseVersion}+dev.${A.sha8}` : A.targetTag ? A.targetTag.replace(/^v/, '') : A.baseVersion}".
 2. Advance the submodule:  cd upstream && git checkout ${A.targetCommit}   (detached HEAD).
 3. Rewrite UPSTREAM_VERSION (keep its comment block):
      tag=${A.targetMode === 'partial' ? A.anchorTag : (A.targetTag || A.anchorTag)}
@@ -145,7 +280,7 @@ Commit these as a "chore(sync): advance backend target to ..." commit. Do NOT re
 (next step). Do NOT push.`,
     { label: 'bookkeeping', phase: 'Version bookkeeping' }
   )
-  await agent(
+  await must(
     `Regenerate the baked commit->version table AFTER the submodule checkout (it is keyed off the new pin):
   ./gradlew :core:common:generateBackendCommitMap
 Then commit the regenerated core/common/src/commonMain/.../generated/BackendCommitMap.kt as
@@ -154,14 +289,14 @@ ${A.targetCommit}. Do NOT push.`,
     { label: 'regen-commitmap', phase: 'Version bookkeeping' }
   )
 } else {
-  log('Audit mode: pin does not move — skipping version bookkeeping (version.properties / UPSTREAM_VERSION / submodule / commit map unchanged)')
+  log('The pin does not move in this run: skipping version bookkeeping (version.properties / UPSTREAM_VERSION / submodule / commit map unchanged)')
 }
 
 phase('Build gates')
 let build = await runBuildGates(0)
 
 phase('Consistency asserts')
-const consistency = await agent(
+const checkConsistency = (round) => must(
   `${CONTEXT}
 
 Run version-consistency checks for the Switchboard ${A.mode} and report each as a pass/fail boolean.
@@ -172,13 +307,17 @@ Repo root is CWD. ${A.bumpVersion
   - mapHasPin:    BackendCommitMap.kt contains the first 12 chars of ${A.targetCommit} (same check release.yml runs)
   - readmeMatches: README badge/note upper bound matches ${A.targetMode === 'partial' ? `"${A.anchorTag} +dev"` : (A.targetTag || A.anchorTag)}
   - gatesDated:   every supportsFeature row in VERSION_GATES.md cites a landedDate <= the synced commit's UTC date`
+    : A.mode === 'sync' ? `This is a later wave of a sync whose version bump is already on the branch. Assert:
+  - pinAtTarget:  UPSTREAM_VERSION commit= and (cd upstream && git rev-parse HEAD) both equal ${A.targetCommit}
+  - mapHasPin:    BackendCommitMap.kt contains the first 12 chars of ${A.targetCommit}
+  - gatesDated:   every supportsFeature row in VERSION_GATES.md cites a landedDate <= the synced commit's UTC date`
     : `This was an AUDIT (pin must NOT have moved) — assert the pin is UNCHANGED:
   - pinUnchanged: UPSTREAM_VERSION commit= still equals ${A.targetCommit} AND (cd upstream && git rev-parse HEAD) equals it
   - versionUnchanged: version.properties backendTargetVersion is unchanged from before the audit
   - mapUnchanged: BackendCommitMap.kt was not regenerated (git diff shows no change to it)
   - gatesDated:   any NEW supportsFeature row added by an audit fix cites a landedDate <= the pin's UTC date`}
 Return one boolean per named check plus a "failures" string describing any that failed.`,
-  { label: 'consistency', phase: 'Consistency asserts', schema: {
+  { label: `consistency:${round}`, phase: 'Consistency asserts', schema: {
     type: 'object',
     properties: {
       ok: { type: 'boolean' },
@@ -188,25 +327,25 @@ Return one boolean per named check plus a "failures" string describing any that 
   } }
 )
 
+let consistency = await checkConsistency(0)
 let buildRound = 0
 while ((!gatesGreen(build) || !consistency.ok) && buildRound < MAX_BUILD_FIX_ROUNDS) {
   buildRound++
-  await agent(
+  await must(
     `Fix these failures on the sync branch, then stop (do not push). Repo root is CWD.
 BUILD: ${JSON.stringify(build)}
 CONSISTENCY: ${JSON.stringify(consistency)}
-For an iOS-link failure with Android passing, audit the iosMain source sets of the affected modules
+For an iOS failure with Android passing, audit the iosMain source sets of the affected modules
 (missing actual for a commonMain expect is the usual cause). Commit the fixes.`,
     { label: `build-fix:${buildRound}`, phase: 'Build gates' }
   )
   build = await runBuildGates(buildRound)
+  if (!consistency.ok) consistency = await checkConsistency(buildRound)
 }
 
 phase('Independent review')
-// >=2 mandatory passes. Every agent() is stateless, so independence is structural
-// (a reviewer literally cannot have seen the prior pass). Only CONFIRMED issues force
-// another round; PLAUSIBLE are surfaced but don't block. Capped to avoid the flip-flop
-// loop documented in project memory (the 9-round STT A->B->A RCA).
+// Agents are stateless, so each pass is independent. Only CONFIRMED issues force another round, and rounds are
+// capped: reviewers can disagree with each other's fixes forever.
 const REVIEW_SCHEMA = {
   type: 'object',
   properties: {
@@ -235,7 +374,7 @@ let reviewRound = 0
 let confirmedOpen = true
 while (reviewRound < MAX_REVIEW_ROUNDS && (reviewRound < REVIEW_ROLES.length || confirmedOpen)) {
   const role = REVIEW_ROLES[reviewRound % REVIEW_ROLES.length]
-  const r = await agent(
+  const r = await must(
     `${CONTEXT}
 
 You are an INDEPENDENT ${role} for a Switchboard upstream ${A.mode}. You have NOT seen any prior
@@ -244,7 +383,10 @@ Read the approved discovery report at ${A.reportPath} and compare it against the
 (git diff/log against the branch point).
 
 Hunt for:
-- Scope creep beyond approved items.
+- Parts of the findings below that aren't built, or can't be reached in the UI. Judge only these: the report's other findings
+  belong to other waves, and a decision by the user overrides the finding.
+${itemList(ITEMS)}
+- Changes that belong to no finding.
 - Backward-compat regressions on older-server paths (a bare final-version gate that should be rc1/supportsFeature).
 - iOS-vs-Android SSE shape divergence; missing iosMain actuals for touched commonMain expects.
 - Missing/incorrect version gates around new endpoints (wrong landedDate, wrong first-line).
@@ -252,7 +394,7 @@ Hunt for:
 - Over-building: state, jobs, flags or branches for cases no user on a supported server reaches; a new
   test file where the class's existing one would do; comments or CLAUDE.md text narrating history
   instead of stating a rule. The fix for these is deletion.
-${A.bumpVersion ? '' : '- AUDIT: any change that moved the pin / version (it must not have).'}
+${A.mode !== 'audit' ? '' : '- AUDIT: any change that moved the pin / version (it must not have).'}
 
 Classify each issue: CONFIRMED (you verified it is real and wrong) vs PLAUSIBLE (suspected, not proven).
 A defect is CONFIRMED only if a user on a supported server reaches it in normal use, or it crashes, loses
@@ -266,10 +408,10 @@ Do NOT fix anything. Return clean=true only if there are zero CONFIRMED issues.`
   confirmedOpen = confirmed.length > 0
   if (confirmedOpen) {
     log(`${role} pass ${reviewRound}: ${confirmed.length} CONFIRMED issue(s) → dispatching fix`)
-    await agent(
+    await must(
       `Fix these CONFIRMED review issues on branch ${A.branchName}, then stop (do not push). Repo root is CWD.
 Fix each scenario with the smallest change that closes it, not its hypothetical neighbours; fix an
-over-building issue by deleting code. Add tests to the class's existing test file. No comment narrating
+over-building issue by deleting code, never by removing a capability a finding lists. Add tests to the class's existing test file. No comment narrating
 the fix. Commit the fixes with a clear subject. CONFIRMED ISSUES:\n${JSON.stringify(confirmed)}`,
       { label: `review-fix:${reviewRound}`, phase: 'Independent review' }
     )
@@ -281,21 +423,31 @@ the fix. Commit the fixes with a clear subject. CONFIRMED ISSUES:\n${JSON.string
 const reviewClean = reviewPasses.length >= REVIEW_ROLES.length && !confirmedOpen
 
 phase('Test plan')
-const testPlan = await agent(
+const testPlan = await must(
   `${CONTEXT}
 
-Author the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is CWD.
-Read the approved report at ${A.reportPath} and the branch diff. Produce concrete user-testable behaviors,
-split into three lists: android, ios, and compat (older-server / version-gate behavior — e.g. "feature X is
-HIDDEN on a v0.8.6 server, visible on the target"). Be specific enough to walk without re-reading the diff.`,
+Write the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is CWD.
+Read these findings and the branch diff:
+${itemList(ITEMS)}
+One row per capability a user can observe, plus rows for older servers (a gated feature is HIDDEN there and nothing
+breaks) and for what this branch could have broken nearby. For a removal, the row checks that the user still gets
+the OUTCOME ("the gauge shows when a chat opens"), not only that the old call is gone. Say what to do and what to see,
+so that a tester needs neither the diff nor this report. server is "target" or an older version; platform is
+android, ios or both; needs lists setup beyond a signed-in user (a flag, a second user, a WebView version).`,
   { label: 'test-plan', phase: 'Test plan', schema: {
     type: 'object',
     properties: {
-      android: { type: 'array', items: { type: 'string' } },
-      ios: { type: 'array', items: { type: 'string' } },
-      compat: { type: 'array', items: { type: 'string' } },
+      rows: { type: 'array', items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' }, finding: { type: 'string' }, area: { type: 'string' }, server: { type: 'string' },
+          platform: { type: 'string', enum: ['android', 'ios', 'both'] },
+          do: { type: 'string' }, expect: { type: 'string' }, needs: { type: 'string' },
+        },
+        required: ['id', 'finding', 'area', 'server', 'platform', 'do', 'expect'],
+      } },
     },
-    required: ['android', 'ios', 'compat'],
+    required: ['rows'],
   } }
 )
 
@@ -303,11 +455,13 @@ return {
   branchName: A.branchName,
   mode: A.mode,
   bumpVersion: !!A.bumpVersion,
+  blocked,
+  unbuilt,
   buildResults: build,
   buildGreen: gatesGreen(build),
   consistency,
   reviewPasses,
   reviewClean,
   unresolvedConfirmed: confirmedOpen,
-  testPlan,
+  testPlan: testPlan.rows,
 }

@@ -130,7 +130,7 @@ repository glue, platform code and each screen's stateful entry point, and depen
 - **`upstream/`** — Git submodule of the [official LibreChat repo](https://github.com/LibreChat-AI/LibreChat). Read-only reference for API and web app parity. Do not modify.
 - **`UPSTREAM_VERSION`** — Tracks which official tag/commit this mobile build is based on. Updated by the `/sync-upstream` skill.
 - **`backendTargetVersion`** (root `version.properties`) — single source of truth for the targeted backend; must match the tag in `UPSTREAM_VERSION` (without `v` prefix). A core/common Gradle task code-generates `BackendVersion.SUPPORTED_BACKEND_VERSION` from it, and `release.yml` reads it for release notes. Edit the property, not the constant.
-- **`/sync-upstream`** — Claude Code skill to diff upstream releases, identify gaps, propose changes, and implement them with user approval. Uses Agent Teams (investigator, android-expert, implementer, verifier).
+- **`/sync-upstream`** — Claude Code skill to bring the app to a newer upstream version. `scripts/sync-coverage.py` makes discovery account for every changed file, UI string and commit; everything a web client user can reach gets built, and the user is asked only where Switchboard and upstream diverge. What a sync leaves unbuilt goes into `.claude/skills/sync-upstream/reference/open-gaps.json`, which the next sync reads.
 - **`scripts/web-assets.json`** — registry of the third-party JavaScript the artifact/diagram/math
   WebViews execute (KaTeX, mermaid, marked, highlight.js, Tailwind, Babel, React, and the npm
   modules React artifacts may import, bundled from `scripts/artifact-modules/`). All of it is

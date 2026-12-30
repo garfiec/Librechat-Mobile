@@ -1,274 +1,243 @@
 ---
 name: sync-upstream
 description: >
-  Sync the Switchboard client with a newer official LibreChat server version —
-  a stable release, a release candidate, or a PARTIAL sync up to an untagged upstream
-  commit (e.g. current dev HEAD). If the client is ALREADY at the target commit, runs
-  an AUDIT of the last synced delta to catch anything that was missed. Coordinates two
-  dynamic workflows (discovery, implementation) around human decision gates.
-allowed-tools: Bash, Read, Glob, Grep, Write, Edit, WebFetch, WebSearch, Workflow, AskUserQuestion
-argument-hint: "[target] (stable tag | rc tag | branch dev/main | commit SHA; add 'audit' or '--full' to force/ widen an audit; defaults to latest stable)"
+  Sync the Switchboard client with a newer official LibreChat server version: a stable release, a
+  release candidate, or a PARTIAL sync up to an untagged upstream commit (e.g. current dev HEAD). If
+  the client is ALREADY at the target commit, runs an AUDIT of the last synced delta to catch
+  anything that was missed. Accounts for every changed file, UI string and commit, builds everything
+  upstream offers, and asks the user only where Switchboard and upstream truly diverge. Coordinates
+  three dynamic workflows (discovery, implementation, device test).
+allowed-tools: Bash, Read, Glob, Grep, Write, Edit, WebFetch, WebSearch, Workflow, AskUserQuestion, Skill, ListAgents, SendMessage
+argument-hint: "[target] (stable tag | rc tag | branch dev/main | commit SHA; add 'audit' or '--full' to force/ widen an audit; defaults to the newest tag, else dev HEAD)"
 ---
 
 # Sync Upstream
 
-Synchronize the Switchboard app with a newer version of the official LibreChat server.
+Bring the Switchboard app to a newer version of the official LibreChat server.
 
-**You are the coordinator.** You run the lightweight deterministic work yourself with `Bash`
-(prereqs, target/mode resolution, final consistency asserts) and own the three human decision
-points. All heavy parallel work is delegated to **two dynamic workflows** — you never read or
-write app code yourself.
+You are the coordinator: you run the deterministic steps with `Bash`, launch the workflows, and own
+the seams. Apart from what is left after the last device-test round, you don't read or write app code yourself.
 
 ```
-[you]  0. Prereqs + resolve target + detect mode          (Bash — fail loud on ambiguity)
-  │
-[WF1]  1. sync-upstream-discovery   — parallel multi-angle sweep → converged findings
-  │
-[you]  2. HITL INTERVIEW            — the one real gate: target + scope + direction   (AskUserQuestion)
-  │
-[WF2]  3. sync-upstream-implement   — implement → build+consistency gates → ≥2 independent review passes
-  │
-[you]  4. TEST + PUSH TAIL          — present test plan, facilitate device testing, hold the push gate
+[you]  0. Prereqs, target, mode, coverage inventory     (Bash; stop on a broken baseline)
+[WF1]  1. sync-upstream-discovery   every changed file, string and commit gets a disposition
+[you]  2. DIVERGENCE QUESTIONS      only where Switchboard and upstream differ; often none
+[WF2]  3. sync-upstream-implement   build all of it → parity check → translate → gates → review
+[WF3]  4. sync-upstream-devtest     emulator, small batches, two fix rounds at most
+[you]  5. Report, ledger, push gate
 ```
 
-Two workflows do the work; you hold the seams. **A workflow cannot pause to ask the user** — that
-is exactly why the target choice, the proposal approval, and the no-push/device-test boundary live
-in your main loop *between* invocations, never inside a script.
+## Two rules that decide everything else
 
-## Two modes
+**Build everything.** The app ports all of upstream that a signed-in user of the web client can see, use
+or be affected by, whatever its size, flag or role. That is settled: never ask what to include, how far a
+feature should go, whether to defer something, how to split the work, or whether to translate or
+reconcile mirrors. The answer is always all of it. Out of scope is only what the `SCOPE` text in
+`sync-upstream-discovery.js` names: server internals no client can observe, web page looks with
+unchanged behaviour, and routes no web client screen uses. Those are listed in the report, not asked about.
 
-Resolve these before anything else (Phase 0), because they change the whole run:
+**Ask only about divergence.** A question is allowed when building upstream's version would change or
+remove something Switchboard does differently on purpose, or when a platform or project rule rules out
+upstream's way and the alternatives differ in what the user gets. WF1 returns these as `divergences`,
+already challenged. Everything else you decide yourself: take the closest match to the web client
+that fits the app, and say so in the report. Two things aren't questions but do stop you: a broken baseline
+(Phase 0) and the push gate (Phase 5).
+
+## Modes
 
 | Mode | Trigger | Goal | Version bookkeeping |
 |------|---------|------|---------------------|
-| **sync** | resolved target commit ≠ current pin | absorb new upstream changes | advances (version.properties, UPSTREAM_VERSION, submodule, commit map) |
-| **audit** | resolved target commit **==** current pin (or `audit` in `$ARGUMENTS`) | re-check that the LAST synced delta was fully/correctly absorbed — find misses | **none — the pin does not move** |
+| **sync** | target commit ≠ current pin | absorb the range | advances (version.properties, UPSTREAM_VERSION, submodule, commit map) |
+| **audit** | target commit **==** pin, or `audit` in `$ARGUMENTS` | find what earlier syncs missed or half built | **none, the pin does not move** |
 
-Audit's default range is the **last synced delta** (`previous pin → current pin`), recovered from
-`UPSTREAM_VERSION`'s own git history. `--full` widens it to full-pin reconciliation.
+Audit's default range is the last synced delta (previous pin → current pin), from `UPSTREAM_VERSION`'s git
+history. `--full` widens it to an older pin: the one the user names, else five pins back.
 
-## Target Modes (sync)
-
-| Mode | Target looks like | `backendTargetVersion` | UPSTREAM_VERSION | Gating strategy |
+| Target | Looks like | `backendTargetVersion` | UPSTREAM_VERSION | Gating |
 |------|-------------------|------------------------|------------------|-----------------|
-| **release** | `v0.8.8` (default: latest stable tag) | `0.8.8` | `tag=v0.8.8`, `commit=<tag commit>` | `isCompatibleOrNewer(version, "0.8.8-rc1")` |
+| **release** | `v0.8.8` | `0.8.8` | `tag=v0.8.8`, `commit=<tag commit>` | `isCompatibleOrNewer(version, "0.8.8-rc1")` |
 | **rc** | `v0.8.8-rc1` | `0.8.8-rc1` | `tag=v0.8.8-rc1`, `commit=<tag commit>` | `isCompatibleOrNewer(version, "0.8.8-rc1")` |
 | **partial** | `dev`, `main`, or a SHA | `<base>+dev.<sha8>` | `tag=<last v-tag at/before commit>`, `commit=<target SHA>` | `supportsFeature(detected, "<next-rc-line>", landedDate)` |
 
-Shared invariants: the **diff base is always `commit=` from `UPSTREAM_VERSION`** (never `tag=`);
-`BackendVersion.parse()` handles all three forms; a later sync from a partial baseline is normal.
+The **diff base is always `commit=` from `UPSTREAM_VERSION`** (never `tag=`); `BackendVersion.parse()` handles
+all three forms; a later sync from a partial baseline is normal.
 
 ---
 
-## Phase 0 — Prereqs, target & mode (you, with Bash)
+## Phase 0: Prereqs, target, inventory
 
-Working directory is already the mobile repo root — do **not** `cd` elsewhere; rely on relative paths.
-Fail LOUD on any ambiguity below — never guess a baseline or target for the user.
+Use relative paths from the repo root.
 
-1. **Submodule.** `git submodule status`. If `upstream/` missing:
-   `git submodule add https://github.com/LibreChat-AI/LibreChat.git upstream && git submodule update --init`.
-2. **Version file.** `cat UPSTREAM_VERSION`. If missing, create from `version.properties`
-   `backendTargetVersion` + submodule HEAD (`tag=v<version>`, `commit=<HEAD>`, `date=$(date +%Y-%m-%d)`).
-3. **Clean tree.** `git status --porcelain`. If dirty → **ask the user** to commit/stash; wait.
-4. **Baseline consistency** (compute, then apply — a partial/rc baseline is NOT an inconsistency):
-   - `X.Y.Z+dev.<sha8>` → `<sha8>` must be a prefix of `commit=`; verify the sha, not tag equality.
-   - `X.Y.Z-rcN` / plain `X.Y.Z` → must equal `tag=` without `v`.
-   - Always: submodule HEAD must equal `commit=`.
-   - On failure → **ask the user** which state is the true baseline; wait. Never auto-pick.
-5. **Fetch + resolve target.** `cd upstream && git fetch origin --tags && git fetch origin dev main`.
-   Resolve `$ARGUMENTS` (see Target Modes) to a full `{target_commit}`:
-   - none → newest stable tag (exclude `-rc/-beta/-alpha`), but still enumerate newer rc tags and how
-     far `dev`/`main` are ahead (`git rev-list --count {base_commit}..origin/dev`) for the interview.
-   - tag (stable or rc) → that tag; never silently drop an rc the user named.
-   - branch/SHA → **partial**; `{base_version}` from `git show {sha}:package.json`,
-     `{anchor_tag}` = `git describe --tags --abbrev=0 --match "v[0-9]*" {sha}`
-     (`--match` is required — upstream also tags Helm charts like `chart-2.0.7`).
-6. **Detect mode.** If `{target_commit}` == `commit=` (submodule HEAD) **or** `$ARGUMENTS` contains
-   `audit` → **audit mode**; the audit base is the previous `commit=` from
-   `git log -p --format=%H -- UPSTREAM_VERSION` (or full-pin if `--full`). Else **sync mode**.
-   If sync mode and no newer tags AND branch heads == base → tell the user "already up to date" and
-   offer an audit instead of stopping.
-7. **Artifacts dir.** `mkdir -p .claude/sync-upstream/artifacts`.
-8. **Mirrored constants.** `scripts/check-mirrors.py --from {base_commit} --to {target_commit} --diff`
-   Some upstream values are never served over the API, so the client hardcodes a copy — which
-   providers take documents natively, which MIME types the parser extracts, which feedback reasons
-   the write route accepts. These drift **silently**: nothing fails to decode, nothing errors, the
-   app just makes worse decisions as it ages, so the ordinary diff sweep reads them as inert
-   constant edits and defers them. **Exit 1** means at least one moved; the output names the Kotlin
-   file to reconcile. **Exit 2 is not drift** — it is a fatal (empty submodule, unresolvable
-   revision, bad registry); fix the setup and re-run rather than reporting it as a finding.
-   Carry every DRIFT and `??` row into the Phase 2 interview as its own item — a `??` means upstream
-   renamed or deleted the symbol, so the registry entry is wrong either way.
-   The `artifact-*` rows are a different kind of mirror: what a React artifact may `import`
-   (web's Sandpack dependencies, the shadcn components and their mount paths, the libraries the
-   artifact prompt advertises). The client side is vendored JavaScript, not Kotlin, so they are
-   reconciled with **`/update-web-assets`** (re-pin in `scripts/artifact-modules/package.json`,
-   move the shadcn source URLs to the new commit, `--sync`), not by WF2's implementers. Also move
-   those URLs when `UPSTREAM_VERSION` moves, even if the rows are `ok`: the shadcn-ui bundle's
-   version is the upstream commit its sources came from. See `reference/upstream-paths.md`,
-   "Artifact runtime dependencies".
-   Registry: `scripts/mirrors.json`. Adding a mirror to the codebase means adding an entry there in
-   the same PR.
-9. **Client transport contract.** `packages/chat/src/core/` (`@librechat/chat`, upstream #16964)
-   is upstream's typed `ChatTransport` (`types.ts`: send/reconnect/abort/status/resume/steer/queue,
-   result variants, refusal codes, `generationProtocolVersion`) plus its reference SSE frame parser
-   (`transport/`) and stream reducer (`reducer.ts`, `steps/`). It is the closest thing upstream has
-   to a written spec of the streaming protocol this client implements, so diff it before anything
-   else reads the range:
-   ```bash
-   cd upstream
-   git cat-file -e {base_commit}:packages/chat/src/core/types.ts 2>/dev/null && echo base
-   git cat-file -e {target_commit}:packages/chat/src/core/types.ts 2>/dev/null && echo target
-   git diff {base_commit}..{target_commit} -- packages/chat/src/core/ \
-     > ../.claude/sync-upstream/artifacts/contract-diff.patch
-   ```
-   Set `contractState`:
-   - `absent` — in neither commit. The range predates the package (landed 2026-10-10); continue.
-   - `introduced` — only in target. Every capability in the file is a candidate gap, not just a diff.
-   - `changed` — non-empty patch, otherwise. If `types.ts` vanished from target, the contract moved:
-     find where with `git log --diff-filter=R --stat` before passing it on.
-   - `unchanged` — in both, empty patch.
-
-   Watch the directory, not one file — the package is still landing as a PR stack and may split it.
-   Pass `contractState` and the patch's absolute path into WF1, and carry its findings into the
-   Phase 2 interview as their own group.
-
-If a prior run's artifacts exist (`ls .claude/sync-upstream/artifacts/`), offer to resume from them.
+1. **Submodule.** `git submodule status`. If `upstream/` is empty: `git submodule update --init`.
+2. **Working tree.** If the checkout is dirty or another session uses it, work in a new worktree off
+   `origin/develop` (and init the submodule there). Don't touch or ask about someone else's changes. The sync branch
+   starts from `origin/develop` unless the user names another base.
+3. **Baseline consistency** (a partial or rc baseline is fine):
+   - `X.Y.Z+dev.<sha8>` → `<sha8>` is a prefix of `commit=`; `X.Y.Z-rcN` / `X.Y.Z` → equals `tag=` without `v`.
+   - Always: submodule HEAD equals `commit=`.
+   - A mismatch means the true baseline is unknown: show the values, stop, and let the user settle it.
+4. **Resolve the target.** `git -C upstream fetch origin --tags && git -C upstream fetch origin dev main`.
+   - Named (tag, branch, SHA) → that. Never swap it for another.
+   - None → the newest `v*` tag after the pin, release candidates included; if there is none, `dev` HEAD as a
+     partial sync. Say which you took and how far `dev` is ahead of it; don't ask.
+   - Partial: `{base_version}` from `git -C upstream show {sha}:package.json`, `{anchor_tag}` from
+     `git -C upstream describe --tags --abbrev=0 --match "v[0-9]*" {sha}` (`--match` is required: upstream also tags Helm charts).
+   - Target == pin → audit mode.
+5. **Artifacts.** `A=.claude/sync-upstream/artifacts; mkdir -p $A`. Move a finished earlier run into `$A/archive-<its sha8>/`. If an
+   unfinished run for the same target is there, resume it.
+6. **Coverage inventory.**
+   `scripts/sync-coverage.py plan --from {base_commit} --to {target_commit} --out $A/coverage > $A/plan.json`
+   It lists every changed source file, every new or reworded English UI string and every commit, and cuts them into
+   shards. A range of 1,200 files gives about 30 agents, 2,300 files about 70: tell the user the number.
+7. **Mirrored constants.** `scripts/check-mirrors.py --from {base_commit} --to {target_commit} --diff > $A/mirrors.txt`
+   Exit 1 is drift, exit 2 a broken setup to fix first. Every DRIFT and `??` row is reconciled, without asking: write each
+   as a finding file (kind `change`, disposition `build`, the Kotlin file in `mobilePaths`, `sources: ["mirror:<entry>"]`) after WF1, unless a WF1 finding
+   already names that file. A `??` row means upstream renamed or deleted the symbol, so its entry in `scripts/mirrors.json` is
+   fixed too. The `artifact-*` rows are vendored JavaScript: run **`/update-web-assets`** on the sync branch after WF2.
+   Bundle what web added; a package with an advisory or without maintenance gets the registry's `advisory`, so the app asks its
+   user before loading it. Move the shadcn source URLs whenever the pin moves, even if the rows are `ok`.
+8. **Transport contract.** `packages/chat/src/core/` is upstream's typed `ChatTransport` with its reference SSE parser and
+   stream reducer. Write `git -C upstream diff {base_commit}..{target_commit} -- packages/chat/src/core/` to
+   `$A/contract-diff.patch` and set `contractState`: `absent` (in neither commit), `introduced` (only in the target),
+   `changed` (non-empty patch) or `unchanged`. If `types.ts` vanished, find where it moved with `git log --diff-filter=R --stat`.
 
 ---
 
-## Phase 1 — Discovery (WF1)
-
-Invoke the discovery workflow. It runs the parallel multi-angle sweep, converges + cross-references
-the mobile codebase, and runs a completeness critic. Watch its phase tree live via `/workflows`.
+## Phase 1: Discovery (WF1)
 
 ```
-Workflow({ name: "sync-upstream-discovery", args: {
+Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-discovery.js", args: {
   mode, baseCommit, targetCommit, targetMode, baseVersion, anchorTag,
-  skillDir: "<abs path to .claude/skills/sync-upstream>",
-  artifactsDir: "<abs path to .claude/sync-upstream/artifacts>",
-  contractState,           // Phase 0 step 9
-  contractDiffPath: "<abs path to artifacts/contract-diff.patch>",
+  skillDir: "<abs>/.claude/skills/sync-upstream",
+  coverageDir: "<abs>/$A/coverage",
+  shards,                  // plan.json's shards array
+  reportPath: "<abs>/$A/discovery-report.md",
+  contractState, contractDiffPath: "<abs>/$A/contract-diff.patch",
+  openGaps,                // the entries of reference/open-gaps.json
+  priorRaw,                // only when continuing an unfinished sweep, see below
 } })
 ```
 
-It returns `{ mode, range, findings[], counts, criticComplete, reportPath }` and writes
-`artifacts/discovery-report.md`. Each finding is machine-complete: category, severity, mobile-gap
-status, iosMain coverage, **landing commit + UTC `landedDate`**, first-target-line, gate form. Do not
-paraphrase-and-lose those — thread the structured objects straight into WF2.
+Use `scriptPath`: calling by `name` runs a cached copy. Save the return to `$A/discovery.json`.
+
+**Then check it yourself:**
+- `scripts/sync-coverage.py check --dir $A/coverage` exits 0. WF1 stops before converging when entries are
+  left: launch it again with `shards` = the gap shards this prints and `priorRaw` = the output of
+  `scripts/sync-coverage.py raw --dir $A/coverage`. Never go on with an incomplete inventory, and never fill in dispositions by hand to get past it.
+- `scripts/sync-coverage.py report --dir $A/coverage --out $A/discovery-report.md` exits 0 (it also fails when a
+  raw finding got lost on the way), and `missingFromReport` is empty.
+- Read the "Not ported, and why" part of the report. A user-visible feature in there is a wrong exclusion: change it to `build`.
+- For every headline in the release notes, name the finding that covers it.
 
 ---
 
-## Phase 2 — HITL interview (you)
+## Phase 2: Divergence questions
 
-This is the single human gate. Present the converged report, then use `AskUserQuestion` to settle:
+If `divergences` is empty, say so in one line and go straight to Phase 3.
 
-- **Target / scope** (sync): confirm the resolved target or switch (stable / rc / partial — the findings
-  are already tagged by target-line, so switching just filters). If the user switches, you have the
-  data; no re-run needed unless they name a target outside the swept superset (then re-invoke WF1).
-- **Which items** to implement now vs defer (Breaking + Security cannot be deferred — say so).
-- **Direction** on UI items that don't map cleanly to Compose (surface the 2-3 options per item).
-- **Audit**: which surfaced misses to fix now.
-- **Drifted mirrors** (Phase 0 step 8): each one is a hand-maintained copy that upstream has moved
-  underneath. They are cheap to reconcile and invisible if skipped — present them explicitly rather
-  than folding them into the general findings list.
-- **Artifact dependencies** (the `artifact-*` mirror rows): name each package web added, dropped
-  or re-pinned, and for each one added, its last release date and any advisories (the dependency
-  policy applies). Ask per package: bundle it, bundle it behind the consent prompt (an `advisory`
-  in its registry entry), or leave it unbundled (artifacts importing it show "not bundled"). Run
-  `/update-web-assets` for the approved ones after WF2, on the same branch.
-- **Transport contract** (Phase 0 step 9): findings that trace to `packages/chat/src/core/`, grouped
-  by the `ChatTransport` member they touch. When `contractState` is `introduced`, say plainly which
-  capabilities the client has no equivalent for yet.
-- Items marked `backend-blocked` are shown as knowingly-skipped, never built.
+Otherwise send them with `AskUserQuestion`, up to four per call. Each question stands on its own, in plain words: what upstream
+now does, what Switchboard does today and why, and what a user would notice under each option. Upstream's way is always one of
+the options; put your recommendation first. Ask nothing else, and don't add "defer" as an option. An answer to
+leave something out is the only way an in-scope item isn't built: record it in the ledger (Phase 5).
 
-Persist the approved, scoped list to `artifacts/approved-{target}.md`. If the user cancels, archive the
-report and stop cleanly. **Do not invoke WF2 until the user approves.**
+Show the user a summary with the counts, the headline features, the divergences with their answers, and the exclusions with
+their reasons. It's information, not an approval gate: carry on with Phase 3.
 
 ---
 
-## Phase 3 — Implementation (WF2)
+## Phase 3: Implementation (WF2)
 
-Invoke the implementation workflow with the approved list. It implements per group, runs build +
-consistency gates, then ≥2 mandatory independent review passes (stateless ⇒ independent by
-construction; CONFIRMED vs PLAUSIBLE; iteration-capped). **It ends at local commits — it never pushes.**
+Items are all findings with disposition `build` or `divergence` (with its decision), plus the mirror findings.
+
+Up to about 60 items go in one run. More than that: split into waves yourself, breaking changes and the version bump first,
+then by area, keeping a feature whole. Waves are run one after another on the same branch without asking in between:
+`bumpVersion` is true and `createBranch` left out for the first, both false for the rest. Every wave belongs to this sync.
 
 ```
-Workflow({ name: "sync-upstream-implement", args: {
-  approvedItems, mode, targetMode, targetCommit, baseVersion, anchorTag,
-  targetTag,               // release/rc only; null for partial
-  sha8,                    // partial only
-  bumpVersion,             // FALSE in audit mode
+Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", args: {
+  items,                   // [{id, title, area, kind, capabilities: <count>}]
+  findingsDir, decisions,  // [{id, decision}]
+  mode, targetMode, targetCommit, baseVersion, anchorTag, targetTag, sha8,
+  bumpVersion, createBranch,
   branchName,              // chore/sync-upstream-{tag} | -dev-{sha8} | -audit-{sha8}
-  skillDir, artifactsDir,
-  reportPath,              // artifacts/discovery-report.md
+  skillDir, artifactsDir, reportPath,
+  locales,                 // the values-* directory names under core/ui/.../composeResources, without "values" itself
 } })
 ```
 
-Returns `{ branchName, buildResults, buildGreen, consistency, reviewPasses, reviewClean,
-unresolvedConfirmed, testPlan }`.
-
-**Then re-assert independently (you, with Bash)** — do not trust the workflow's self-report blindly:
-- sync: `sha8` is a prefix of `commit=`; `cd upstream && git rev-parse HEAD` == `commit=`;
-  `BackendCommitMap.kt` contains the 12-char prefix of `commit=` (same check `release.yml` runs);
-  README upper bound matches; each `supportsFeature` row's `landedDate` ≤ synced commit's UTC date.
-- audit: the pin did **not** move — `commit=`, `backendTargetVersion`, submodule HEAD, and
-  `BackendCommitMap.kt` are all unchanged from before the audit.
-
-If `buildGreen` is false or `unresolvedConfirmed` is true, report it and route back into WF2 (scoped
-to the failures) rather than proceeding.
+**Then re-assert with Bash:**
+- sync: `sha8` is a prefix of `commit=`; submodule HEAD == `commit=`; `BackendCommitMap.kt` contains the 12-char prefix of
+  `commit=` (the check `release.yml` runs); README upper bound matches; each `supportsFeature` row's `landedDate` ≤ the synced
+  commit's UTC date.
+- audit: `commit=`, `backendTargetVersion`, submodule HEAD and `BackendCommitMap.kt` are unchanged.
+- `unbuilt` is empty. If not, run WF2 again with just those items. A finding is done when every capability in its file is built.
+- `blocked`: check each claim against upstream before you accept it.
+- `buildGreen` is false or `unresolvedConfirmed` is true → WF2 again, scoped to the failures.
 
 ---
 
-## Phase 4 — Test & push tail (you) — HARD STOP
+## Phase 4: Device test (WF3)
 
-> **Phase 3 ends at local commits. DO NOT push. DO NOT open a PR.** Build + detekt + tests confirm
-> scaffolding, not feature correctness. A sync must be device-tested against a real backend on BOTH
-> Android and iOS (incl. older-server compat) before a PR is offered. The branch stays local-only
-> until the user walks the test plan and **explicitly** says "push it" / "open the PR".
+Do this without being asked, before reporting the sync as done.
 
-Present:
+1. A test server at the target version, plus one at an older supported version. No key values in `rig`.
+2. Lease an emulator (`device-lease` skill). One is the default; this machine rarely has memory for two.
+3. Build `:app:assembleFossDebug` and launch with every `testPlan` row whose platform isn't `ios`:
 
 ```
-## Sync Ready for Device Testing: {baseline} → {target}   [{mode}]
-Branch `{branchName}` is local-only. Not pushed. No PR opened.
-
-### Files changed        {grouped by module}
-### Test plan            {WF2 testPlan — Android / iOS / compat}
-### How to build & run   Android: assembleDebug + install. iOS: linkDebugFrameworkIosSimulatorArm64, run in Xcode.
-                         Connect to a target-version server + an older supported server; walk the plan.
-                         Partial: verify new features HIDDEN on the older server, visible on a server the
-                         regenerated BackendCommitMap COVERS (between landing and the pin). A server NEWER
-                         than the pin resolves to no-version → features fail closed by design (not a bug),
-                         and your own dev server drifts past the pin within days.
-### Version updates      {sync: the bumps; audit: "none — pin unchanged"}
+Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-devtest.js", args: {
+  rows, runDir: "<abs>/$A/devtest-<wave>", serials, avds, branchName, findingsDir, rig, apk } })
 ```
 
-Then:
-- User reports bugs → re-invoke **WF2** scoped to just those fixes (same branch), loop until they're happy.
-- User explicitly authorizes the push → only then run `git push` / `gh pr create`. Not before.
+Testers get 4 rows and about 100 tool calls each, then a fresh one takes over; what failed is fixed and replayed from recorded
+steps, **two rounds at most**. Don't raise these limits and don't launch a third round, by workflow or by hand: a device agent's cost
+grows with its history, and what survives two rounds needs a diagnosis, not another pass. For each row left in `open`,
+find the cause from its evidence, then fix it and check that one row with fxdev.py yourself, or list it in the report.
+Rerun rows that are `not-run` only when what stopped them is gone.
 
-Dispatch on-device test facilitation as needed (split by platform, or platform × feature area for large
-syncs). Device testing is the human's; you facilitate and route blockers back into WF2.
+Release the lease. If WF3 committed fixes, rerun the build gates.
 
 ---
 
-## Reference files (read by the workflows' agents, not by you)
+## Phase 5: Report, ledger, push gate
 
-`${CLAUDE_SKILL_DIR}/reference/`: `upstream-paths.md` (diff surface), `api-mapping.md`,
-`model-mapping.md`, `ui-mapping.md`, `upstream-backend-gaps.md` (client-only vapor features — do not
-build), `android-architecture.md` (implementer patterns). Root: `DISCOVERY.md`, `VERSION_GATES.md`,
-`BackendVersion.kt`, `scripts/mirrors.json` (hand-mirrored upstream constants — see Phase 0 step 8).
+**Ledger.** `reference/open-gaps.json` is what makes a gap survive the next sync, which only diffs from the new pin. Update it on the
+branch: remove what got built; add every in-scope finding that wasn't (a divergence answered "leave it out", with
+`"decidedBy": "user"` and the date; `blocked`; `unbuilt`). Update `reference/upstream-backend-gaps.md` for features without a
+backend. Nothing may be left out that is in neither the app nor one of these files.
+
+**Report**, terse:
+
+```
+## Upstream sync: {baseline} → {target}   [{mode}]
+Branch `{branchName}`, local only.
+Coverage: {files} files, {strings} strings, {commits} commits, all accounted for
+### New in the app        {one line per feature}
+### Decided with you      {divergences and answers}
+### Decided by me         {design choices worth knowing}
+### Not ported, and why   {exclusions, blocked}
+### Tested                {pass / fail / not run; what failed; iOS: what was never run}
+```
+
+**The push gate.** The run ends at local commits. Don't push and don't open a PR until the user says so: device tests on an
+emulator don't cover iOS or a real phone. Then use `create-pr`.
+
+If the user reports bugs, launch WF2 scoped to those fixes on the same branch.
+
+---
+
+## Reference files
+
+`reference/`: `open-gaps.json` (carry-over ledger), `upstream-paths.md`, `upstream-backend-gaps.md` (features with no backend),
+`android-architecture.md` (implementer patterns), and `api-mapping.md`, `model-mapping.md`, `ui-mapping.md` (hints, partly out
+of date; the code is the authority). Root: `DISCOVERY.md`, `VERSION_GATES.md`, `scripts/mirrors.json`.
 
 ## Error recovery
 
 | Situation | Recovery |
 |-----------|----------|
-| Submodule / UPSTREAM_VERSION missing | Recreate (Phase 0 steps 1–2) |
-| Dirty tree / baseline inconsistency / SHA not found | **Ask the user** — never auto-resolve |
-| Already up to date | Offer an **audit** (don't just stop) |
-| No newer tags but dev/main ahead | Offer a **partial** sync |
-| WF1/WF2 returns partial (agent died) | Re-invoke with `resumeFromRunId` (cached agents replay); artifacts under `artifacts/` show the phase reached |
-| BackendCommitMap missing the pin (release.yml net) | WF2's regen step runs AFTER submodule checkout; re-run if needed |
-| Build/consistency/review fail | Reported in WF2's return; re-invoke WF2 scoped to the failures |
-| Session compacted mid-run | Artifacts dir is the resume authority; `resumeFromRunId` only within a single workflow invocation |
+| A workflow throws "returned nothing" | Usually the usage limit. `Workflow({ scriptPath, resumeFromRunId, args: <same args> })`; finished agents replay from cache |
+| Coverage never completes | Launch WF1 again with the gap shards and `priorRaw` (Phase 1). Don't write dispositions yourself |
+| Target already pinned | Audit mode |
+| BackendCommitMap missing the pin | The regen step runs AFTER the submodule checkout; run it again |
+| Session compacted mid-run | `$A` holds plan.json, discovery.json, findings and results; `resumeFromRunId` works within one session |
