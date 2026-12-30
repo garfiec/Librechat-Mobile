@@ -91,7 +91,9 @@ internal fun GlassMenuPortal(
     openState.targetState = expanded
     if (!expanded && (lift == null || (openState.isIdle && !openState.currentState))) return
     if (lift != null) MenuLiftEffect(lift)
-    CoversNativeBars()
+    var frame by remember { mutableStateOf<Rect?>(null) }
+    // A lifted row's menu blurs the whole page, bar included.
+    CoversNativeBars(bounds = if (lift == null) ({ frame }) else null)
     var anchor by remember { mutableStateOf<Rect?>(null) }
     // A zero-size marker where M3's popup would sit; its parent's bounds are the anchor. Kept in
     // state, so a menu whose anchor moves (a scrolled list) follows it.
@@ -120,6 +122,7 @@ internal fun GlassMenuPortal(
                         containerColor = currentContainer,
                         drag = currentDrag,
                         lift = lift,
+                        onFrame = { frame = it },
                         content = currentContent,
                     )
                 }
@@ -146,6 +149,7 @@ private fun GlassFloatingMenu(
     containerColor: Color?,
     drag: MenuDragSelection?,
     lift: MenuLift?,
+    onFrame: (Rect) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -189,7 +193,10 @@ private fun GlassFloatingMenu(
                 Column(
                     modifier = modifier
                         .width(IntrinsicSize.Max)
-                        .onPlaced { effects.frame = it }
+                        .onPlaced {
+                            effects.frame = it
+                            onFrame(it.boundsInRoot())
+                        }
                         .graphicsLayer {
                             // Stretches from the edge nearest the anchor toward the finger.
                             val squeeze = 1f - CANCEL_SHRINK * effects.shrink.value

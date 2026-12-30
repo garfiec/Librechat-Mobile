@@ -44,7 +44,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -871,6 +873,11 @@ fun rememberMovableNavDisplay(navigator: Navigator): NavDisplaySlot = remember(n
     }
 }
 
+/** Where [MainNavDisplay]'s pages slide. Plain, not state: only read while laying out. */
+private class PaneCoordinates {
+    var coordinates: LayoutCoordinates? = null
+}
+
 /** Core NavDisplay with entry providers for all feature modules. Used by both PhoneLayout and TabletLayout. */
 @Composable
 fun MainNavDisplay(
@@ -901,11 +908,12 @@ fun MainNavDisplay(
     val runHistoryReloads = remember(navigator) { navigator.reopened.filter { it is ScheduleRunHistory }.map { } }
     val reviewReopens = remember(navigator) { navigator.reopened.filterIsInstance<FixedRunReview>() }
     val slides = isLiquidGlass
+    val pane = remember { PaneCoordinates() }
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
         // Clipped, so a page sliding out stays inside its pane beside the tablet sidebar.
-        modifier = modifier.clipToBounds(),
+        modifier = modifier.clipToBounds().onPlaced { pane.coordinates = it },
         transitionSpec = {
             if (slides) {
                 slidePushTransform()
@@ -919,7 +927,11 @@ fun MainNavDisplay(
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
-            rememberPredictiveBackCardDecorator(navigator.backStack, slide = slides && needsEdgeSwipeBack),
+            rememberPredictiveBackCardDecorator(
+                navigator.backStack,
+                slide = slides && needsEdgeSwipeBack,
+                container = { pane.coordinates },
+            ),
         ),
         entryProvider = entryProvider {
             val onAuthComplete: () -> Unit = {
