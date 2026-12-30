@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s إيجابي، %2$s سلبي</string>
     <string name="insights_failed_responses">الردود الفاشلة</string>
     <string name="insights_failed_split">%1$s من %2$s من الردود</string>
+    <string name="insights_see_all">عرض الكل</string>
+    <string name="insights_top_people">الأكثر نشاطًا</string>
+    <string name="insights_gone_quiet">توقفوا</string>
+    <string name="insights_top_note">الأكثر رسائل في هذه الفترة.</string>
+    <string name="insights_quiet_note">كانوا نشطين ثم لم يرسلوا شيئًا في الأسابيع الأربعة حتى نهاية هذه الفترة.</string>
+    <string name="insights_nobody_quiet">لم يتوقف أحد</string>
+    <string name="insights_unknown_user">مستخدم غير معروف</string>
+    <string name="insights_last_seen">آخر رسالة: %1$s</string>
+    <string name="insights_in_period">%1$s في هذه الفترة</string>
+    <string name="insights_search_people">البحث عن أشخاص أو معرّفات محادثات</string>
+    <string name="insights_search_hint">اكتب %1$s أحرف على الأقل</string>
+    <string name="insights_clear_search">مسح البحث</string>
+    <string name="insights_conversations_failed">تعذّر تحميل المحادثات</string>
+    <string name="insights_no_matches">لا توجد محادثات مطابقة</string>
+    <string name="insights_untitled">بلا عنوان</string>
+    <string name="insights_no_message">لا توجد رسالة</string>
 </resources>

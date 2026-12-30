@@ -2559,7 +2559,16 @@ GET  /api/insights?range=&scope=&agentIds=&timeZone=
                                                    newUsers only for scope=all. 404 off, 403 no scope
                                                    custom is cut to its last 30 calendar days; heatmap
                                                    is [weekday, Sunday first][hour] in timeZone
-                                                   (BUILT; topUsers and churnedUsers are not read yet)
+                                                   topUsers by messages in the period; churnedUsers
+                                                   wrote in the 28 days before from but not in the 28 up
+                                                   to to, with messages counted over all time; both cut
+                                                   to interface.insights.limit (8) (BUILT)
+GET  /api/insights/conversations?…&search=&page=&pageSize=
+                                                   the filters above; newest first, page from 1,
+                                                   pageSize 5..50; search under 3 characters is ignored,
+                                                   matches name, username, email, user or chat id;
+                                                   -> {conversations, page, pageSize, pages, total}
+                                                   (BUILT)
 GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
                                                    a key could run (REMOTE_AGENT VIEW or AGENT SHARE)
 GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent

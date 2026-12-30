@@ -2,15 +2,17 @@ package com.garfiec.librechat.shared.navigation
 
 import androidx.compose.ui.platform.UriHandler
 import com.garfiec.librechat.core.common.identity.ArtifactLink
+import com.garfiec.librechat.core.common.identity.InsightsLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** In-app link taps: `/share/` links go to the router, the server's artifacts to the library, every other URI to the platform unchanged. */
+/** In-app link taps: `/share/` links go to the router, the server's artifacts to the library, its Insights page to Insights, every other URI to the platform unchanged. */
 class SharedLinkUriHandlerTest {
 
     private val toRouter = mutableListOf<String>()
     private val toPlatform = mutableListOf<String>()
     private val toLibrary = mutableListOf<ArtifactLink>()
+    private val toInsights = mutableListOf<InsightsLink>()
     private val handler = SharedLinkUriHandler(
         platform = object : UriHandler {
             override fun openUri(uri: String) {
@@ -19,6 +21,8 @@ class SharedLinkUriHandlerTest {
         },
         artifactLink = { ArtifactLink.parse(it, "https://chat.example.com") },
         onArtifact = { toLibrary += it },
+        insightsLink = { InsightsLink.parse(it, "https://chat.example.com") },
+        onInsights = { toInsights += it },
         onSharedLink = { toRouter += it },
     )
 
@@ -55,6 +59,14 @@ class SharedLinkUriHandlerTest {
         handler.openUri("https://chat.example.com/a/abc?v=2")
 
         assertEquals(listOf(ArtifactLink("abc", 2)), toLibrary)
+        assertEquals(emptyList(), toPlatform + toRouter)
+    }
+
+    @Test
+    fun theServersInsightsPageOpensWithTheAgentItNames() {
+        handler.openUri("https://chat.example.com/workspace/insights?agentIds=agent_1")
+
+        assertEquals(listOf(InsightsLink("agents", "agent_1")), toInsights)
         assertEquals(emptyList(), toPlatform + toRouter)
     }
 }

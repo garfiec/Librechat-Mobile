@@ -8,24 +8,31 @@ import com.garfiec.librechat.core.data.repository.isInsightsRefusal
 import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The usage overview for the picked period and scope; the latest choice wins. */
+/**
+ * The usage overview for the picked period and scope; the latest choice wins.
+ *
+ * @param focus what a link asked for, in place of the last choice.
+ * @param reload false for a page about the figures already shown, which asks only when there are none.
+ */
 class InsightsViewModel(
     private val repository: InsightsRepository,
-    private val filters: InsightsFilterMemory,
+    memory: InsightsMemory,
+    focus: InsightsFocus? = null,
+    reload: Boolean = true,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(InsightsUiState(filter = filters.current))
+    private val _uiState = memory.state()
     val uiState: StateFlow<InsightsUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
 
     init {
-        load()
+        if (focus != null) remember(_uiState.value.filter.copy(focus = focus))
+        if (reload || _uiState.value.overview == null) load()
     }
 
     fun setPeriod(period: InsightsPeriod) = choose { it.copy(period = period, dates = null) }
@@ -38,6 +45,9 @@ class InsightsViewModel(
 
     fun refresh() = load(isRefresh = true)
 
+    /** A refresh left behind never settles, and the page under this one shows the same state. */
+    override fun onCleared() = _uiState.update { it.copy(isRefreshing = false) }
+
     private fun choose(change: (InsightsFilter) -> InsightsFilter) {
         val filter = change(_uiState.value.filter)
         if (filter == _uiState.value.filter) return
@@ -45,10 +55,7 @@ class InsightsViewModel(
         load()
     }
 
-    private fun remember(filter: InsightsFilter) {
-        filters.current = filter
-        _uiState.update { it.copy(filter = filter) }
-    }
+    private fun remember(filter: InsightsFilter) = _uiState.update { it.copy(filter = filter) }
 
     private fun load(isRefresh: Boolean = false) {
         loadJob?.cancel()
@@ -81,7 +88,7 @@ class InsightsViewModel(
     private suspend fun request(): Result<InsightsOverview> {
         val state = _uiState.value
         val focus = checkNotNull(state.focus)
-        return repository.overview(state.filter.period.range, state.filter.dates, focus.scope, focus.agentId)
+        return repository.overview(state.filter.query(focus))
     }
 
     private fun show(result: Result<InsightsOverview>?) = _uiState.update { state ->

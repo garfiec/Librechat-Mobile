@@ -135,7 +135,7 @@ private fun DateRangePickerState.picked(): InsightsDates? {
     return InsightsDates(utcDay(start), utcDay(selectedEndDateMillis ?: start))
 }
 
-private fun datesLabel(dates: InsightsDates, format: ResolvedDateTimeFormat): String =
+internal fun datesLabel(dates: InsightsDates, format: ResolvedDateTimeFormat): String =
     listOf(dates.start, dates.end).distinct().joinToString(" – ") {
         format.format(it.atStartOfDayIn(TimeZone.UTC), format.patterns.dateNoYear, TimeZone.UTC)
     }

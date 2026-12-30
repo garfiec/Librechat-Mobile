@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s positivas, %2$s negativas</string>
     <string name="insights_failed_responses">Respostas com falha</string>
     <string name="insights_failed_split">%1$s de %2$s respostas</string>
+    <string name="insights_see_all">Ver tudo</string>
+    <string name="insights_top_people">Mais ativos</string>
+    <string name="insights_gone_quiet">Inativos</string>
+    <string name="insights_top_note">Mais mensagens neste período.</string>
+    <string name="insights_quiet_note">Estavam ativos, mas não enviaram nada nas quatro semanas até o fim deste período.</string>
+    <string name="insights_nobody_quiet">Ninguém ficou inativo</string>
+    <string name="insights_unknown_user">Usuário desconhecido</string>
+    <string name="insights_last_seen">Última mensagem: %1$s</string>
+    <string name="insights_in_period">%1$s neste período</string>
+    <string name="insights_search_people">Buscar pessoas ou IDs de conversa</string>
+    <string name="insights_search_hint">Digite pelo menos %1$s caracteres</string>
+    <string name="insights_clear_search">Limpar pesquisa</string>
+    <string name="insights_conversations_failed">Não foi possível carregar as conversas</string>
+    <string name="insights_no_matches">Nenhuma conversa corresponde</string>
+    <string name="insights_untitled">Sem título</string>
+    <string name="insights_no_message">Nenhuma mensagem</string>
 </resources>

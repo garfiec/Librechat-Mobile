@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.insights.viewmodel
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.insights.InsightsAgent
+import com.garfiec.librechat.core.model.insights.InsightsConversation
+import com.garfiec.librechat.core.model.insights.InsightsConversations
 import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsScope
@@ -41,4 +43,32 @@ data class InsightsUiState(
     val focus: InsightsFocus? get() = filter.focus ?: scopes.firstOrNull()?.let(::InsightsFocus)
 
     val isStale: Boolean get() = overview != null && answered != filter
+}
+
+@Immutable
+data class InsightsConversationsUiState(
+    /** What Insights showed when this list was opened. */
+    val filter: InsightsFilter = InsightsFilter(),
+    val focus: InsightsFocus? = null,
+    val agents: List<InsightsAgent> = emptyList(),
+    val search: String = "",
+    val conversations: List<InsightsConversation> = emptyList(),
+    /** The search [conversations] answer, null until the first ones arrive. */
+    val answered: String? = null,
+    val hasMore: Boolean = false,
+    val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val loadFailed: Boolean = false,
+    val loadMoreFailed: Boolean = false,
+    val noAccess: Boolean = false,
+) {
+    /** What the server is asked for: [search] once it is long enough, else everything. */
+    val asked: String get() = search.trim().takeIf { it.length >= InsightsConversations.SEARCH_MIN_LENGTH }.orEmpty()
+
+    val isTooShort: Boolean get() = search.isNotBlank() && asked.isEmpty()
+
+    val isStale: Boolean get() = answered != null && answered != asked
+
+    val loadsMoreOnScroll: Boolean get() = hasMore && !isLoading && !isRefreshing && !isLoadingMore && !loadMoreFailed
 }

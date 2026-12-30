@@ -10,8 +10,10 @@ import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.insights.InsightsAccess
 import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
+import com.garfiec.librechat.core.model.insights.InsightsQuery
 import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.network.api.InsightsApi
+import com.garfiec.librechat.core.network.api.InsightsRequest
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
@@ -67,15 +69,15 @@ class InsightsRepositoryTest {
 
     @Test
     fun `picked days run from the first one's start to the last one's end`() = runTest {
-        val from = slot<String>()
-        val to = slot<String>()
-        coEvery { api.overview("custom", "all", null, any(), capture(from), capture(to)) } returns InsightsOverview()
+        val request = slot<InsightsRequest>()
+        coEvery { api.overview(capture(request)) } returns InsightsOverview()
         val day = LocalDate(2026, 12, 7)
-        repository.overview("7d", InsightsDates(day, LocalDate(2026, 12, 8)), "all", null)
+        repository.overview(InsightsQuery("7d", InsightsDates(day, LocalDate(2026, 12, 8)), "all", null))
 
         val zone = TimeZone.currentSystemDefault()
-        assertThat(Instant.parse(from.captured)).isEqualTo(day.atStartOfDayIn(zone))
-        assertThat(Instant.parse(to.captured).toLocalDateTime(zone).toString()).isEqualTo("2026-12-08T23:59:59.999")
+        assertThat(request.captured.range).isEqualTo("custom")
+        assertThat(Instant.parse(request.captured.from!!)).isEqualTo(day.atStartOfDayIn(zone))
+        assertThat(Instant.parse(request.captured.to!!).toLocalDateTime(zone).toString()).isEqualTo("2026-12-08T23:59:59.999")
     }
 
     private companion object {

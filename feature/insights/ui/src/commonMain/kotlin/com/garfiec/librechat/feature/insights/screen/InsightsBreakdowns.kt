@@ -2,11 +2,13 @@ package com.garfiec.librechat.feature.insights.screen
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
+import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
 import com.garfiec.librechat.core.common.datetime.platformBestPattern
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
 import com.garfiec.librechat.core.model.endpoint.endpointDisplayName
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsQuality
+import com.garfiec.librechat.core.model.insights.InsightsUser
 import com.garfiec.librechat.core.ui.contextusage.formatCost
 import com.garfiec.librechat.feature.insights.resources.Res
 import com.garfiec.librechat.feature.insights.resources.insights_endpoint_agents
@@ -47,6 +49,23 @@ data class InsightsAgentRow(
     val people: String,
     /** Against the busiest agent, 0 to 1. */
     val share: Float,
+)
+
+/** Who wrote most, and who stopped writing. */
+@Immutable
+data class InsightsPeople(val top: List<InsightsPerson>, val quiet: List<InsightsPerson>)
+
+/** [name] and [email] are null when the server knows none. */
+@Immutable
+data class InsightsPerson(
+    val id: String,
+    val name: String?,
+    val email: String?,
+    val messages: String,
+    /** Of every message in the period; null for someone who has gone quiet. */
+    val percent: String?,
+    /** The day of the last message, only for someone who has gone quiet. */
+    val lastSeen: String?,
 )
 
 @Immutable
@@ -150,6 +169,24 @@ internal fun agentRows(overview: InsightsOverview, localeTag: String): List<Insi
             share = it.conversations.toFloat() / busiest,
         )
     }
+}
+
+internal fun insightsPeople(overview: InsightsOverview, format: ResolvedDateTimeFormat): InsightsPeople {
+    fun person(user: InsightsUser, percent: String?, lastSeen: String?) = InsightsPerson(
+        id = user.userId,
+        name = user.name.trim().ifEmpty { null },
+        email = user.email.ifBlank { null },
+        messages = formatCount(user.messages, format.localeTag),
+        percent = percent,
+        lastSeen = lastSeen,
+    )
+    val total = overview.summary.totalMessages.coerceAtLeast(1)
+    return InsightsPeople(
+        top = overview.topUsers.map { person(it, percent(it.messages.toDouble() / total, format.localeTag), null) },
+        quiet = overview.churnedUsers.map { user ->
+            person(user, null, user.lastSeen?.let(::parseIsoInstantOrNull)?.let { format.format(it, format.patterns.dateWithYear) })
+        },
+    )
 }
 
 internal fun insightsWeek(heatmap: List<List<Long>>, format: ResolvedDateTimeFormat): InsightsWeek? {

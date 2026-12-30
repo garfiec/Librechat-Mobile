@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -19,14 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -37,19 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.insights.InsightsDates
-import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
-import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
-import com.garfiec.librechat.core.ui.components.EmptyState
-import com.garfiec.librechat.core.ui.components.ErrorBanner
-import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
-import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
-import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
-import com.garfiec.librechat.core.ui.components.topbar.BarIcons
-import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
-import com.garfiec.librechat.core.ui.components.topbar.BarTitle
-import com.garfiec.librechat.core.ui.components.topbar.MaterialBarStyle
 import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.insights.resources.Res
 import com.garfiec.librechat.feature.insights.resources.insights_change_down
@@ -58,15 +43,7 @@ import com.garfiec.librechat.feature.insights.resources.insights_change_none
 import com.garfiec.librechat.feature.insights.resources.insights_change_up
 import com.garfiec.librechat.feature.insights.resources.insights_empty
 import com.garfiec.librechat.feature.insights.resources.insights_empty_detail
-import com.garfiec.librechat.feature.insights.resources.insights_load_failed
 import com.garfiec.librechat.feature.insights.resources.insights_new_accounts
-import com.garfiec.librechat.feature.insights.resources.insights_no_access
-import com.garfiec.librechat.feature.insights.resources.insights_no_access_detail
-import com.garfiec.librechat.feature.insights.resources.insights_period_day
-import com.garfiec.librechat.feature.insights.resources.insights_period_month
-import com.garfiec.librechat.feature.insights.resources.insights_period_week
-import com.garfiec.librechat.feature.insights.resources.insights_retry
-import com.garfiec.librechat.feature.insights.resources.insights_stale
 import com.garfiec.librechat.feature.insights.resources.insights_title
 import com.garfiec.librechat.feature.insights.resources.insights_was
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsFocus
@@ -81,9 +58,10 @@ class InsightsActions(
     val onPeriodChange: (InsightsPeriod) -> Unit = {},
     val onDatesChange: (InsightsDates) -> Unit = {},
     val onFocusChange: (InsightsFocus) -> Unit = {},
+    val onOpenPeople: (quiet: Boolean) -> Unit = {},
+    val onOpenConversations: () -> Unit = {},
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InsightsScreenContent(
     uiState: InsightsUiState,
@@ -91,97 +69,53 @@ fun InsightsScreenContent(
     actions: InsightsActions,
     modifier: Modifier = Modifier,
 ) {
-    AdaptiveScaffold(
+    InsightsPage(
+        title = stringResource(Res.string.insights_title),
+        isRefreshing = uiState.isRefreshing,
+        onBack = actions.onBack,
+        onRefresh = actions.onRefresh,
         modifier = modifier,
-        topBar = {
-            AdaptiveTopBar(
-                spec = AdaptiveTopBarSpec(
-                    navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
-                    title = BarTitle(stringResource(Res.string.insights_title)),
-                ),
-                materialStyle = MaterialBarStyle(translucent = true),
-            )
-        },
     ) { barPadding ->
-        UnderBarsPullToRefreshBox(
-            isRefreshing = uiState.isRefreshing,
-            onRefresh = actions.onRefresh,
-            barPadding = barPadding,
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val direction = LocalLayoutDirection.current
-                val width = maxWidth - barPadding.calculateStartPadding(direction) - barPadding.calculateEndPadding(direction)
-                val wide = width >= WIDE_LAYOUT
-                val columns = tileColumns(width)
-                val fontScale = LocalDensity.current.fontScale
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = barPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    if (uiState.noAccess) {
-                        item(key = "no_access") {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val direction = LocalLayoutDirection.current
+            val width = maxWidth - barPadding.calculateStartPadding(direction) - barPadding.calculateEndPadding(direction)
+            val wide = width >= WIDE_LAYOUT
+            val columns = tileColumns(width)
+            val fontScale = LocalDensity.current.fontScale
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = barPadding + PagePadding,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                overviewItems(
+                    uiState = uiState,
+                    figures = figures,
+                    onRetry = actions.onRetry,
+                    header = { Filters(uiState, actions, wide) },
+                    loading = { LoadingCards(columns) },
+                ) { shown, shade ->
+                    if (shown.isEmpty) {
+                        item(key = "empty") {
                             PageNotice(
-                                title = stringResource(Res.string.insights_no_access),
-                                detail = stringResource(Res.string.insights_no_access_detail),
+                                title = stringResource(Res.string.insights_empty),
+                                detail = stringResource(Res.string.insights_empty_detail),
+                                modifier = shade,
                             )
                         }
-                        return@LazyColumn
+                        return@overviewItems
                     }
-                    item(key = "filters") { Filters(uiState, actions, wide) }
-                    when {
-                        figures == null && uiState.loadFailed -> item(key = "failed") {
-                            PageNotice(title = stringResource(Res.string.insights_load_failed), detail = null) {
-                                AdaptiveButton(onClick = actions.onRetry) { Text(stringResource(Res.string.insights_retry)) }
-                            }
-                        }
-                        figures == null -> item(key = "loading") { LoadingCards(columns) }
-                        else -> {
-                            if (uiState.loadFailed) {
-                                item(key = "stale") {
-                                    ErrorBanner(stringResource(Res.string.insights_stale), onRetry = actions.onRetry)
-                                }
-                            }
-                            val shade = Modifier.alpha(if (uiState.isStale) STALE_ALPHA else 1f)
-                            if (figures.isEmpty) {
-                                item(key = "empty") {
-                                    PageNotice(
-                                        title = stringResource(Res.string.insights_empty),
-                                        detail = stringResource(Res.string.insights_empty_detail),
-                                        modifier = shade,
-                                    )
-                                }
-                            } else {
-                                item(key = "tiles") { Tiles(figures.tiles, columns, shade) }
-                                val cardWidth = if (width / fontScale >= TWO_COLUMNS) (width - 44.dp) / 2 else width - 32.dp
-                                val cards = figureCards(figures, hourly = cardWidth >= HOURLY_WEEK)
-                                cards.chunked(if (width / fontScale >= TWO_COLUMNS) 2 else 1).forEach { row ->
-                                    item(key = "cards_${row.first().key}") { CardRow(row, shade) }
-                                }
-                            }
-                        }
+                    item(key = "tiles") { Tiles(shown.tiles, columns, shade) }
+                    val cardWidth = if (width / fontScale >= TWO_COLUMNS) (width - 44.dp) / 2 else width - 32.dp
+                    val cards = figureCards(shown, hourly = cardWidth >= HOURLY_WEEK)
+                    cards.chunked(if (width / fontScale >= TWO_COLUMNS) 2 else 1).forEach { row ->
+                        item(key = "cards_${row.first().key}") { CardRow(row, shade) }
                     }
+                    item(key = "people") { PeopleCard(shown.people, actions.onOpenPeople, shade) }
+                    item(key = "conversations") { ConversationsCard(shown.conversations, actions.onOpenConversations, shade) }
                 }
             }
         }
     }
-}
-
-/** A notice in place of the figures, still inside the list so the page can be pulled to refresh. */
-@Composable
-private fun LazyItemScope.PageNotice(
-    title: String,
-    detail: String?,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
-    EmptyState(
-        title = title,
-        description = detail,
-        action = action,
-        modifier = modifier.fillParentMaxHeight(NOTICE_HEIGHT),
-    )
 }
 
 private class FigureCard(val key: String, val content: @Composable (Modifier) -> Unit)
@@ -207,11 +141,7 @@ private fun CardRow(cards: List<FigureCard>, modifier: Modifier = Modifier) {
 private fun Filters(uiState: InsightsUiState, actions: InsightsActions, wide: Boolean) {
     val period: @Composable (Modifier) -> Unit = { modifier ->
         AdaptiveSegmentedChoice(
-            options = listOf(
-                stringResource(Res.string.insights_period_day),
-                stringResource(Res.string.insights_period_week),
-                stringResource(Res.string.insights_period_month),
-            ),
+            options = InsightsPeriod.entries.map { stringResource(it.label) },
             selectedIndex = if (uiState.filter.dates == null) uiState.filter.period.ordinal else -1,
             onSelect = { actions.onPeriodChange(InsightsPeriod.entries[it]) },
             modifier = modifier,
@@ -339,5 +269,3 @@ private val PERIOD_WIDTH = 400.dp
 private val LOADING_TILE = 104.dp
 private val LOADING_CHART = 288.dp
 private const val TILE_COUNT = 4
-private const val STALE_ALPHA = 0.5f
-private const val NOTICE_HEIGHT = 0.7f

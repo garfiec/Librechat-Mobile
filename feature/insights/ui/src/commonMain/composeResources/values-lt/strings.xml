@@ -56,4 +56,20 @@
     <string name="insights_positive_split">Teigiami: %1$s, neigiami: %2$s</string>
     <string name="insights_failed_responses">Nepavykę atsakymai</string>
     <string name="insights_failed_split">%1$s iš %2$s atsakymų</string>
+    <string name="insights_see_all">Rodyti viską</string>
+    <string name="insights_top_people">Aktyviausi</string>
+    <string name="insights_gone_quiet">Nutilę</string>
+    <string name="insights_top_note">Daugiausia žinučių šiuo laikotarpiu.</string>
+    <string name="insights_quiet_note">Buvo aktyvūs, bet per keturias savaites iki šio laikotarpio pabaigos nieko neišsiuntė.</string>
+    <string name="insights_nobody_quiet">Niekas nenutilo</string>
+    <string name="insights_unknown_user">Nežinomas naudotojas</string>
+    <string name="insights_last_seen">Paskutinė žinutė: %1$s</string>
+    <string name="insights_in_period">%1$s šiuo laikotarpiu</string>
+    <string name="insights_search_people">Ieškoti žmonių arba pokalbių ID</string>
+    <string name="insights_search_hint">Įveskite bent %1$s simbolius</string>
+    <string name="insights_clear_search">Išvalyti paiešką</string>
+    <string name="insights_conversations_failed">Nepavyko įkelti pokalbių</string>
+    <string name="insights_no_matches">Nėra atitinkančių pokalbių</string>
+    <string name="insights_untitled">Be pavadinimo</string>
+    <string name="insights_no_message">Nėra žinutės</string>
 </resources>

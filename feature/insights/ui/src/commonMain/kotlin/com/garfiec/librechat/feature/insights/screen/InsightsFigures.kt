@@ -42,6 +42,8 @@ data class InsightsFigures(
     val quality: InsightsQualityFigures,
     /** Null under the agents scope, whose conversations all share one endpoint. */
     val endpoints: InsightsShares?,
+    val people: InsightsPeople,
+    val conversations: String,
 )
 
 @Immutable
@@ -127,6 +129,8 @@ fun insightsFigures(overview: InsightsOverview, format: ResolvedDateTimeFormat, 
         week = insightsWeek(overview.heatmap, format),
         quality = qualityFigures(overview.quality, locale),
         endpoints = if (overview.scope == InsightsScope.ALL) endpointShares(overview, locale) else null,
+        people = insightsPeople(overview, format),
+        conversations = formatCount(now.totalConversations, locale),
     )
 }
 

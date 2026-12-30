@@ -9,7 +9,7 @@
     <string name="insights_messages">メッセージ</string>
     <string name="insights_spend">支出</string>
     <string name="insights_tokens">トークン</string>
-    <string name="insights_people">人数</string>
+    <string name="insights_people">ユーザー</string>
     <string name="insights_new_accounts">新規アカウント: %1$s</string>
     <string name="insights_was">前回 %1$s</string>
     <string name="insights_change_new">新規</string>
@@ -56,4 +56,20 @@
     <string name="insights_positive_split">肯定 %1$s 件、否定 %2$s 件</string>
     <string name="insights_failed_responses">失敗した応答</string>
     <string name="insights_failed_split">%2$s 件中 %1$s 件</string>
+    <string name="insights_see_all">すべて表示</string>
+    <string name="insights_top_people">上位</string>
+    <string name="insights_gone_quiet">利用が途絶えた人</string>
+    <string name="insights_top_note">この期間にメッセージが多かった人です。</string>
+    <string name="insights_quiet_note">以前は利用していましたが、この期間の終わりまでの 4 週間は何も送信していません。</string>
+    <string name="insights_nobody_quiet">利用が途絶えた人はいません</string>
+    <string name="insights_unknown_user">不明なユーザー</string>
+    <string name="insights_last_seen">最後のメッセージ: %1$s</string>
+    <string name="insights_in_period">この期間に %1$s 件</string>
+    <string name="insights_search_people">ユーザーまたはチャット ID を検索</string>
+    <string name="insights_search_hint">%1$s 文字以上入力してください</string>
+    <string name="insights_clear_search">検索をクリア</string>
+    <string name="insights_conversations_failed">会話を読み込めませんでした</string>
+    <string name="insights_no_matches">一致する会話はありません</string>
+    <string name="insights_untitled">無題</string>
+    <string name="insights_no_message">メッセージなし</string>
 </resources>

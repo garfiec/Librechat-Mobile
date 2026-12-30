@@ -20,6 +20,9 @@ data class InsightsDates(val start: LocalDate, val end: LocalDate) {
     }
 }
 
+/** What to answer for: the rolling [range], or [dates] in its place. [agentId] narrows [scope] to one agent. */
+data class InsightsQuery(val range: String, val dates: InsightsDates?, val scope: String, val agentId: String?)
+
 /** Whose activity the figures cover, as the server names them. */
 object InsightsScope {
     /** Every conversation on the server. */
@@ -57,6 +60,53 @@ data class InsightsOverview(
     /** Messages people sent, by weekday (0 is Sunday) then hour, in the time zone the request named. */
     val heatmap: List<List<Long>> = emptyList(),
     val quality: InsightsQuality = InsightsQuality(),
+    /** Most messages first; the server cuts the list short. */
+    val topUsers: List<InsightsUser> = emptyList(),
+    /**
+     * Who wrote nothing in the 28 days up to the period's end but did before that, back to 28 days
+     * before its start. Latest first; the server cuts the list short.
+     */
+    val churnedUsers: List<InsightsUser> = emptyList(),
+)
+
+/** [name] and [email] are blank for an account that is gone. */
+@Serializable
+data class InsightsUser(
+    val userId: String,
+    val name: String = "",
+    val email: String = "",
+    /** In the period for the top list, ever for the churned one. */
+    val messages: Long = 0,
+    /** An ISO instant, only in the churned list. */
+    val lastSeen: String? = null,
+)
+
+/** One page of the conversations in a period, newest first. Temporary chats are never among them. */
+@Serializable
+data class InsightsConversations(
+    val conversations: List<InsightsConversation> = emptyList(),
+    val pages: Int = 1,
+) {
+    companion object {
+        /** The server ignores a shorter search and answers with everything (upstream `INSIGHTS_SEARCH_MIN_LENGTH`). */
+        const val SEARCH_MIN_LENGTH = 3
+    }
+}
+
+/** The server fills in a blank for whatever it doesn't know. */
+@Serializable
+data class InsightsConversation(
+    val conversationId: String,
+    val title: String = "",
+    val agentName: String = "",
+    val endpoint: String = "",
+    val model: String = "",
+    /** An ISO instant. */
+    val date: String = "",
+    val userId: String = "",
+    val name: String = "",
+    val firstMessage: String = "",
+    val messages: Long = 0,
 )
 
 /** [cost] is US dollars; null when the server recorded no spend at all. */

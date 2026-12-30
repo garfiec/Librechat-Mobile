@@ -191,7 +191,7 @@ private fun ScopeRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun scopeLabel(scope: String): String =
+internal fun scopeLabel(scope: String): String =
     stringResource(if (scope == InsightsScope.ALL) Res.string.insights_scope_all else Res.string.insights_scope_agents)
 
 private const val SEARCH_FROM = 6
