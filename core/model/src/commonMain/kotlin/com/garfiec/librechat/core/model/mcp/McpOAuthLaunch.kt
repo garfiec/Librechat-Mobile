@@ -42,6 +42,18 @@ sealed interface McpOAuthOutcome {
     data object Abandoned : McpOAuthOutcome
 }
 
+/** The [McpOAuthOutcome.Error] codes the app gives itself; any other is the server's. */
+object McpOAuthErrorCode {
+    /** A refused plain-HTTP page. */
+    const val INSECURE_CONNECTION = "insecure_connection"
+
+    /** A background sign-in the server refused: another account, or an unsuitable provider. */
+    const val BACKGROUND_NOT_STORED = "background_not_stored"
+
+    /** A background sign-in whose page did not load. */
+    const val PAGE_NOT_LOADED = "page_not_loaded"
+}
+
 /**
  * The real MCP server name an OAuth prompt belongs to.
  *

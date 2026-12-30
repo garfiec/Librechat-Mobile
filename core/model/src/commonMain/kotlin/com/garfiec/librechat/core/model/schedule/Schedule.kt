@@ -66,7 +66,10 @@ data class Schedule(
     val configRevision: Int? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
-)
+) {
+    /** The server turned it off for want of a background sign-in. Storing one doesn't turn it back on. */
+    val pausedForSignIn: Boolean get() = !enabled && disabledReason == ScheduleDisabledReason.SIGN_IN_REQUIRED
+}
 
 @Serializable
 data class ScheduleInFlightRun(val conversationId: String)

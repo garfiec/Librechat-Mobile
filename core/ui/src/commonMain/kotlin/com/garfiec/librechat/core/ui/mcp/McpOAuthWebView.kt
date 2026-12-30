@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.garfiec.librechat.core.model.mcp.McpOAuthErrorCode
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
@@ -97,7 +98,7 @@ fun McpOAuthSignInDialog(
                     // Closing reports from this dialog, so the page abandons only a load that failed.
                     onOutcome = { outcome ->
                         val loadFailed = outcome == McpOAuthOutcome.Abandoned && launch.backgroundReturnPath != null
-                        report(if (loadFailed) McpOAuthOutcome.Error(McpOAuthNavigationGate.PAGE_NOT_LOADED) else outcome)
+                        report(if (loadFailed) McpOAuthOutcome.Error(McpOAuthErrorCode.PAGE_NOT_LOADED) else outcome)
                     },
                     onLocationChange = { location = it },
                     modifier = Modifier

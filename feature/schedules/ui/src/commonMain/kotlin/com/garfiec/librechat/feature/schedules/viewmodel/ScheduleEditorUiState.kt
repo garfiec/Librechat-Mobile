@@ -25,6 +25,9 @@ enum class ScheduleEditorNotice {
 
     /** `fixed_schedule_target_unavailable` or `fixed_schedule_disabled`: the chat can't take this schedule. */
     TARGET_UNAVAILABLE,
+
+    /** `skipped: sign_in_required`: a schedule that needs every tool server ready, with no background sign-in. */
+    SIGN_IN_REQUIRED,
 }
 
 /** How the editor was opened: [inConversationId] creates a schedule that posts into that chat. */

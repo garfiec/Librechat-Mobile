@@ -35,6 +35,9 @@ class SchedulesListViewModel(
     private val _uiState = MutableStateFlow(SchedulesListUiState())
     val uiState: StateFlow<SchedulesListUiState> = _uiState.asStateFlow()
 
+    /** The schedule the user is signing in for, turned on once the sign-in is stored. */
+    private var turnOnAfterSignIn: String? = null
+
     init {
         observeGates()
         viewModelScope.launch {
@@ -143,15 +146,70 @@ class SchedulesListViewModel(
      */
     fun setEnabled(schedule: Schedule, enabled: Boolean) {
         if (!_uiState.value.canWrite) return
-        write(schedule.id) {
-            scheduleRepository.updateSchedule(
-                schedule.id,
-                UpdateScheduleRequest(
-                    enabled = enabled,
-                    expectedConfigRevision = schedule.configRevision,
-                ),
-            ).map { }
+        write(schedule.id) { requestEnabled(schedule, enabled) }
+    }
+
+    private suspend fun requestEnabled(schedule: Schedule, enabled: Boolean): Result<Unit> =
+        scheduleRepository.updateSchedule(
+            schedule.id,
+            UpdateScheduleRequest(
+                enabled = enabled,
+                expectedConfigRevision = schedule.configRevision,
+            ),
+        ).map { }
+
+    /** A background sign-in is starting for [schedule], or for all of them. */
+    fun signInStartedFor(schedule: Schedule?) {
+        turnOnAfterSignIn = schedule?.id
+    }
+
+    /**
+     * A background sign-in was stored. The server leaves the schedules it paused off, so the one the
+     * user signed in for is turned on here, and the others are offered.
+     */
+    fun onSignedIn() {
+        val tappedId = turnOnAfterSignIn
+        turnOnAfterSignIn = null
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(busyScheduleId = tappedId)
+            refreshAndSettle()
+            val tapped = _uiState.value.schedules.find { it.id == tappedId && !it.enabled }
+            if (tapped != null && _uiState.value.canWrite) {
+                _uiState.value = _uiState.value.copy(busyScheduleId = tapped.id)
+                val result = requestEnabled(tapped, enabled = true)
+                if (result is Result.Error) reportWriteFailure(result)
+                refreshAndSettle()
+            }
+            val state = _uiState.value
+            val others = if (state.canWrite) state.schedules.filter { it.pausedForSignIn && it.id != tappedId } else emptyList()
+            _uiState.value = when {
+                others.isNotEmpty() -> state.copy(turnOnOffer = others)
+                state.error == null && state.notice == null -> state.copy(notice = SchedulesListNotice.SIGNED_IN)
+                else -> state
+            }
         }
+    }
+
+    /** One at a time: each is its own write, and the server may refuse some. */
+    fun turnOnOffered() {
+        val offered = _uiState.value.turnOnOffer
+        _uiState.value = _uiState.value.copy(turnOnOffer = emptyList())
+        if (offered.isEmpty() || !_uiState.value.canWrite) return
+        viewModelScope.launch {
+            var turnedOn = 0
+            offered.forEach { schedule ->
+                _uiState.value = _uiState.value.copy(busyScheduleId = schedule.id)
+                if (requestEnabled(schedule, enabled = true) is Result.Success) turnedOn++
+            }
+            refreshAndSettle()
+            if (turnedOn < offered.size) {
+                _uiState.value = _uiState.value.copy(turnOnShortfall = TurnOnShortfall(turnedOn, offered.size))
+            }
+        }
+    }
+
+    fun dismissTurnOnOffer() {
+        _uiState.value = _uiState.value.copy(turnOnOffer = emptyList())
     }
 
     fun runNow(schedule: Schedule, onStarted: (conversationId: String) -> Unit) {
@@ -163,7 +221,12 @@ class SchedulesListViewModel(
                 is Result.Success -> onStarted(result.data.conversationId)
                 is Result.Error -> when (val skipped = result.runSkippedNotice) {
                     null -> reportWriteFailure(result)
-                    else -> _uiState.value = _uiState.value.copy(notice = skipped)
+                    else -> {
+                        if (skipped == SchedulesListNotice.SIGN_IN_REQUIRED) {
+                            turnOnAfterSignIn = schedule.id.takeIf { schedule.pausedForSignIn }
+                        }
+                        _uiState.value = _uiState.value.copy(notice = skipped)
+                    }
                 }
                 is Result.Loading -> Unit
             }
@@ -288,15 +351,17 @@ class SchedulesListViewModel(
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null, notice = null)
+        _uiState.value = _uiState.value.copy(error = null, notice = null, turnOnShortfall = null)
     }
 
     private fun reportWriteFailure(result: Result.Error) {
-        _uiState.value = if (result.isClusteredRefusal) {
-            scheduleRepository.noteWritesRefused()
-            _uiState.value.copy(serverRefusedWrites = true, notice = SchedulesListNotice.CLUSTERED)
-        } else {
-            _uiState.value.copy(error = result.message)
+        _uiState.value = when {
+            result.isClusteredRefusal -> {
+                scheduleRepository.noteWritesRefused()
+                _uiState.value.copy(serverRefusedWrites = true, notice = SchedulesListNotice.CLUSTERED)
+            }
+            result.needsBackgroundSignIn -> _uiState.value.copy(notice = SchedulesListNotice.SIGN_IN_REQUIRED)
+            else -> _uiState.value.copy(error = result.message)
         }
     }
 
@@ -304,7 +369,10 @@ class SchedulesListViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(busyScheduleId = scheduleId, error = null)
             val result = block()
-            if (result is Result.Error) reportWriteFailure(result)
+            if (result is Result.Error) {
+                if (result.needsBackgroundSignIn) turnOnAfterSignIn = scheduleId
+                reportWriteFailure(result)
+            }
             // Refreshed either way: a refused write leaves the server's copy authoritative, and a
             // successful one moves fields (nextRunAt, disabledReason) this client cannot derive.
             // The row stays busy ACROSS the refresh — clearing first makes it flash settled and

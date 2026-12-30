@@ -145,9 +145,10 @@
 - Disconnect failure stays in the dialog; if the re-read shows the grant gone, close as on success.
 
 ## Background sign-in (Account › Connected accounts)
-- `BackgroundSignInViewModel` asks for the status only while the config sets `backgroundSignIn`, and shows
-  the row only when the status says `enabled` (it already checks the provider and permissions). A failed
-  read shows as failed with Retry, never as "Not signed in".
+- `BackgroundSignInFlow` (`:core:data`) holds the status and a try from start to outcome; Scheduled chats
+  offers the sign-in with it too. It asks for the status only while the config sets `backgroundSignIn`,
+  and the row shows only when the status says `enabled` (it already checks the provider and
+  permissions). A failed read shows as failed with Retry, never as "Not signed in".
 - However the sign-in page ends, the re-read status decides: stored means a later `connectedAt`, since a
   refused renewal leaves the earlier sign-in connected.
 - Every text about what it does or stops is built from the status's `runs`.

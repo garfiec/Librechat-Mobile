@@ -151,6 +151,90 @@ class SchedulesListGateTest {
     }
 
     @Test
+    fun a_stored_sign_in_turns_on_the_schedule_it_was_for_and_offers_the_others() = runTest(dispatcher) {
+        val mine = pausedForSignIn("mine")
+        val other = pausedForSignIn("other")
+        val byUser = pausedForSignIn("byUser").copy(disabledReason = null)
+        coEvery { scheduleRepository.listSchedules() } returnsMany listOf(
+            Result.Success(ScheduleListResponse(schedules = listOf(mine, other, byUser))),
+            Result.Success(ScheduleListResponse(schedules = listOf(mine.copy(enabled = true, disabledReason = null), other, byUser))),
+        )
+        coEvery { scheduleRepository.updateSchedule(any(), any()) } returns Result.Success(mine)
+        val vm = viewModel(element("true"), canCreate = true)
+
+        vm.signInStartedFor(mine)
+        vm.onSignedIn()
+
+        coVerify(exactly = 1) { scheduleRepository.updateSchedule("mine", match { it.enabled == true && it.expectedConfigRevision == 3 }) }
+        coVerify(exactly = 0) { scheduleRepository.updateSchedule(neq("mine"), any()) }
+        assertThat(vm.uiState.value.turnOnOffer).containsExactly(other)
+        assertThat(vm.uiState.value.notice).isNull()
+    }
+
+    @Test
+    fun a_sign_in_for_all_schedules_turns_none_on_unasked() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(schedules = listOf(pausedForSignIn("a").copy(enabled = true, disabledReason = null))))
+        val vm = viewModel(element("true"), canCreate = true)
+
+        vm.signInStartedFor(null)
+        vm.onSignedIn()
+
+        coVerify(exactly = 0) { scheduleRepository.updateSchedule(any(), any()) }
+        assertThat(vm.uiState.value.turnOnOffer).isEmpty()
+        assertThat(vm.uiState.value.notice).isEqualTo(SchedulesListNotice.SIGNED_IN)
+    }
+
+    @Test
+    fun turning_the_others_on_says_how_many_the_server_took() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listSchedules() } returns
+            Result.Success(ScheduleListResponse(schedules = listOf("a", "b", "c").map(::pausedForSignIn)))
+        coEvery { scheduleRepository.updateSchedule(any(), any()) } returns Result.Success(pausedForSignIn("a"))
+        coEvery { scheduleRepository.updateSchedule("b", any()) } returns Result.Error(message = "Agent not found")
+        val vm = viewModel(element("true"), canCreate = true)
+        vm.onSignedIn()
+
+        vm.turnOnOffered()
+
+        assertThat(vm.uiState.value.turnOnShortfall).isEqualTo(TurnOnShortfall(turnedOn = 2, asked = 3))
+        assertThat(vm.uiState.value.turnOnOffer).isEmpty()
+        assertThat(vm.uiState.value.busyScheduleId).isNull()
+    }
+
+    @Test
+    fun a_switch_refused_for_want_of_a_sign_in_is_turned_on_after_it() = runTest(dispatcher) {
+        val strict = pausedForSignIn("strict").copy(disabledReason = null, mcpStrict = true)
+        coEvery { scheduleRepository.listSchedules() } returns Result.Success(ScheduleListResponse(schedules = listOf(strict)))
+        coEvery { scheduleRepository.updateSchedule("strict", any()) } returns Result.Error(
+            exception = ApiException(
+                statusCode = 400,
+                message = "Bad Request",
+                body = """{"code":"mcp_configuration_missing","skipped":"sign_in_required"}""",
+            ),
+            message = "Bad Request",
+        )
+        val vm = viewModel(element("true"), canCreate = true)
+
+        vm.setEnabled(strict, enabled = true)
+        assertThat(vm.uiState.value.notice).isEqualTo(SchedulesListNotice.SIGN_IN_REQUIRED)
+        assertThat(vm.uiState.value.error).isNull()
+
+        coEvery { scheduleRepository.updateSchedule("strict", any()) } returns Result.Success(strict)
+        vm.clearError()
+        vm.onSignedIn()
+        coVerify(exactly = 2) { scheduleRepository.updateSchedule("strict", match { it.enabled == true }) }
+    }
+
+    private fun pausedForSignIn(id: String) = Schedule(
+        id = id,
+        name = id,
+        cadence = ScheduleCadence.cron("0 9 * * *"),
+        enabled = false,
+        disabledReason = "sign_in_required",
+        configRevision = 3,
+    )
+
+    @Test
     fun run_now_says_why_nothing_started() = runTest(dispatcher) {
         val vm = viewModel(element("true"), canCreate = true)
         fun noticeFor(status: Int, skipped: String): SchedulesListNotice? {

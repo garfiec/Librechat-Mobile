@@ -21,7 +21,10 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_ca
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_overlap
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_skipped_rate_limited
 import com.garfiec.librechat.feature.schedules.resources.schedule_sign_in_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_signed_in
+import com.garfiec.librechat.feature.schedules.resources.schedule_turned_on_some
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListNotice
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListViewModel
 import org.jetbrains.compose.resources.StringResource
@@ -38,8 +41,10 @@ fun SchedulesListScreen(
     onOpenRuns: () -> Unit = {},
     onOpenAgent: (agentId: String) -> Unit = {},
     viewModel: SchedulesListViewModel = koinViewModel(),
+    signInViewModel: ScheduleSignInViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val signIn by signInViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Nav3 retains this ViewModel, so `init` will not run again after the editor pops. Everything
@@ -57,8 +62,24 @@ fun SchedulesListScreen(
     }
     LaunchedEffect(uiState.notice) {
         uiState.notice?.let {
-            snackbarHostState.showSnackbar(getString(it.message()))
+            if (it == SchedulesListNotice.SIGN_IN_REQUIRED) {
+                snackbarHostState.showSignInRequired(signInViewModel)
+            } else {
+                snackbarHostState.showSnackbar(getString(it.message()))
+            }
             viewModel.clearError()
+        }
+    }
+    LaunchedEffect(uiState.turnOnShortfall) {
+        uiState.turnOnShortfall?.let {
+            snackbarHostState.showSnackbar(getString(Res.string.schedule_turned_on_some, it.turnedOn, it.asked))
+            viewModel.clearError()
+        }
+    }
+    LaunchedEffect(signInViewModel, viewModel) {
+        signInViewModel.signedIn.collect {
+            signInViewModel.consumeSignedIn()
+            viewModel.onSignedIn()
         }
     }
 
@@ -81,7 +102,11 @@ fun SchedulesListScreen(
             onReloadConsent = viewModel::reloadConsent,
             onOpenRuns = onOpenRuns,
             onOpenAgent = onOpenAgent,
+            signIn = rememberScheduleSignInActions(signInViewModel, onStart = viewModel::signInStartedFor),
+            onTurnOnOffered = viewModel::turnOnOffered,
+            onDismissTurnOnOffer = viewModel::dismissTurnOnOffer,
         ),
+        signIn = signIn,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
@@ -90,6 +115,7 @@ fun SchedulesListScreen(
 private fun SchedulesListNotice.message(): StringResource = when (this) {
     SchedulesListNotice.CLUSTERED -> Res.string.schedules_unavailable_clustered
     SchedulesListNotice.SIGN_IN_REQUIRED -> Res.string.schedule_sign_in_required
+    SchedulesListNotice.SIGNED_IN -> Res.string.schedule_signed_in
     SchedulesListNotice.RUN_OVERLAP -> Res.string.schedule_run_skipped_overlap
     SchedulesListNotice.RUN_BALANCE -> Res.string.schedule_run_skipped_balance
     SchedulesListNotice.RUN_CAPACITY -> Res.string.schedule_run_skipped_capacity

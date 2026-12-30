@@ -98,6 +98,8 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_weekday_wed
 import com.garfiec.librechat.feature.schedules.viewmodel.EditorAuthorization
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorUiState
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInNeed
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInUiState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -116,7 +118,10 @@ fun ScheduleEditorScreenContent(
     authorizationActions: AuthorizationActions = AuthorizationActions(),
     /** The schedule's recent runs, under the form of a saved schedule; filled by the stateful screen. */
     recentRuns: @Composable () -> Unit = {},
+    signIn: ScheduleSignInUiState = ScheduleSignInUiState(),
+    signInActions: ScheduleSignInActions = ScheduleSignInActions(),
 ) {
+    ScheduleSignInDialogs(signIn, signInActions)
     // Only while dirty or saving, so a clean form keeps the predictive-back preview.
     PlatformBackHandler(enabled = uiState.hasUnsavedChanges || uiState.isSaving, onBack = onBack)
     if (uiState.showDiscardConfirm) {
@@ -174,6 +179,8 @@ fun ScheduleEditorScreenContent(
                 BlockedNotice(Res.string.schedule_conflict, onReload = onReload)
             } else if (uiState.loadFailed) {
                 BlockedNotice(Res.string.schedule_load_failed, onReload = onReload)
+            } else if (signIn.need == ScheduleSignInNeed.MISSING) {
+                ScheduleSignInBanner(busy = signIn.busy, onSignIn = { signInActions.signIn(null) })
             }
             EditorBody(
                 uiState = uiState,
