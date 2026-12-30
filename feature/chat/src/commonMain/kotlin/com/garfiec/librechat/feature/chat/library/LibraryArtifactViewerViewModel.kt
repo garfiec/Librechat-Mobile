@@ -13,14 +13,21 @@ import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
+import com.garfiec.librechat.core.data.repository.artifactError
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
+import com.garfiec.librechat.core.model.permissions.Permission
+import com.garfiec.librechat.core.model.permissions.PermissionType
+import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -49,7 +56,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
- * One library artifact: its page, its versions and restore, rename, delete and its sharing.
+ * One library artifact: its page, its versions and restore, rename, copy, archive, delete and its sharing.
  * While the screen is up, the version it shows is the one a run's display question is answered
  * for (by the page's report); every other question is declined by the repository.
  */
@@ -72,6 +79,14 @@ class LibraryArtifactViewerViewModel internal constructor(
 
     private var address: LibraryArtifactAddress? = null
     private var artifact: LibraryArtifact? = null
+
+    /** The user manages the server's artifacts. Null until asked, as the address doesn't say it. */
+    private var managed: Boolean? = null
+    private val copies = LibraryArtifactCopies(repository)
+    private val _opened = MutableSharedFlow<String>(extraBufferCapacity = 1)
+
+    /** A copy to open. Dropped when the user has left the artifact meanwhile. */
+    val opened: SharedFlow<String> = _opened.asSharedFlow()
     private var renderId = Uuid.random().toString()
     private var visible = false
     private var renewed: TimeMark? = null
@@ -103,6 +118,12 @@ class LibraryArtifactViewerViewModel internal constructor(
         viewModelScope.launch {
             holdsShare.flatMapLatest { holds -> if (holds) sharing.offered(artifactId) else flowOf(false) }
                 .collect { canShare -> _state.update { it.copy(canShare = canShare) } }
+        }
+        viewModelScope.launch {
+            roleRepository.userPermissions.collect { role ->
+                val mayCreate = role.hasAccessStrictOrDenied(PermissionType.ARTIFACTS, Permission.CREATE)
+                _state.update { it.copy(canCopy = mayCreate) }
+            }
         }
         show(version)
     }
@@ -146,8 +167,14 @@ class LibraryArtifactViewerViewModel internal constructor(
                 loading = false,
                 canRename = PermissionBits.has(bits, PermissionBits.EDIT),
                 canRestore = PermissionBits.has(bits, PermissionBits.EDIT),
-                canDelete = next.artifact.managed == true || PermissionBits.has(bits, PermissionBits.DELETE),
+                canDelete = managed == true || PermissionBits.has(bits, PermissionBits.DELETE),
+                archived = next.artifact.isArchived,
             )
+        }
+        if (managed == null && !PermissionBits.has(bits, PermissionBits.DELETE)) {
+            val read = (repository.get(artifactId) as? Result.Success)?.data ?: return
+            managed = read.artifact.managed == true
+            if (managed == true) _state.update { it.copy(canDelete = true) }
         }
     }
 
@@ -259,10 +286,7 @@ class LibraryArtifactViewerViewModel internal constructor(
         if (trimmed.isEmpty() || trimmed == current.title) return
         act {
             when (val result = repository.rename(current, trimmed)) {
-                is Result.Success -> {
-                    artifact = result.data
-                    _state.update { it.copy(title = result.data.title.takeIf(String::isNotBlank)) }
-                }
+                is Result.Success -> adopt(result.data)
                 is Result.Error -> failed(result, LibraryActionError.RENAME)
                 Result.Loading -> Unit
             }
@@ -270,14 +294,49 @@ class LibraryArtifactViewerViewModel internal constructor(
     }
 
     fun delete() = act {
-        when (val result = repository.delete(artifactId)) {
-            is Result.Success -> {
+        val result = repository.delete(artifactId)
+        when {
+            // Deleted by someone else first is as good.
+            result is Result.Success || (result as? Result.Error)?.artifactErrorCode() == LibraryRefusal.NOT_FOUND -> {
                 repository.setShown(null)
                 _state.update { it.copy(deleted = true) }
             }
-            is Result.Error -> failed(result, LibraryActionError.DELETE)
-            Result.Loading -> Unit
+            result is Result.Error -> failed(result, LibraryActionError.DELETE)
         }
+    }
+
+    /** The address of what is on screen, for those with access: without a version for the newest. */
+    val link: String get() = repository.webUrl(artifactId, _state.value.version.takeIf { _state.value.outdated })
+
+    /** Copies the version on screen and opens the copy; [titleOf] words its title from the original's. */
+    fun copy(titleOf: suspend (String) -> String) {
+        val version = _state.value.version ?: return
+        act {
+            when (val result = copies.copy(ArtifactVersionRef(artifactId, version), artifact?.title, titleOf)) {
+                is Result.Success -> _opened.tryEmit(result.data.artifact.artifactId)
+                is Result.Error -> failed(result, result.copyError())
+                Result.Loading -> Unit
+            }
+        }
+    }
+
+    /**
+     * Archives the artifact for everyone, or takes it out of the archive. An Undo is not [announced] and
+     * runs beside another action, as its snackbar is gone once it is tapped.
+     */
+    fun setArchived(archived: Boolean, announced: Boolean = true) {
+        val change: suspend () -> Unit = {
+            when (val result = repository.setArchived(artifactId, archived)) {
+                is Result.Success -> {
+                    adopt(result.data)
+                    val title = result.data.title.takeIf(String::isNotBlank)
+                    if (announced) _state.update { it.copy(archiveNotice = LibraryArchiveNotice(artifactId, title, archived)) }
+                }
+                is Result.Error -> failed(result, if (archived) LibraryActionError.ARCHIVE else LibraryActionError.UNARCHIVE)
+                Result.Loading -> Unit
+            }
+        }
+        if (announced) act(change) else viewModelScope.launch { change() }
     }
 
     fun loadVersions() {
@@ -312,7 +371,10 @@ class LibraryArtifactViewerViewModel internal constructor(
         sharing.open(current, _state.value.version ?: current.currentVersion)
     }
 
-    fun consumeError() = _state.update { it.copy(actionError = null) }
+    fun endError(error: LibraryActionError) = _state.update { if (it.actionError == error) it.copy(actionError = null) else it }
+
+    fun endNotice(notice: LibraryArchiveNotice) =
+        _state.update { if (it.archiveNotice === notice) it.copy(archiveNotice = null) else it }
 
     private fun act(block: suspend () -> Unit) {
         if (_state.value.busy) return
@@ -326,13 +388,28 @@ class LibraryArtifactViewerViewModel internal constructor(
         }
     }
 
-    /** A change made elsewhere first: the screen re-reads the artifact and says so. */
+    /** A change made elsewhere first: the screen takes over what it left and says so. */
     private fun failed(result: Result.Error, error: LibraryActionError) {
-        if (result.artifactErrorCode() == VERSION_CONFLICT) {
-            _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
-            show(_state.value.version)
-        } else {
-            _state.update { it.copy(actionError = error) }
+        val refusal = result.artifactError()
+        when (refusal?.code) {
+            LibraryRefusal.NOT_FOUND -> _state.update { it.copy(actionError = LibraryActionError.GONE) }
+            LibraryRefusal.REVISION_CONFLICT -> {
+                _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
+                refusal.current?.artifact?.let(::adopt) ?: show(_state.value.version)
+            }
+            LibraryRefusal.VERSION_CONFLICT -> {
+                _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
+                show(_state.value.version)
+            }
+            else -> _state.update { it.copy(actionError = error) }
+        }
+    }
+
+    /** What a change left of the artifact, without loading its page again. */
+    private fun adopt(next: LibraryArtifact) {
+        artifact = next
+        _state.update {
+            it.copy(title = next.title.takeIf(String::isNotBlank), currentVersion = next.currentVersion, archived = next.isArchived)
         }
     }
 
@@ -341,7 +418,6 @@ class LibraryArtifactViewerViewModel internal constructor(
     }
 
     private companion object {
-        const val VERSION_CONFLICT = "version_conflict"
         const val HTTP_NOT_FOUND = 404
     }
 }

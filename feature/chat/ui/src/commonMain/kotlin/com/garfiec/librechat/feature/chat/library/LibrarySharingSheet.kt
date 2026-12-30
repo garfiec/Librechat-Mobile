@@ -84,7 +84,7 @@ class LibrarySharingActions(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LibrarySharingSheet(sharing: LibrarySharingUi, actions: LibrarySharingActions) {
+fun LibrarySharingSheet(sharing: LibrarySharingUi, actions: LibrarySharingActions) {
     AdaptiveModalBottomSheet(
         onDismissRequest = actions.onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

@@ -12,11 +12,13 @@ import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.ResourcePermissions
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactFile
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLive
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersion
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryLiveCall
 import com.garfiec.librechat.core.model.exhibits.LiveCallLine
 import com.garfiec.librechat.core.model.exhibits.LiveSettings
@@ -28,14 +30,17 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
@@ -213,19 +218,139 @@ class LibraryArtifactViewerViewModelTest {
     }
 
     @Test
-    fun `a rename that lost to another edit says so and reads the artifact again`() = runTest(testDispatcher) {
+    fun `a rename that lost to another edit says so, and a second try builds on that edit`() = runTest(testDispatcher) {
         coEvery { repository.view("a1", null) } returns Result.Success(address(3, permissions = PermissionBits.EDIT))
-        coEvery { repository.rename(any(), "New") } returns
-            Result.Error(ApiException(409, "Conflict", body = """{"error":{"code":"version_conflict"}}"""))
+        val sent = mutableListOf<Int>()
+        coEvery { repository.rename(any(), "New") } answers {
+            val from = firstArg<LibraryArtifact>()
+            sent += from.revision
+            if (from.revision == 8) Result.Success(from.copy(title = "New", revision = 9)) else Result.Error(renameConflict())
+        }
         val viewModel = viewModel(null)
         advanceUntilIdle()
 
         viewModel.rename("New")
         advanceUntilIdle()
-
         assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.OUTDATED)
-        coVerify(exactly = 1) { repository.view("a1", 3) }
+        assertThat(viewModel.state.value.title).isEqualTo("Theirs")
+        viewModel.rename("New")
+        advanceUntilIdle()
+
+        assertThat(sent).containsExactly(7, 8).inOrder()
+        assertThat(viewModel.state.value.title).isEqualTo("New")
+        coVerify(exactly = 1) { repository.view(any(), any()) }
     }
+
+    @Test
+    fun `archiving keeps the page, marks the artifact, and Undo takes it back`() = runTest(testDispatcher) {
+        coEvery { repository.view("a1", null) } returns Result.Success(address(3, permissions = PermissionBits.DELETE))
+        coEvery { repository.setArchived("a1", any()) } answers {
+            val artifact = address(3, permissions = PermissionBits.DELETE).artifact
+            Result.Success(artifact.copy(archivedAt = "2026-12-29".takeIf { secondArg() }))
+        }
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+        val round = viewModel.state.value.round
+
+        viewModel.setArchived(true)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.archived).isTrue()
+        assertThat(viewModel.state.value.menu).containsAtLeast(LibraryMenuItem.UNARCHIVE, LibraryMenuItem.DELETE)
+        val notice = viewModel.state.value.archiveNotice!!
+        assertThat(notice).isEqualTo(LibraryArchiveNotice("a1", "Plan", archived = true))
+        viewModel.setArchived(false, announced = false)
+        viewModel.endNotice(notice)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.archived).isFalse()
+        assertThat(viewModel.state.value.archiveNotice).isNull()
+        assertThat(viewModel.state.value.round).isEqualTo(round)
+        coVerify(exactly = 0) { repository.get(any()) }
+    }
+
+    @Test
+    fun `Undo is carried out while another action is under way, which stays the only other one`() = runTest(testDispatcher) {
+        val renamed = CompletableDeferred<Result<LibraryArtifact>>()
+        coEvery { repository.rename(any(), any()) } coAnswers { renamed.await() }
+        coEvery { repository.setArchived("a1", any()) } returns Result.Success(address(3).artifact)
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+        viewModel.rename("New")
+        advanceUntilIdle()
+
+        viewModel.setArchived(false, announced = false)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { repository.setArchived("a1", false) }
+        assertThat(viewModel.state.value.busy).isTrue()
+        viewModel.setArchived(true)
+        renamed.complete(Result.Success(address(3).artifact))
+        advanceUntilIdle()
+        coVerify(exactly = 0) { repository.setArchived("a1", true) }
+        assertThat(viewModel.state.value.busy).isFalse()
+    }
+
+    @Test
+    fun `who manages the server's artifacts may archive and delete without a grant`() = runTest(testDispatcher) {
+        val read = LibraryArtifactView(address(3).artifact.copy(managed = true))
+        coEvery { repository.get("a1") } returns Result.Success(read)
+        val manager = viewModel(null)
+        advanceUntilIdle()
+        assertThat(manager.state.value.menu).containsExactly(
+            LibraryMenuItem.COPY_LINK, LibraryMenuItem.ARCHIVE, LibraryMenuItem.DELETE,
+        ).inOrder()
+
+        coEvery { repository.get("a1") } returns Result.Success(read.copy(artifact = address(3).artifact))
+        val reader = viewModel(null)
+        advanceUntilIdle()
+        assertThat(reader.state.value.menu).containsExactly(LibraryMenuItem.COPY_LINK)
+    }
+
+    @Test
+    fun `a copy is made of the version on screen, and the link names it only while it is an older one`() = runTest(testDispatcher) {
+        role.value = UserRolePermissions("USER", permissions = mapOf("ARTIFACTS" to mapOf("CREATE" to true)))
+        every { repository.webUrl("a1", null) } returns "newest"
+        every { repository.webUrl("a1", 1) } returns "first"
+        coEvery { repository.view("a1", 1) } returns Result.Success(address(1, current = 3))
+        coEvery { repository.copy(ArtifactVersionRef("a1", 1), "Copy of Plan", any()) } returns
+            Result.Success(LibraryArtifactDetail(LibraryArtifact(artifactId = "c1")))
+        val viewModel = viewModel(1)
+        val opened = mutableListOf<String>()
+        backgroundScope.launch { viewModel.opened.collect { opened += it } }
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.menu).contains(LibraryMenuItem.MAKE_COPY)
+        assertThat(viewModel.link).isEqualTo("first")
+
+        viewModel.copy { "Copy of $it" }
+        advanceUntilIdle()
+        runCurrent()
+        assertThat(opened).containsExactly("c1")
+
+        viewModel.show(null)
+        advanceUntilIdle()
+        assertThat(viewModel.link).isEqualTo("newest")
+    }
+
+    @Test
+    fun `deleting what someone else deleted first leaves the screen`() = runTest(testDispatcher) {
+        coEvery { repository.delete("a1") } returns
+            Result.Error(ApiException(404, "Not found", body = """{"error":{"code":"not_found"}}"""))
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+
+        viewModel.delete()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.deleted).isTrue()
+        assertThat(viewModel.state.value.actionError).isNull()
+    }
+
+    private fun renameConflict() = ApiException(
+        409,
+        "Conflict",
+        body = """{"error":{"code":"revision_conflict","current":{"artifact":{"_id":"r1","artifactId":"a1","title":"Theirs",""" +
+            """"kind":"html","currentVersion":3,"revision":8,"permissions":2},"version":null}}}""",
+    )
 
     @Test
     fun `Share needs the SHARE right, and a public link or a role that may share`() = runTest(testDispatcher) {

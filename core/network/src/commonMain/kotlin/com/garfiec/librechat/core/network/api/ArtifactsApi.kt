@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
+import com.garfiec.librechat.core.model.exhibits.CopyLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
@@ -70,6 +71,20 @@ class ArtifactsApi(private val client: HttpClient) {
     suspend fun delete(artifactId: String) {
         client.delete { url { artifact(artifactId) } }
     }
+
+    /** Needs ARTIFACTS CREATE; 403 `artifact_limit` when the caller has as many as the server allows. */
+    suspend fun copy(artifactId: String, request: CopyLibraryArtifactRequest): LibraryArtifactDetail =
+        client.post {
+            url { artifact(artifactId, "copy") }
+            setBody(request)
+        }.body()
+
+    /** Archives for everyone, and stops the public link until [unarchive]. */
+    suspend fun archive(artifactId: String): LibraryArtifact =
+        client.post { url { artifact(artifactId, "archive") } }.body()
+
+    suspend fun unarchive(artifactId: String): LibraryArtifact =
+        client.delete { url { artifact(artifactId, "archive") } }.body()
 
     suspend fun versions(artifactId: String, before: Int?): LibraryArtifactVersionList = client.get {
         url { artifact(artifactId, "versions") }

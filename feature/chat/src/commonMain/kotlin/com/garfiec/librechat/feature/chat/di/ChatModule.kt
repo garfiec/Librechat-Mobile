@@ -54,7 +54,16 @@ val chatModule = module {
     viewModelOf(::ChatBalanceViewModel)
     viewModelOf(::McpSignInViewModel)
     viewModelOf(::McpAppsViewModel)
-    viewModelOf(::ArtifactLibraryViewModel)
+    // Whether it is the list of archived artifacts, from the route via parametersOf.
+    viewModel { params ->
+        ArtifactLibraryViewModel(
+            repository = get(),
+            roleRepository = get(),
+            permissionsRepository = get(),
+            liveRepository = get(),
+            archive = params.get(),
+        )
+    }
     single { LiveEra() }
     // The artifact and the version to show (null for the newest), from the route via parametersOf.
     viewModel { params ->
