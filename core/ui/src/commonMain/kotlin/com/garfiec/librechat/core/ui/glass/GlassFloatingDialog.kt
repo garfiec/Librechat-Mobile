@@ -69,7 +69,9 @@ internal fun GlassFloatingDialog(
     val style = rememberGlassStyle() ?: return
     val backdrop = LocalGlassBackdrop.current
     val dismiss by rememberUpdatedState(onDismissRequest)
-    PlatformBackHandler(enabled = properties.dismissOnBackPress) { dismiss() }
+    // Takes Back even when it may not dismiss: the dialog has no window of its own, so a Back it leaves
+    // would close the screen behind it.
+    PlatformBackHandler(enabled = true) { if (properties.dismissOnBackPress) dismiss() }
 
     val shown = remember { Animatable(0f) }
     LaunchedEffect(shown) { shown.animateTo(1f, ShowSpec) }

@@ -6,6 +6,11 @@ plugins {
 
 android {
     namespace = "com.garfiec.librechat.core.ui"
+    testOptions {
+        // The Robolectric Compose tests need the merged manifest (ui-test-manifest's activity) and
+        // the Compose resources on the host-JVM unit-test classpath.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 // Compose Resources generates its accessors `internal` by default, which is why strings for shared
@@ -45,6 +50,12 @@ kotlin {
         }
         iosTest.dependencies {
             implementation(libs.compose.multiplatform.ui.test)
+        }
+        getByName("androidUnitTest").dependencies {
+            // Compose UI tests on the JVM (Robolectric), for behaviour that CI must run.
+            implementation(libs.robolectric)
+            implementation(libs.compose.ui.test)
+            implementation(libs.compose.ui.test.manifest)
         }
         named("androidInstrumentedTest").dependencies {
             implementation(libs.junit)
