@@ -83,6 +83,8 @@ data class InterfaceConfig(
      * function's KDoc.
      */
     val schedules: JsonElement? = null,
+    /** The usage dashboard, a boolean or `{enabled?, limit?}`; read it through `insightsOffered`. */
+    val insights: JsonElement? = null,
     // --- v0.8.8-rc3 ---
     /**
      * Conversation trace viewer. An OBJECT — `{ enabled, showInputOutput, maxRecords, … }` — and

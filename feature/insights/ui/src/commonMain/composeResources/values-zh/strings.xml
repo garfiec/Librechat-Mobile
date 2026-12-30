@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">数据洞察</string>
+    <string name="insights_period_day">24 小时</string>
+    <string name="insights_period_week">7 天</string>
+    <string name="insights_period_month">30 天</string>
+    <string name="insights_active_users">活跃用户</string>
+    <string name="insights_conversations">对话</string>
+    <string name="insights_messages">消息</string>
+    <string name="insights_spend">支出</string>
+    <string name="insights_tokens">Token</string>
+    <string name="insights_people">人数</string>
+    <string name="insights_new_accounts">新账户：%1$s</string>
+    <string name="insights_was">之前 %1$s</string>
+    <string name="insights_change_new">新增</string>
+    <string name="insights_change_up">比上一周期增加 %1$s</string>
+    <string name="insights_change_down">比上一周期减少 %1$s</string>
+    <string name="insights_change_none">与上一周期持平</string>
+    <string name="insights_activity">活动</string>
+    <string name="insights_this_period">本周期</string>
+    <string name="insights_previous_period">上一周期</string>
+    <string name="insights_bucket">%1$s：%2$s，之前 %3$s</string>
+    <string name="insights_empty">此时间段内没有活动</string>
+    <string name="insights_empty_detail">请尝试更长的时间段。</string>
+    <string name="insights_no_access">数据洞察不可用</string>
+    <string name="insights_no_access_detail">请向管理员申请查看您的智能体数据洞察的权限。</string>
+    <string name="insights_load_failed">无法加载数据洞察</string>
+    <string name="insights_stale">无法刷新，这些数据可能已过时。</string>
+    <string name="insights_scope_title">显示以下范围的数据</string>
+    <string name="insights_scope_all">全部活动</string>
+    <string name="insights_scope_agents">所有智能体</string>
+    <string name="insights_no_agents">没有匹配的智能体</string>
+    <string name="insights_retry">重试</string>
+    <string name="insights_search_agents">搜索智能体…</string>
+</resources>

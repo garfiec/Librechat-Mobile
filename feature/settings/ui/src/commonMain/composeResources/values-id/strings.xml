@@ -978,6 +978,8 @@
     <string name="category_privacy_data">Privasi &amp; data</string>
     <string name="category_administration">Administrasi</string>
     <string name="settings_home_admin_summary">Izin skill dan memori</string>
+    <string name="settings_home_insights">Statistik</string>
+    <string name="settings_home_insights_summary">Bagaimana server Anda digunakan</string>
     <string name="settings_home_offline_reading">Baca offline: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Server %2$s</string>
     <string name="appearance_section_theme">Tema</string>

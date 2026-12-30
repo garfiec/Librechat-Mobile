@@ -2549,6 +2549,16 @@ PATCH /api/user/name {name} -> {name}              display name, not arg-wrapped
                                                    with allowNameChange; relabels the roster entry)
 GET  /api/schedules/runs, /runs/:runId/pause, GET|POST /runs/:runId/stop   (BUILT, see above)
 POST /api/schedules/mcp-consent/offer {agent_id}   (BUILT)
+GET  /api/insights/access                          {access, scopes[]}, widest first: all | agents (BUILT)
+GET  /api/insights?range=&scope=&agentIds=&timeZone=
+                                                   range 24h | 7d | 30d | custom (+ fromTimestamp,
+                                                   toTimestamp); agentIds repeats, under scope=agents;
+                                                   timeZone IANA, and bucket keys come back in it
+                                                   (2026-12-08, 2026-12-08T14). summary/previous:
+                                                   totalCost is US dollars, null when none was recorded;
+                                                   newUsers only for scope=all. 404 off, 403 no scope
+                                                   (BUILT: the overview; models, endpoints, topAgents,
+                                                   heatmap, quality and people are not read yet)
 GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
                                                    a key could run (REMOTE_AGENT VIEW or AGENT SHARE)
 GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent
@@ -2569,7 +2579,7 @@ GET  /api/agents/events/watches?conversationId=    {watches: [{id, conversationI
 DELETE /api/agents/events/watches/:id              204; 404 watch_not_found when already gone (BUILT both,
                                                    with agentEventsEnabled: Watching banner + drawer mark)
 /api/agents/events/* (rest), /api/agents/events/in, /api/admin/events, /api/channels/discord/*,
-/api/channels/links/*, /api/insights/*, /api/agents/v1/conversations       web-only / API-key surfaces
+/api/channels/links/*, /api/agents/v1/conversations       web-only / API-key surfaces
 ```
 
 **Revised response shapes**

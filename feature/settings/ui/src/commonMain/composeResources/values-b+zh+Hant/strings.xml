@@ -978,6 +978,8 @@
     <string name="category_privacy_data">隱私權與資料</string>
     <string name="category_administration">管理</string>
     <string name="settings_home_admin_summary">技能與記憶權限</string>
+    <string name="settings_home_insights">數據洞察</string>
+    <string name="settings_home_insights_summary">伺服器的使用情況</string>
     <string name="settings_home_offline_reading">離線閱讀：%1$s</string>
     <string name="settings_home_about_summary">%1$s · 伺服器 %2$s</string>
     <string name="appearance_section_theme">主題</string>

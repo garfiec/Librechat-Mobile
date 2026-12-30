@@ -1061,6 +1061,8 @@
     <string name="category_privacy_data">隐私与数据</string>
     <string name="category_administration">管理</string>
     <string name="settings_home_admin_summary">技能和记忆权限</string>
+    <string name="settings_home_insights">数据洞察</string>
+    <string name="settings_home_insights_summary">服务器的使用情况</string>
     <string name="settings_home_offline_reading">离线阅读：%1$s</string>
     <string name="settings_home_about_summary">%1$s · 服务器 %2$s</string>
     <string name="appearance_section_theme">主题</string>

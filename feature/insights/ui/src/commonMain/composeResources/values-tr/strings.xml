@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">İstatistikler</string>
+    <string name="insights_period_day">24 saat</string>
+    <string name="insights_period_week">7 gün</string>
+    <string name="insights_period_month">30 gün</string>
+    <string name="insights_active_users">Etkin kullanıcılar</string>
+    <string name="insights_conversations">Sohbetler</string>
+    <string name="insights_messages">Mesajlar</string>
+    <string name="insights_spend">Harcama</string>
+    <string name="insights_tokens">Token</string>
+    <string name="insights_people">Kişiler</string>
+    <string name="insights_new_accounts">Yeni hesaplar: %1$s</string>
+    <string name="insights_was">önceki: %1$s</string>
+    <string name="insights_change_new">Yeni</string>
+    <string name="insights_change_up">Önceki döneme göre %1$s daha fazla</string>
+    <string name="insights_change_down">Önceki döneme göre %1$s daha az</string>
+    <string name="insights_change_none">Önceki döneme göre değişiklik yok</string>
+    <string name="insights_activity">Etkinlik</string>
+    <string name="insights_this_period">Bu dönem</string>
+    <string name="insights_previous_period">Önceki dönem</string>
+    <string name="insights_bucket">%1$s: %2$s, önceki %3$s</string>
+    <string name="insights_empty">Bu dönemde etkinlik yok</string>
+    <string name="insights_empty_detail">Daha uzun bir dönem deneyin.</string>
+    <string name="insights_no_access">İstatistikler kullanılamıyor</string>
+    <string name="insights_no_access_detail">Ajanlarınızın istatistiklerine erişim için bir yöneticiye başvurun.</string>
+    <string name="insights_load_failed">İstatistikler yüklenemedi</string>
+    <string name="insights_stale">Yenilenemedi. Bu rakamlar güncel olmayabilir.</string>
+    <string name="insights_scope_title">Rakamların kapsamı</string>
+    <string name="insights_scope_all">Tüm etkinlik</string>
+    <string name="insights_scope_agents">Tüm ajanlar</string>
+    <string name="insights_no_agents">Eşleşen ajan yok</string>
+    <string name="insights_retry">Tekrar dene</string>
+    <string name="insights_search_agents">Ajanlarda ara…</string>
+</resources>

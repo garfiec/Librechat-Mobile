@@ -27,6 +27,7 @@ import com.garfiec.librechat.core.network.api.FavoritesApi
 import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.api.GateOAuthApi
+import com.garfiec.librechat.core.network.api.InsightsApi
 import com.garfiec.librechat.core.network.api.IntegrationsApi
 import com.garfiec.librechat.core.network.api.KeysApi
 import com.garfiec.librechat.core.network.api.MarketplaceApi
@@ -72,6 +73,7 @@ class DataModuleVerificationTest {
             extraTypes = listOf(
                 MarketplaceApi::class,
                 ArtifactsApi::class,
+                InsightsApi::class,
                 Context::class,
                 Application::class,
                 Lazy::class,

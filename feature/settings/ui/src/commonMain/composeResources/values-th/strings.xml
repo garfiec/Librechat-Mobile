@@ -978,6 +978,8 @@
     <string name="category_privacy_data">ความเป็นส่วนตัวและข้อมูล</string>
     <string name="category_administration">การดูแลระบบ</string>
     <string name="settings_home_admin_summary">สิทธิ์ทักษะและความจำ</string>
+    <string name="settings_home_insights">ข้อมูลเชิงลึก</string>
+    <string name="settings_home_insights_summary">เซิร์ฟเวอร์ของคุณถูกใช้งานอย่างไร</string>
     <string name="settings_home_offline_reading">การอ่านแบบออฟไลน์: %1$s</string>
     <string name="settings_home_about_summary">%1$s · เซิร์ฟเวอร์ %2$s</string>
     <string name="appearance_section_theme">ธีม</string>

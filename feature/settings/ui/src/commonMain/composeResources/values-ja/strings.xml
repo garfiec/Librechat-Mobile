@@ -1061,6 +1061,8 @@
     <string name="category_privacy_data">プライバシーとデータ</string>
     <string name="category_administration">管理</string>
     <string name="settings_home_admin_summary">スキルとメモリの権限</string>
+    <string name="settings_home_insights">インサイト</string>
+    <string name="settings_home_insights_summary">サーバーの利用状況</string>
     <string name="settings_home_offline_reading">オフライン閲覧：%1$s</string>
     <string name="settings_home_about_summary">%1$s · サーバー %2$s</string>
     <string name="appearance_section_theme">テーマ</string>

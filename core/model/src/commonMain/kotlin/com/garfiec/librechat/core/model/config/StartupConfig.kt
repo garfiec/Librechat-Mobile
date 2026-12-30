@@ -204,6 +204,8 @@ data class StartupConfig(
     val exhibitsPublicLinks: Boolean? = null,
     /** Set while pages may read live data (`exhibits.live`, 0.9.0-rc1). */
     val exhibitsLive: LiveSettings? = null,
+    /** `ENABLE_INSIGHTS`: people other than admins may have Insights too (`insightsOffered`). */
+    val insightsEnabled: Boolean? = null,
     /** The batch lookup route's version; the drawer asks in batches only when it is 1. */
     val pullRequestsBatchVersion: Int? = null,
     /** How many lookups the server runs at once (default 4); bounds the batch chunks in flight. */

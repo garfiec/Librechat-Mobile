@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Inzichten</string>
+    <string name="insights_period_day">24 uur</string>
+    <string name="insights_period_week">7 dagen</string>
+    <string name="insights_period_month">30 dagen</string>
+    <string name="insights_active_users">Actieve gebruikers</string>
+    <string name="insights_conversations">Gesprekken</string>
+    <string name="insights_messages">Berichten</string>
+    <string name="insights_spend">Uitgaven</string>
+    <string name="insights_tokens">Tokens</string>
+    <string name="insights_people">Personen</string>
+    <string name="insights_new_accounts">Nieuwe accounts: %1$s</string>
+    <string name="insights_was">was %1$s</string>
+    <string name="insights_change_new">Nieuw</string>
+    <string name="insights_change_up">%1$s meer dan in de vorige periode</string>
+    <string name="insights_change_down">%1$s minder dan in de vorige periode</string>
+    <string name="insights_change_none">Geen verandering ten opzichte van de vorige periode</string>
+    <string name="insights_activity">Activiteit</string>
+    <string name="insights_this_period">Deze periode</string>
+    <string name="insights_previous_period">Vorige periode</string>
+    <string name="insights_bucket">%1$s: %2$s, eerder %3$s</string>
+    <string name="insights_empty">Geen activiteit in deze periode</string>
+    <string name="insights_empty_detail">Probeer een langere periode.</string>
+    <string name="insights_no_access">Inzichten zijn niet beschikbaar</string>
+    <string name="insights_no_access_detail">Vraag een beheerder om toegang tot de inzichten van je agents.</string>
+    <string name="insights_load_failed">Kan inzichten niet laden</string>
+    <string name="insights_stale">Vernieuwen mislukt. Deze cijfers zijn mogelijk verouderd.</string>
+    <string name="insights_scope_title">Cijfers tonen voor</string>
+    <string name="insights_scope_all">Alle activiteit</string>
+    <string name="insights_scope_agents">Alle agents</string>
+    <string name="insights_no_agents">Geen agents gevonden</string>
+    <string name="insights_retry">Opnieuw proberen</string>
+    <string name="insights_search_agents">Agents zoeken…</string>
+</resources>

@@ -27,6 +27,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.InsightsRepository
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
@@ -66,6 +67,7 @@ class SettingsModuleVerificationTest {
         settingsModule.verify(
             extraTypes = listOf(
                 MarketplacePublishControllerFactory::class,
+                InsightsRepository::class,
                 IntegrationsRepository::class,
                 Context::class,
                 Application::class,

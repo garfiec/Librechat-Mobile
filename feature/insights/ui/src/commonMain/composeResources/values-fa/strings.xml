@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">آمار</string>
+    <string name="insights_period_day">۲۴ ساعت</string>
+    <string name="insights_period_week">۷ روز</string>
+    <string name="insights_period_month">۳۰ روز</string>
+    <string name="insights_active_users">کاربران فعال</string>
+    <string name="insights_conversations">مکالمات</string>
+    <string name="insights_messages">پیام‌ها</string>
+    <string name="insights_spend">هزینه</string>
+    <string name="insights_tokens">توکن‌ها</string>
+    <string name="insights_people">افراد</string>
+    <string name="insights_new_accounts">حساب‌های جدید: %1$s</string>
+    <string name="insights_was">پیش‌تر %1$s</string>
+    <string name="insights_change_new">جدید</string>
+    <string name="insights_change_up">%1$s بیشتر از دورهٔ قبل</string>
+    <string name="insights_change_down">%1$s کمتر از دورهٔ قبل</string>
+    <string name="insights_change_none">بدون تغییر نسبت به دورهٔ قبل</string>
+    <string name="insights_activity">فعالیت</string>
+    <string name="insights_this_period">این دوره</string>
+    <string name="insights_previous_period">دورهٔ قبل</string>
+    <string name="insights_bucket">%1$s: %2$s، پیش‌تر %3$s</string>
+    <string name="insights_empty">در این دوره فعالیتی نبوده است</string>
+    <string name="insights_empty_detail">دورهٔ طولانی‌تری را امتحان کنید.</string>
+    <string name="insights_no_access">آمار در دسترس نیست</string>
+    <string name="insights_no_access_detail">از یک مدیر بخواهید دسترسی به آمار ایجنت‌هایتان را بدهد.</string>
+    <string name="insights_load_failed">بارگذاری آمار ممکن نشد</string>
+    <string name="insights_stale">به‌روزرسانی ممکن نشد. شاید این ارقام قدیمی باشند.</string>
+    <string name="insights_scope_title">نمایش ارقام برای</string>
+    <string name="insights_scope_all">همهٔ فعالیت‌ها</string>
+    <string name="insights_scope_agents">همهٔ ایجنت‌ها</string>
+    <string name="insights_no_agents">ایجنتی مطابقت ندارد</string>
+    <string name="insights_retry">تلاش دوباره</string>
+    <string name="insights_search_agents">جستجوی ایجنت‌ها…</string>
+</resources>

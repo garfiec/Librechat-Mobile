@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Statistiky</string>
+    <string name="insights_period_day">24 hodin</string>
+    <string name="insights_period_week">7 dní</string>
+    <string name="insights_period_month">30 dní</string>
+    <string name="insights_active_users">Aktivní uživatelé</string>
+    <string name="insights_conversations">Konverzace</string>
+    <string name="insights_messages">Zprávy</string>
+    <string name="insights_spend">Útrata</string>
+    <string name="insights_tokens">Tokeny</string>
+    <string name="insights_people">Lidé</string>
+    <string name="insights_new_accounts">Nové účty: %1$s</string>
+    <string name="insights_was">dříve %1$s</string>
+    <string name="insights_change_new">Nové</string>
+    <string name="insights_change_up">O %1$s více než v předchozím období</string>
+    <string name="insights_change_down">O %1$s méně než v předchozím období</string>
+    <string name="insights_change_none">Beze změny oproti předchozímu období</string>
+    <string name="insights_activity">Aktivita</string>
+    <string name="insights_this_period">Toto období</string>
+    <string name="insights_previous_period">Předchozí období</string>
+    <string name="insights_bucket">%1$s: %2$s, dříve %3$s</string>
+    <string name="insights_empty">V tomto období žádná aktivita</string>
+    <string name="insights_empty_detail">Zkuste delší období.</string>
+    <string name="insights_no_access">Statistiky nejsou k dispozici</string>
+    <string name="insights_no_access_detail">Požádejte správce o přístup ke statistikám svých agentů.</string>
+    <string name="insights_load_failed">Statistiky se nepodařilo načíst</string>
+    <string name="insights_stale">Obnovení se nezdařilo. Tyto údaje mohou být zastaralé.</string>
+    <string name="insights_scope_title">Zobrazit údaje pro</string>
+    <string name="insights_scope_all">Veškerá aktivita</string>
+    <string name="insights_scope_agents">Všichni agenti</string>
+    <string name="insights_no_agents">Žádní odpovídající agenti</string>
+    <string name="insights_retry">Zkusit znovu</string>
+    <string name="insights_search_agents">Hledat agenty…</string>
+</resources>

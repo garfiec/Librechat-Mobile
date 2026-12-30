@@ -1010,6 +1010,8 @@
     <string name="category_privacy_data">Privacy e dati</string>
     <string name="category_administration">Amministrazione</string>
     <string name="settings_home_admin_summary">Permessi di skill e memoria</string>
+    <string name="settings_home_insights">Statistiche</string>
+    <string name="settings_home_insights_summary">Come viene usato il tuo server</string>
     <string name="settings_home_offline_reading">Lettura offline: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Server %2$s</string>
     <string name="appearance_section_theme">Tema</string>

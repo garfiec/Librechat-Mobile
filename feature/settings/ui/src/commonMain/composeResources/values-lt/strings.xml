@@ -1010,6 +1010,8 @@
     <string name="category_privacy_data">Privatumas ir duomenys</string>
     <string name="category_administration">Administravimas</string>
     <string name="settings_home_admin_summary">Įgūdžių ir atminties leidimai</string>
+    <string name="settings_home_insights">Statistika</string>
+    <string name="settings_home_insights_summary">Kaip naudojamas jūsų serveris</string>
     <string name="settings_home_offline_reading">Skaitymas neprisijungus: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Serveris %2$s</string>
     <string name="appearance_section_theme">Tema</string>

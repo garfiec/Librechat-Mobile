@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
+import com.garfiec.librechat.core.data.repository.InsightsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.PasskeyRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
@@ -24,6 +25,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.delegate.TwoFactorSecuri
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.isTwoFactorPolicyProvider
 import com.garfiec.librechat.feature.settings.viewmodel.delegate.isTwoFactorRequiredFor
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** Backs the Account page and the Settings home's profile card: profile, avatar, balance, two-factor, sign out and account deletion. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList", "TooManyFunctions") // one-line forwarders to the delegates
 class AccountSettingsViewModel(
     userRepository: UserRepository,
@@ -50,6 +54,7 @@ class AccountSettingsViewModel(
     keyRepository: KeyRepository,
     roleRepository: RoleRepository,
     private val passkeyRepository: PasskeyRepository,
+    insightsRepository: InsightsRepository,
     ioDispatcher: CoroutineDispatcher,
     clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -102,8 +107,17 @@ class AccountSettingsViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, AccountSettingsUiState())
 
+    private val insightsOffered = _uiState.map { it.isAdmin }.distinctUntilChanged()
+        .flatMapLatest(insightsRepository::offered)
+        .distinctUntilChanged()
+
     init {
         accountDelegate.loadUser()
+        viewModelScope.launch { insightsOffered.filter { it }.collect { insightsRepository.loadScopes() } }
+        viewModelScope.launch {
+            combine(insightsOffered, insightsRepository.scopes) { offered, scopes -> offered && scopes.isNotEmpty() }
+                .collect { show -> _uiState.update { it.copy(showInsights = show) } }
+        }
         // Fetched only once the config says balance tracking is on; the config may land after init.
         viewModelScope.launch {
             configRepository.startupConfig

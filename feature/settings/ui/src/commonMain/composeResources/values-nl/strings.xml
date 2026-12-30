@@ -994,6 +994,8 @@
     <string name="category_privacy_data">Privacy en gegevens</string>
     <string name="category_administration">Beheer</string>
     <string name="settings_home_admin_summary">Rechten voor vaardigheden en geheugen</string>
+    <string name="settings_home_insights">Inzichten</string>
+    <string name="settings_home_insights_summary">Hoe je server wordt gebruikt</string>
     <string name="settings_home_offline_reading">Offline lezen: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Server %2$s</string>
     <string name="appearance_section_theme">Thema</string>

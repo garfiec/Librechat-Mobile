@@ -87,6 +87,8 @@ import com.garfiec.librechat.core.data.repository.FileExclusionRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.FileRepositoryImpl
+import com.garfiec.librechat.core.data.repository.InsightsRepository
+import com.garfiec.librechat.core.data.repository.InsightsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.IntegrationsRepository
 import com.garfiec.librechat.core.data.repository.KeyRepository
 import com.garfiec.librechat.core.data.repository.KeyRepositoryImpl
@@ -630,6 +632,10 @@ val dataModule = module {
 
     single<LiveArtifactsRepository> {
         LiveArtifactsRepositoryImpl(api = get(), configRepository = get(), activeAccountProvider = get(), json = get())
+    }
+
+    single<InsightsRepository> {
+        InsightsRepositoryImpl(api = get(), configRepository = get(), activeAccountProvider = get())
     }
 
     single<ArtifactsRepository> {

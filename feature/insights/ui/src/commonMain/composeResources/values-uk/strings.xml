@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Аналітика</string>
+    <string name="insights_period_day">24 години</string>
+    <string name="insights_period_week">7 днів</string>
+    <string name="insights_period_month">30 днів</string>
+    <string name="insights_active_users">Активні користувачі</string>
+    <string name="insights_conversations">Розмови</string>
+    <string name="insights_messages">Повідомлення</string>
+    <string name="insights_spend">Витрати</string>
+    <string name="insights_tokens">Токени</string>
+    <string name="insights_people">Люди</string>
+    <string name="insights_new_accounts">Нові облікові записи: %1$s</string>
+    <string name="insights_was">було %1$s</string>
+    <string name="insights_change_new">Нове</string>
+    <string name="insights_change_up">На %1$s більше, ніж за попередній період</string>
+    <string name="insights_change_down">На %1$s менше, ніж за попередній період</string>
+    <string name="insights_change_none">Без змін порівняно з попереднім періодом</string>
+    <string name="insights_activity">Активність</string>
+    <string name="insights_this_period">Цей період</string>
+    <string name="insights_previous_period">Попередній період</string>
+    <string name="insights_bucket">%1$s: %2$s, раніше %3$s</string>
+    <string name="insights_empty">Немає активності за цей період</string>
+    <string name="insights_empty_detail">Спробуйте довший період.</string>
+    <string name="insights_no_access">Аналітика недоступна</string>
+    <string name="insights_no_access_detail">Попросіть адміністратора надати доступ до аналітики ваших агентів.</string>
+    <string name="insights_load_failed">Не вдалося завантажити аналітику</string>
+    <string name="insights_stale">Не вдалося оновити. Ці дані можуть бути застарілими.</string>
+    <string name="insights_scope_title">Показати дані</string>
+    <string name="insights_scope_all">Уся активність</string>
+    <string name="insights_scope_agents">Усі агенти</string>
+    <string name="insights_no_agents">Немає відповідних агентів</string>
+    <string name="insights_retry">Повторити</string>
+    <string name="insights_search_agents">Шукати агентів…</string>
+</resources>

@@ -1077,6 +1077,8 @@
     <string name="category_privacy_data">Datenschutz &amp; Daten</string>
     <string name="category_administration">Verwaltung</string>
     <string name="settings_home_admin_summary">Skill- und Erinnerungsberechtigungen</string>
+    <string name="settings_home_insights">Statistiken</string>
+    <string name="settings_home_insights_summary">So wird dein Server genutzt</string>
     <string name="settings_home_offline_reading">Offline lesen: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Server %2$s</string>
     <string name="appearance_section_theme">Design</string>

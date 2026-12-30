@@ -110,6 +110,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:agents"))
     implementation(project(":feature:files"))
+    implementation(project(":feature:insights"))
     implementation(project(":feature:schedules"))
     implementation(project(":feature:skills"))
 

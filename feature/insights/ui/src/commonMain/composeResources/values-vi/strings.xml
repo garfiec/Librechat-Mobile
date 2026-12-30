@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Thống kê</string>
+    <string name="insights_period_day">24 giờ</string>
+    <string name="insights_period_week">7 ngày</string>
+    <string name="insights_period_month">30 ngày</string>
+    <string name="insights_active_users">Người dùng hoạt động</string>
+    <string name="insights_conversations">Cuộc trò chuyện</string>
+    <string name="insights_messages">Tin nhắn</string>
+    <string name="insights_spend">Chi phí</string>
+    <string name="insights_tokens">Token</string>
+    <string name="insights_people">Người dùng</string>
+    <string name="insights_new_accounts">Tài khoản mới: %1$s</string>
+    <string name="insights_was">trước đó %1$s</string>
+    <string name="insights_change_new">Mới</string>
+    <string name="insights_change_up">Tăng %1$s so với kỳ trước</string>
+    <string name="insights_change_down">Giảm %1$s so với kỳ trước</string>
+    <string name="insights_change_none">Không đổi so với kỳ trước</string>
+    <string name="insights_activity">Hoạt động</string>
+    <string name="insights_this_period">Kỳ này</string>
+    <string name="insights_previous_period">Kỳ trước</string>
+    <string name="insights_bucket">%1$s: %2$s, trước đó %3$s</string>
+    <string name="insights_empty">Không có hoạt động trong kỳ này</string>
+    <string name="insights_empty_detail">Hãy thử một khoảng thời gian dài hơn.</string>
+    <string name="insights_no_access">Thống kê không khả dụng</string>
+    <string name="insights_no_access_detail">Hãy nhờ quản trị viên cấp quyền xem thống kê cho các tác nhân của bạn.</string>
+    <string name="insights_load_failed">Không thể tải thống kê</string>
+    <string name="insights_stale">Không thể làm mới. Các số liệu này có thể đã cũ.</string>
+    <string name="insights_scope_title">Hiển thị số liệu cho</string>
+    <string name="insights_scope_all">Tất cả hoạt động</string>
+    <string name="insights_scope_agents">Tất cả tác nhân</string>
+    <string name="insights_no_agents">Không có tác nhân phù hợp</string>
+    <string name="insights_retry">Thử lại</string>
+    <string name="insights_search_agents">Tìm tác nhân…</string>
+</resources>

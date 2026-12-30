@@ -29,6 +29,7 @@ feature/conversations/→ Paginated list, CRUD, tags, search, export/import, dra
 feature/settings/     → Account, appearance, about, danger zone
 feature/agents/       → Agent marketplace with search and categories
 feature/files/        → File upload, management, image viewer
+feature/insights/     → Usage dashboard, opened from Settings
 feature/schedules/    → Scheduled chats
 feature/skills/       → Skills list, detail, editor
 feature/<x>/ui/       → Each feature's stateless UI, strings and previews; also builds for the browser

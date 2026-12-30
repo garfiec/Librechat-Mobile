@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">ข้อมูลเชิงลึก</string>
+    <string name="insights_period_day">24 ชั่วโมง</string>
+    <string name="insights_period_week">7 วัน</string>
+    <string name="insights_period_month">30 วัน</string>
+    <string name="insights_active_users">ผู้ใช้ที่ใช้งาน</string>
+    <string name="insights_conversations">การสนทนา</string>
+    <string name="insights_messages">ข้อความ</string>
+    <string name="insights_spend">ค่าใช้จ่าย</string>
+    <string name="insights_tokens">โทเค็น</string>
+    <string name="insights_people">ผู้คน</string>
+    <string name="insights_new_accounts">บัญชีใหม่: %1$s</string>
+    <string name="insights_was">ก่อนหน้า %1$s</string>
+    <string name="insights_change_new">ใหม่</string>
+    <string name="insights_change_up">เพิ่มขึ้น %1$s จากช่วงก่อนหน้า</string>
+    <string name="insights_change_down">ลดลง %1$s จากช่วงก่อนหน้า</string>
+    <string name="insights_change_none">ไม่เปลี่ยนแปลงจากช่วงก่อนหน้า</string>
+    <string name="insights_activity">กิจกรรม</string>
+    <string name="insights_this_period">ช่วงนี้</string>
+    <string name="insights_previous_period">ช่วงก่อนหน้า</string>
+    <string name="insights_bucket">%1$s: %2$s ก่อนหน้า %3$s</string>
+    <string name="insights_empty">ไม่มีกิจกรรมในช่วงนี้</string>
+    <string name="insights_empty_detail">ลองเลือกช่วงเวลาที่ยาวขึ้น</string>
+    <string name="insights_no_access">ข้อมูลเชิงลึกไม่พร้อมใช้งาน</string>
+    <string name="insights_no_access_detail">ขอสิทธิ์ดูข้อมูลเชิงลึกของเอเจนต์ของคุณจากผู้ดูแลระบบ</string>
+    <string name="insights_load_failed">โหลดข้อมูลเชิงลึกไม่ได้</string>
+    <string name="insights_stale">รีเฟรชไม่ได้ ตัวเลขเหล่านี้อาจไม่เป็นปัจจุบัน</string>
+    <string name="insights_scope_title">แสดงตัวเลขของ</string>
+    <string name="insights_scope_all">กิจกรรมทั้งหมด</string>
+    <string name="insights_scope_agents">เอเจนต์ทั้งหมด</string>
+    <string name="insights_no_agents">ไม่มีเอเจนต์ที่ตรงกัน</string>
+    <string name="insights_retry">ลองอีกครั้ง</string>
+    <string name="insights_search_agents">ค้นหาเอเจนต์…</string>
+</resources>

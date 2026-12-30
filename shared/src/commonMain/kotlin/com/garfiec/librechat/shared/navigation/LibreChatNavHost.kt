@@ -129,6 +129,8 @@ import com.garfiec.librechat.feature.conversations.navigation.conversationsEntri
 import com.garfiec.librechat.feature.files.navigation.FilesPicker
 import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
+import com.garfiec.librechat.feature.insights.navigation.Insights
+import com.garfiec.librechat.feature.insights.navigation.insightsEntries
 import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
@@ -1029,6 +1031,7 @@ fun MainNavDisplay(
                 onBack = { navigator.goBack() },
                 onReplace = { route, replacement -> navigator.replace(route, replacement) },
             )
+            insightsEntries(onBack = { navigator.goBack() })
             schedulesEntries(
                 onNavigate = { navigator.navigate(it) },
                 onBack = { navigator.goBack() },
@@ -1057,6 +1060,7 @@ fun MainNavDisplay(
                 onLogout = { navHostViewModel.logout() },
                 onSignInAgain = navHostViewModel::signInAgain,
                 onNavigateToArchive = { navigator.navigate(ArchivedConversations) },
+                onOpenInsights = { navigator.navigate(Insights) },
                 onOpenConversation = { navigator.navigateToChat(it) },
                 onProviderKeyReturn = { message ->
                     chatNoticeHandoff.put(message)

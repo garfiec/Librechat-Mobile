@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Insights</string>
+    <string name="insights_period_day">24 hours</string>
+    <string name="insights_period_week">7 days</string>
+    <string name="insights_period_month">30 days</string>
+    <string name="insights_active_users">Active users</string>
+    <string name="insights_conversations">Conversations</string>
+    <string name="insights_messages">Messages</string>
+    <string name="insights_spend">Spend</string>
+    <string name="insights_tokens">Tokens</string>
+    <string name="insights_people">People</string>
+    <string name="insights_new_accounts">New accounts: %1$s</string>
+    <string name="insights_was">was %1$s</string>
+    <string name="insights_change_new">New</string>
+    <string name="insights_change_up">Up %1$s from the previous period</string>
+    <string name="insights_change_down">Down %1$s from the previous period</string>
+    <string name="insights_change_none">No change from the previous period</string>
+    <string name="insights_activity">Activity</string>
+    <string name="insights_this_period">This period</string>
+    <string name="insights_previous_period">Previous period</string>
+    <string name="insights_bucket">%1$s: %2$s, previously %3$s</string>
+    <string name="insights_empty">No activity in this period</string>
+    <string name="insights_empty_detail">Try a longer period.</string>
+    <string name="insights_no_access">Insights aren't available</string>
+    <string name="insights_no_access_detail">Ask an administrator for access to insights for your agents.</string>
+    <string name="insights_load_failed">Couldn't load Insights</string>
+    <string name="insights_stale">Couldn't refresh. These figures may be out of date.</string>
+    <string name="insights_scope_title">Show figures for</string>
+    <string name="insights_scope_all">All activity</string>
+    <string name="insights_scope_agents">All agents</string>
+    <string name="insights_no_agents">No agents match</string>
+    <string name="insights_retry">Retry</string>
+    <string name="insights_search_agents">Search agents…</string>
+</resources>
