@@ -988,6 +988,9 @@
     <string name="notice_preset_delete_failed">تعذّر حذف الإعداد المسبق</string>
     <string name="notice_preset_update_failed">تعذّر تحديث الإعداد المسبق</string>
     <string name="notice_prompt_resolve_failed">تعذّر تحميل نص هذا الموجّه. حاول مرة أخرى.</string>
+    <string name="notice_prompt_not_found">لم يعد هذا الموجّه موجودًا في Langfuse.</string>
+    <string name="notice_prompt_source_off">موجّهات Langfuse متوقفة على هذا الخادم.</string>
+    <string name="notice_prompt_source_changed">تغيّر اتصال هذا الخادم بـ Langfuse أو لم يتم إعداده. اطلب من أحد المسؤولين التحقق منه.</string>
     <string name="notice_continue_response_failed">تعذّرت المتابعة بالرد المحدد</string>
     <string name="notice_favorites_limit">يمكنك تثبيت ما يصل إلى %1$d من المفضلة.</string>
     <string name="notice_favorites_update_failed">تعذّر تحديث المفضلة.</string>

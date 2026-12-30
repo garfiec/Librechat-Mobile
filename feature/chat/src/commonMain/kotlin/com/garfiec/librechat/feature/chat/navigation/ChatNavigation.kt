@@ -290,8 +290,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
         val promptInsertionHandoff = koinInject<PromptInsertionHandoff>()
         PromptsLibraryScreen(
             onNavigateBack = onBack,
-            onUseInChat = { text ->
-                promptInsertionHandoff.put(text)
+            onUseInChat = { text, groupId ->
+                promptInsertionHandoff.put(text, groupId)
                 onBack()
             },
             onNavigateToEditor = { groupId ->

@@ -850,6 +850,9 @@
     <string name="notice_preset_delete_failed">ไม่สามารถลบพรีเซ็ตได้</string>
     <string name="notice_preset_update_failed">ไม่สามารถอัปเดตพรีเซ็ตได้</string>
     <string name="notice_prompt_resolve_failed">ไม่สามารถโหลดข้อความของพรอมต์นี้ได้ โปรดลองอีกครั้ง</string>
+    <string name="notice_prompt_not_found">พรอมต์นี้ไม่มีอยู่ใน Langfuse แล้ว</string>
+    <string name="notice_prompt_source_off">พรอมต์ Langfuse ปิดอยู่ในเซิร์ฟเวอร์นี้</string>
+    <string name="notice_prompt_source_changed">การเชื่อมต่อของเซิร์ฟเวอร์นี้กับ Langfuse เปลี่ยนไปหรือยังไม่ได้ตั้งค่า โปรดขอให้ผู้ดูแลระบบตรวจสอบ</string>
     <string name="notice_continue_response_failed">ไม่สามารถดำเนินการต่อด้วยคำตอบที่เลือกได้</string>
     <string name="notice_favorites_limit">ปักหมุดรายการโปรดได้สูงสุด %1$d รายการ</string>
     <string name="notice_favorites_update_failed">ไม่สามารถอัปเดตรายการโปรดได้</string>

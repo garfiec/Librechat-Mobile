@@ -860,6 +860,9 @@
     <string name="notice_preset_delete_failed">حذف پیش‌تنظیم ممکن نشد</string>
     <string name="notice_preset_update_failed">به‌روزرسانی پیش‌تنظیم ممکن نشد</string>
     <string name="notice_prompt_resolve_failed">بارگیری متن این پرامپت ممکن نشد. دوباره امتحان کنید.</string>
+    <string name="notice_prompt_not_found">این پرامپت دیگر در Langfuse وجود ندارد.</string>
+    <string name="notice_prompt_source_off">پرامپت‌های Langfuse در این سرور غیرفعال هستند.</string>
+    <string name="notice_prompt_source_changed">اتصال این سرور به Langfuse تغییر کرده یا تنظیم نشده است. از یک مدیر بخواهید آن را بررسی کند.</string>
     <string name="notice_continue_response_failed">ادامه با پاسخ انتخاب‌شده ممکن نشد</string>
     <string name="notice_favorites_limit">حداکثر %1$d مورد را می‌توانید در علاقه‌مندی‌ها سنجاق کنید.</string>
     <string name="notice_favorites_update_failed">به‌روزرسانی علاقه‌مندی‌ها ممکن نشد.</string>

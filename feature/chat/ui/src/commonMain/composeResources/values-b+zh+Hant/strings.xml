@@ -850,6 +850,9 @@
     <string name="notice_preset_delete_failed">無法刪除預設設定</string>
     <string name="notice_preset_update_failed">無法更新預設設定</string>
     <string name="notice_prompt_resolve_failed">無法載入此提示詞的文字。請再試一次。</string>
+    <string name="notice_prompt_not_found">Langfuse 中已沒有這個提示詞。</string>
+    <string name="notice_prompt_source_off">這個伺服器已關閉 Langfuse 提示詞。</string>
+    <string name="notice_prompt_source_changed">這個伺服器與 Langfuse 的連線已變更或尚未設定。請聯絡管理員檢查。</string>
     <string name="notice_continue_response_failed">無法以所選回覆繼續</string>
     <string name="notice_favorites_limit">最多可釘選 %1$d 個我的最愛。</string>
     <string name="notice_favorites_update_failed">無法更新我的最愛。</string>

@@ -955,6 +955,9 @@
     <string name="notice_preset_delete_failed">Impossible de supprimer le préréglage</string>
     <string name="notice_preset_update_failed">Impossible de mettre à jour le préréglage</string>
     <string name="notice_prompt_resolve_failed">Impossible de charger le texte de cette invite. Réessayez.</string>
+    <string name="notice_prompt_not_found">Cette invite n'est plus dans Langfuse.</string>
+    <string name="notice_prompt_source_off">Les invites Langfuse sont désactivées sur ce serveur.</string>
+    <string name="notice_prompt_source_changed">La connexion de ce serveur à Langfuse a changé ou n'est pas configurée. Demandez à un administrateur de la vérifier.</string>
     <string name="notice_continue_response_failed">Impossible de continuer avec la réponse sélectionnée</string>
     <string name="notice_favorites_limit">Vous pouvez épingler jusqu'à %1$d favoris.</string>
     <string name="notice_favorites_update_failed">Impossible de mettre à jour les favoris.</string>

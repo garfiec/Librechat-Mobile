@@ -948,6 +948,9 @@
     <string name="notice_preset_delete_failed">Voreinstellung konnte nicht gelöscht werden</string>
     <string name="notice_preset_update_failed">Voreinstellung konnte nicht aktualisiert werden</string>
     <string name="notice_prompt_resolve_failed">Der Text dieses Prompts konnte nicht geladen werden. Versuche es erneut.</string>
+    <string name="notice_prompt_not_found">Dieser Prompt ist nicht mehr in Langfuse vorhanden.</string>
+    <string name="notice_prompt_source_off">Langfuse-Prompts sind auf diesem Server deaktiviert.</string>
+    <string name="notice_prompt_source_changed">Die Verbindung dieses Servers zu Langfuse wurde geändert oder ist nicht eingerichtet. Bitte einen Administrator, sie zu prüfen.</string>
     <string name="notice_continue_response_failed">Mit der ausgewählten Antwort konnte nicht fortgefahren werden</string>
     <string name="notice_favorites_limit">Du kannst bis zu %1$d Favoriten anheften.</string>
     <string name="notice_favorites_update_failed">Favoriten konnten nicht aktualisiert werden.</string>

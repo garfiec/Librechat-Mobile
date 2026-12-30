@@ -11,7 +11,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PromptsLibraryScreen(
     onNavigateBack: () -> Unit,
-    onUseInChat: (String) -> Unit,
+    onUseInChat: (text: String, groupId: String?) -> Unit,
     onNavigateToEditor: (groupId: String?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PromptsViewModel = koinViewModel(),

@@ -880,6 +880,9 @@
     <string name="notice_preset_delete_failed">Nie udało się usunąć presetu</string>
     <string name="notice_preset_update_failed">Nie udało się zaktualizować presetu</string>
     <string name="notice_prompt_resolve_failed">Nie udało się wczytać treści tego promptu. Spróbuj ponownie.</string>
+    <string name="notice_prompt_not_found">Tego promptu nie ma już w Langfuse.</string>
+    <string name="notice_prompt_source_off">Prompty z Langfuse są wyłączone na tym serwerze.</string>
+    <string name="notice_prompt_source_changed">Połączenie tego serwera z Langfuse zmieniło się lub nie jest skonfigurowane. Poproś administratora, aby je sprawdził.</string>
     <string name="notice_continue_response_failed">Nie udało się kontynuować z wybraną odpowiedzią</string>
     <string name="notice_favorites_limit">Limit przypiętych ulubionych: %1$d.</string>
     <string name="notice_favorites_update_failed">Nie udało się zaktualizować ulubionych.</string>

@@ -62,7 +62,7 @@ fun PromptsLibraryContent(
     uiState: PromptsUiState,
     actions: PromptsLibraryActions,
     onNavigateBack: () -> Unit,
-    onUseInChat: (String) -> Unit,
+    onUseInChat: (text: String, groupId: String?) -> Unit,
     onNavigateToEditor: (groupId: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,7 +93,7 @@ fun PromptsLibraryContent(
                 if (hasFillableVariables(promptText)) {
                     actions.showVariableDialog(promptText)
                 } else {
-                    onUseInChat(promptText)
+                    onUseInChat(promptText, selectedGroup.id)
                 }
             },
             onEdit = { groupId ->
@@ -124,7 +124,7 @@ fun PromptsLibraryContent(
                 variables = uiState.variableNames,
                 onInsert = { interpolated ->
                     actions.dismissVariableDialog()
-                    onUseInChat(interpolated)
+                    onUseInChat(interpolated, selectedGroup.id)
                 },
                 onDismiss = actions::dismissVariableDialog,
             )

@@ -25,6 +25,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.ModelSelectionState
 import com.garfiec.librechat.feature.chat.viewmodel.PendingVariablePrompt
 import com.garfiec.librechat.feature.chat.viewmodel.PresetPromptHandle
+import com.garfiec.librechat.feature.chat.viewmodel.promptResolveNotice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -258,7 +259,7 @@ class PresetPromptDelegate(
                     is Result.Success -> insertSlashCommand(displayData, resolved.data)
                     is Result.Error -> {
                         Logger.d(resolved.exception) { "Failed to resolve prompt text: ${resolved.message}" }
-                        handle.setError(resolved.message ?: ChatNotice.PROMPT_RESOLVE_FAILED.marker())
+                        handle.setError(promptResolveNotice(resolved))
                     }
                     is Result.Loading -> { /* no-op */ }
                 }
@@ -306,10 +307,14 @@ class PresetPromptDelegate(
         handle.update { presetPrompts = presetPrompts.copy(pendingVariablePrompt = null) }
     }
 
-    /** Text handed over from the prompts library across the navigation boundary. */
-    fun insertPromptText(text: String) {
+    /**
+     * Text handed over from another screen. [promptGroupId] is set only for a library prompt, whose
+     * use is recorded here because the library's own scope ends as it closes.
+     */
+    fun insertPromptText(text: String, promptGroupId: String? = null) {
         if (text.isBlank()) return
         handle.update { composer = composer.copy(inputText = text) }
+        promptGroupId?.let(::recordUseFor)
     }
 
     /**

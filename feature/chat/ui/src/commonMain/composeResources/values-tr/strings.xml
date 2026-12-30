@@ -860,6 +860,9 @@
     <string name="notice_preset_delete_failed">Hazır ayar silinemedi</string>
     <string name="notice_preset_update_failed">Hazır ayar güncellenemedi</string>
     <string name="notice_prompt_resolve_failed">Bu istemin metni yüklenemedi. Tekrar deneyin.</string>
+    <string name="notice_prompt_not_found">Bu istem artık Langfuse'da yok.</string>
+    <string name="notice_prompt_source_off">Langfuse istemleri bu sunucuda kapalı.</string>
+    <string name="notice_prompt_source_changed">Bu sunucunun Langfuse bağlantısı değişmiş veya ayarlanmamış. Bir yöneticiden kontrol etmesini isteyin.</string>
     <string name="notice_continue_response_failed">Seçilen yanıtla devam edilemedi</string>
     <string name="notice_favorites_limit">En fazla %1$d favori sabitleyebilirsiniz.</string>
     <string name="notice_favorites_update_failed">Favoriler güncellenemedi.</string>

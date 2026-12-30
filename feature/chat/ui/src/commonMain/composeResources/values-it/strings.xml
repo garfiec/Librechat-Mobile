@@ -870,6 +870,9 @@
     <string name="notice_preset_delete_failed">Impossibile eliminare la preimpostazione</string>
     <string name="notice_preset_update_failed">Impossibile aggiornare la preimpostazione</string>
     <string name="notice_prompt_resolve_failed">Impossibile caricare il testo di questo prompt. Riprova.</string>
+    <string name="notice_prompt_not_found">Questo prompt non è più presente in Langfuse.</string>
+    <string name="notice_prompt_source_off">I prompt di Langfuse sono disattivati su questo server.</string>
+    <string name="notice_prompt_source_changed">La connessione di questo server a Langfuse è cambiata o non è configurata. Chiedi a un amministratore di verificarla.</string>
     <string name="notice_continue_response_failed">Impossibile continuare con la risposta selezionata</string>
     <string name="notice_favorites_limit">Puoi fissare al massimo %1$d preferiti.</string>
     <string name="notice_favorites_update_failed">Impossibile aggiornare i preferiti.</string>

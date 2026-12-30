@@ -860,6 +860,9 @@
     <string name="notice_preset_delete_failed">Kan voorinstelling niet verwijderen</string>
     <string name="notice_preset_update_failed">Kan voorinstelling niet bijwerken</string>
     <string name="notice_prompt_resolve_failed">Kan de tekst van deze prompt niet laden. Probeer het opnieuw.</string>
+    <string name="notice_prompt_not_found">Deze prompt staat niet meer in Langfuse.</string>
+    <string name="notice_prompt_source_off">Langfuse-prompts zijn uitgeschakeld op deze server.</string>
+    <string name="notice_prompt_source_changed">De verbinding van deze server met Langfuse is gewijzigd of niet ingesteld. Vraag een beheerder om deze te controleren.</string>
     <string name="notice_continue_response_failed">Kan niet doorgaan met het gekozen antwoord</string>
     <string name="notice_favorites_limit">Je kunt maximaal %1$d favorieten vastmaken.</string>
     <string name="notice_favorites_update_failed">Kan favorieten niet bijwerken.</string>

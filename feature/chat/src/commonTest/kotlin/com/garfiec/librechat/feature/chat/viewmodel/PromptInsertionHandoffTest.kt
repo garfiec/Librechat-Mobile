@@ -9,9 +9,9 @@ class PromptInsertionHandoffTest {
     @Test
     fun takeReturnsStagedTextAndClearsIt() {
         val handoff = PromptInsertionHandoff()
-        handoff.put("Summarize this")
+        handoff.put("Summarize this", promptGroupId = "g-1")
 
-        assertEquals("Summarize this", handoff.take())
+        assertEquals(PromptInsertionHandoff.Insertion("Summarize this", promptGroupId = "g-1"), handoff.take())
         // Single-slot: a second take must not re-insert the same prompt on the next resume.
         assertNull(handoff.take())
     }
@@ -24,10 +24,10 @@ class PromptInsertionHandoffTest {
     @Test
     fun stagingTwiceKeepsOnlyTheLatest() {
         val handoff = PromptInsertionHandoff()
-        handoff.put("first")
+        handoff.put("first", promptGroupId = "g-1")
         handoff.put("second")
 
-        assertEquals("second", handoff.take())
+        assertEquals(PromptInsertionHandoff.Insertion("second"), handoff.take())
         assertNull(handoff.take())
     }
 }

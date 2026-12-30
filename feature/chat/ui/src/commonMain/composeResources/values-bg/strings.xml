@@ -860,6 +860,9 @@
     <string name="notice_preset_delete_failed">Неуспешно изтриване на пресета</string>
     <string name="notice_preset_update_failed">Неуспешно обновяване на пресета</string>
     <string name="notice_prompt_resolve_failed">Неуспешно зареждане на текста на подканата. Опитайте отново.</string>
+    <string name="notice_prompt_not_found">Тази подкана вече не е в Langfuse.</string>
+    <string name="notice_prompt_source_off">Подканите от Langfuse са изключени на този сървър.</string>
+    <string name="notice_prompt_source_changed">Връзката на този сървър с Langfuse е променена или не е настроена. Помолете администратор да я провери.</string>
     <string name="notice_continue_response_failed">Неуспешно продължаване с избрания отговор</string>
     <string name="notice_favorites_limit">Максималният брой фиксирани любими е %1$d.</string>
     <string name="notice_favorites_update_failed">Неуспешно обновяване на любимите.</string>

@@ -938,6 +938,9 @@
     <string name="notice_preset_delete_failed">无法删除预设</string>
     <string name="notice_preset_update_failed">无法更新预设</string>
     <string name="notice_prompt_resolve_failed">无法加载此提示词的文本。请重试。</string>
+    <string name="notice_prompt_not_found">Langfuse 中已没有此提示词。</string>
+    <string name="notice_prompt_source_off">此服务器已关闭 Langfuse 提示词。</string>
+    <string name="notice_prompt_source_changed">此服务器与 Langfuse 的连接已更改或尚未设置。请联系管理员检查。</string>
     <string name="notice_continue_response_failed">无法使用所选回复继续</string>
     <string name="notice_favorites_limit">最多可固定 %1$d 个收藏。</string>
     <string name="notice_favorites_update_failed">无法更新收藏。</string>

@@ -870,6 +870,9 @@
     <string name="notice_preset_delete_failed">Nepavyko ištrinti šablono</string>
     <string name="notice_preset_update_failed">Nepavyko atnaujinti šablono</string>
     <string name="notice_prompt_resolve_failed">Nepavyko įkelti šio raginimo teksto. Bandykite dar kartą.</string>
+    <string name="notice_prompt_not_found">Šio raginimo sistemoje „Langfuse“ nebėra.</string>
+    <string name="notice_prompt_source_off">Šiame serveryje „Langfuse“ raginimai išjungti.</string>
+    <string name="notice_prompt_source_changed">Šio serverio ryšys su „Langfuse“ pasikeitė arba nenustatytas. Paprašykite administratoriaus jį patikrinti.</string>
     <string name="notice_continue_response_failed">Nepavyko tęsti pasirinkto atsakymo</string>
     <string name="notice_favorites_limit">Mėgstamiausiųjų prisegimo riba: %1$d.</string>
     <string name="notice_favorites_update_failed">Nepavyko atnaujinti mėgstamiausiųjų sąrašo.</string>

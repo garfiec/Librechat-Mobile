@@ -880,6 +880,9 @@
     <string name="notice_preset_delete_failed">Не вдалося видалити пресет</string>
     <string name="notice_preset_update_failed">Не вдалося оновити пресет</string>
     <string name="notice_prompt_resolve_failed">Не вдалося завантажити текст цього промпту. Спробуйте ще раз.</string>
+    <string name="notice_prompt_not_found">Цього промпту більше немає в Langfuse.</string>
+    <string name="notice_prompt_source_off">Промпти Langfuse вимкнено на цьому сервері.</string>
+    <string name="notice_prompt_source_changed">Підключення цього сервера до Langfuse змінилося або не налаштоване. Попросіть адміністратора перевірити його.</string>
     <string name="notice_continue_response_failed">Не вдалося продовжити з вибраною відповіддю</string>
     <string name="notice_favorites_limit">У вибраному можна закріпити не більше ніж %1$d.</string>
     <string name="notice_favorites_update_failed">Не вдалося оновити вибране.</string>
