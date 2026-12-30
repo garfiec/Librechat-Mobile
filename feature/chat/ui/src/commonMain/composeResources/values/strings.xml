@@ -1024,6 +1024,9 @@
     <string name="notice_preset_delete_failed">Could not delete preset</string>
     <string name="notice_preset_update_failed">Could not update preset</string>
     <string name="notice_prompt_resolve_failed">Could not load this prompt's text. Try again.</string>
+    <string name="notice_prompt_not_found">This prompt is no longer in Langfuse.</string>
+    <string name="notice_prompt_source_off">Langfuse prompts are turned off on this server.</string>
+    <string name="notice_prompt_source_changed">This server's connection to Langfuse has changed or isn't set up. Ask an admin to check it.</string>
     <string name="notice_continue_response_failed">Failed to continue with selected response</string>
     <string name="notice_favorites_limit">You can pin up to %1$d favorites.</string>
     <string name="notice_favorites_update_failed">Could not update favorites.</string>

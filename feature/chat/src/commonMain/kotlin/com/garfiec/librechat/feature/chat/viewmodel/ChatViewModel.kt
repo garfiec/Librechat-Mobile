@@ -2609,7 +2609,7 @@ class ChatViewModel(
      * restored first yields to it, and one restored later yields because the composer isn't blank.
      */
     override fun consumePendingPromptInsertion() {
-        promptInsertionHandoff.take()?.let(presetPromptDelegate::insertPromptText)
+        promptInsertionHandoff.take()?.let { presetPromptDelegate.insertPromptText(it.text, it.promptGroupId) }
     }
 
     /**

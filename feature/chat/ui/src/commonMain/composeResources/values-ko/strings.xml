@@ -938,6 +938,9 @@
     <string name="notice_preset_delete_failed">프리셋을 삭제하지 못했습니다</string>
     <string name="notice_preset_update_failed">프리셋을 업데이트하지 못했습니다</string>
     <string name="notice_prompt_resolve_failed">이 프롬프트의 텍스트를 불러올 수 없습니다. 다시 시도하세요.</string>
+    <string name="notice_prompt_not_found">이 프롬프트는 더 이상 Langfuse에 없습니다.</string>
+    <string name="notice_prompt_source_off">이 서버에서 Langfuse 프롬프트가 꺼져 있습니다.</string>
+    <string name="notice_prompt_source_changed">이 서버의 Langfuse 연결이 변경되었거나 설정되지 않았습니다. 관리자에게 확인을 요청하세요.</string>
     <string name="notice_continue_response_failed">선택한 응답으로 계속하지 못했습니다</string>
     <string name="notice_favorites_limit">즐겨찾기는 최대 %1$d개까지 고정할 수 있습니다.</string>
     <string name="notice_favorites_update_failed">즐겨찾기를 업데이트하지 못했습니다.</string>

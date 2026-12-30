@@ -29,6 +29,15 @@ enum class ChatNotice(val wire: String) {
 
     /** An external (Langfuse) prompt picked from `/` whose live text could not be read. */
     PROMPT_RESOLVE_FAILED("prompt_resolve_failed"),
+
+    /** 404 `not_found` for an external prompt: Langfuse no longer has it. */
+    PROMPT_NOT_FOUND("prompt_not_found"),
+
+    /** 404 `not_available`: the admin turned Langfuse prompts off. */
+    PROMPT_SOURCE_OFF("prompt_source_off"),
+
+    /** `source_changed`, `not_configured` or `unauthorized`: only an admin can restore the Langfuse connection. */
+    PROMPT_SOURCE_CHANGED("prompt_source_changed"),
     CONTINUE_RESPONSE_FAILED("continue_response_failed"),
 
     /** A message edit the server refused, when it gave no reason of its own. */

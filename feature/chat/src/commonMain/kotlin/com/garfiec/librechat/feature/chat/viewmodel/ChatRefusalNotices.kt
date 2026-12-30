@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.viewmodel
 
 import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.error.StreamErrorType
 import com.garfiec.librechat.core.network.api.chatRefusalText
@@ -49,6 +50,7 @@ private fun resumeDenialText(e: Throwable?): String? {
     return (body["message"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
 }
 
+private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_TOO_MANY_REQUESTS = 429
 
@@ -70,4 +72,24 @@ internal fun contentFilterNotice(e: Throwable?, screened: String?): String? {
         api.serverAuthored && it == api.message && it != ServerErrorCode.CONTENT_FILTER_BLOCK
     }
     return serverSentence ?: ChatNotice.CONTENT_BLOCKED.marker()
+}
+
+/**
+ * What the error channel shows when an external prompt's text could not be read. The codes are
+ * MIRRORED from upstream `TPromptResolveErrorCode` (scripts/mirrors.json). Most of these refusals
+ * carry a code and no sentence, so the HTTP client's status wording is not shown for them.
+ */
+internal fun promptResolveNotice(error: Result.Error): String {
+    val fallback = ChatNotice.PROMPT_RESOLVE_FAILED.marker()
+    val api = error.exception as? ApiException
+    // A 401 is about the app's session and a 403 about access, whatever the body says.
+    if (api == null || api.statusCode == HTTP_UNAUTHORIZED || api.statusCode == HTTP_FORBIDDEN) {
+        return error.message ?: fallback
+    }
+    return when (ServerErrorCode.from(api.body)) {
+        "not_found" -> ChatNotice.PROMPT_NOT_FOUND.marker()
+        "not_available" -> ChatNotice.PROMPT_SOURCE_OFF.marker()
+        "not_configured", "source_changed", "unauthorized" -> ChatNotice.PROMPT_SOURCE_CHANGED.marker()
+        else -> error.message?.takeIf { api.serverAuthored && it == api.message } ?: fallback
+    }
 }

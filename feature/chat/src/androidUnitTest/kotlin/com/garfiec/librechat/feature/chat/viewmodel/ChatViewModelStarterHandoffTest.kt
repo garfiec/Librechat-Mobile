@@ -103,6 +103,28 @@ class ChatViewModelStarterHandoffTest {
         assertEquals(AGENT_ID, state.selectedModel)
         assertTrue(state.messages.isEmpty())
         assertNull(fixture.promptInsertionHandoff.take())
+        coVerify(exactly = 0) { fixture.promptRepository.recordPromptGroupUse(any()) }
+    }
+
+    @Test
+    fun `a library prompt records its use once`() = landingTest { vm ->
+        fixture.promptInsertionHandoff.put("Summarize this", promptGroupId = "g-1")
+        vm.consumePendingPromptInsertion()
+        // The screen re-enters composition later with nothing staged.
+        vm.consumePendingPromptInsertion()
+        advanceUntilIdle()
+
+        assertEquals("Summarize this", vm.uiState.value.inputText)
+        coVerify(exactly = 1) { fixture.promptRepository.recordPromptGroupUse("g-1") }
+    }
+
+    @Test
+    fun `a blank library prompt records no use`() = landingTest { vm ->
+        fixture.promptInsertionHandoff.put(" ", promptGroupId = "g-1")
+        vm.consumePendingPromptInsertion()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { fixture.promptRepository.recordPromptGroupUse(any()) }
     }
 
     @Test

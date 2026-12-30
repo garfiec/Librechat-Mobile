@@ -955,6 +955,9 @@
     <string name="notice_preset_delete_failed">No se pudo eliminar el preajuste</string>
     <string name="notice_preset_update_failed">No se pudo actualizar el preajuste</string>
     <string name="notice_prompt_resolve_failed">No se pudo cargar el texto de este prompt. Inténtalo de nuevo.</string>
+    <string name="notice_prompt_not_found">Este prompt ya no está en Langfuse.</string>
+    <string name="notice_prompt_source_off">Los prompts de Langfuse están desactivados en este servidor.</string>
+    <string name="notice_prompt_source_changed">La conexión de este servidor con Langfuse ha cambiado o no está configurada. Pide a un administrador que la revise.</string>
     <string name="notice_continue_response_failed">No se pudo continuar con la respuesta seleccionada</string>
     <string name="notice_favorites_limit">Puedes fijar hasta %1$d favoritos.</string>
     <string name="notice_favorites_update_failed">No se pudieron actualizar los favoritos.</string>

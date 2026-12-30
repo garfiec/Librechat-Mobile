@@ -19,14 +19,17 @@ package com.garfiec.librechat.feature.chat.viewmodel
  */
 class PromptInsertionHandoff {
 
-    private var pending: String? = null
+    /** [promptGroupId] names the library prompt [text] came from; null for text that isn't one (a starter). */
+    data class Insertion(val text: String, val promptGroupId: String? = null)
 
-    fun put(text: String) {
-        pending = text
+    private var pending: Insertion? = null
+
+    fun put(text: String, promptGroupId: String? = null) {
+        pending = Insertion(text, promptGroupId)
     }
 
     /** Returns and clears the staged text, or null when nothing is waiting. */
-    fun take(): String? {
+    fun take(): Insertion? {
         val current = pending
         pending = null
         return current

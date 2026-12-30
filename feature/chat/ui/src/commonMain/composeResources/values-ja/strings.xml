@@ -938,6 +938,9 @@
     <string name="notice_preset_delete_failed">プリセットを削除できませんでした</string>
     <string name="notice_preset_update_failed">プリセットを更新できませんでした</string>
     <string name="notice_prompt_resolve_failed">このプロンプトのテキストを読み込めませんでした。もう一度お試しください。</string>
+    <string name="notice_prompt_not_found">このプロンプトは Langfuse に存在しなくなりました。</string>
+    <string name="notice_prompt_source_off">このサーバーでは Langfuse プロンプトがオフになっています。</string>
+    <string name="notice_prompt_source_changed">このサーバーの Langfuse への接続が変更されたか、設定されていません。管理者に確認を依頼してください。</string>
     <string name="notice_continue_response_failed">選択した応答で続行できませんでした</string>
     <string name="notice_favorites_limit">お気に入りは最大%1$d件までピン留めできます。</string>
     <string name="notice_favorites_update_failed">お気に入りを更新できませんでした。</string>

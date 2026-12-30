@@ -850,6 +850,9 @@
     <string name="notice_preset_delete_failed">Không thể xóa cấu hình sẵn</string>
     <string name="notice_preset_update_failed">Không thể cập nhật cấu hình sẵn</string>
     <string name="notice_prompt_resolve_failed">Không thể tải nội dung của câu lệnh này. Hãy thử lại.</string>
+    <string name="notice_prompt_not_found">Câu lệnh này không còn trong Langfuse.</string>
+    <string name="notice_prompt_source_off">Câu lệnh Langfuse đang tắt trên máy chủ này.</string>
+    <string name="notice_prompt_source_changed">Kết nối của máy chủ này với Langfuse đã thay đổi hoặc chưa được thiết lập. Hãy nhờ quản trị viên kiểm tra.</string>
     <string name="notice_continue_response_failed">Không thể tiếp tục với câu trả lời đã chọn</string>
     <string name="notice_favorites_limit">Bạn chỉ có thể ghim tối đa %1$d mục yêu thích.</string>
     <string name="notice_favorites_update_failed">Không thể cập nhật mục yêu thích.</string>

@@ -7873,6 +7873,20 @@
       "failure_mode": "Upstream adds or renames a source-unavailable code, and the agent editor shows \"Couldn't load prompts\" with a Retry that cannot succeed. Nothing fails."
     },
     {
+      "id": "prompt-resolve-error-codes",
+      "upstream": {
+        "file": "packages/data-provider/src/types.ts",
+        "symbol": "TPromptResolveErrorCode",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/viewmodel/ChatRefusalNotices.kt",
+        "symbol": "promptResolveNotice"
+      },
+      "why": "The codes the `/resolve` route refuses an external prompt with. The chat words not_found, not_available, not_configured, source_changed and unauthorized; the rest share \"Could not load this prompt's text\". Web's wording is `getPromptResolveErrorMessage` (`client/src/utils/promptErrors.ts`).",
+      "failure_mode": "Upstream adds or renames a code, and picking a Langfuse prompt from `/` says to try again when only an admin can fix it. Nothing fails."
+    },
+    {
       "id": "instructions-prompt-version-options",
       "upstream": {
         "file": "client/src/components/SidePanel/Agents/instructionsPromptUtils.ts",

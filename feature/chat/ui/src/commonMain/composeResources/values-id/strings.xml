@@ -850,6 +850,9 @@
     <string name="notice_preset_delete_failed">Tidak dapat menghapus preset</string>
     <string name="notice_preset_update_failed">Tidak dapat memperbarui preset</string>
     <string name="notice_prompt_resolve_failed">Tidak dapat memuat teks prompt ini. Coba lagi.</string>
+    <string name="notice_prompt_not_found">Prompt ini sudah tidak ada di Langfuse.</string>
+    <string name="notice_prompt_source_off">Prompt Langfuse dinonaktifkan di server ini.</string>
+    <string name="notice_prompt_source_changed">Koneksi server ini ke Langfuse telah berubah atau belum disiapkan. Minta admin untuk memeriksanya.</string>
     <string name="notice_continue_response_failed">Gagal melanjutkan dengan balasan yang dipilih</string>
     <string name="notice_favorites_limit">Anda dapat menyematkan hingga %1$d favorit.</string>
     <string name="notice_favorites_update_failed">Tidak dapat memperbarui favorit.</string>
