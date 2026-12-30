@@ -101,6 +101,25 @@ class PromptsViewModelLibraryRefreshTest {
     }
 
     @Test
+    fun anOpenPromptClosesWhenAReloadNoLongerListsIt() = runTest(testDispatcher) {
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"), group("g-2", "Second"))
+        coEvery { promptRepository.getGroup("g-1") } returns Result.Success(group("g-1", "First"))
+        coEvery { promptRepository.withResolvedText(any()) } answers { Result.Success(firstArg()) }
+        val viewModel = newViewModel()
+        viewModel.selectGroup("g-1")
+        advanceUntilIdle()
+
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertEquals("g-1", viewModel.uiState.value.selectedGroup?.id)
+
+        coEvery { promptRepository.getLibraryGroups() } returns response(group("g-2", "Second"))
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertEquals(null, viewModel.uiState.value.selectedGroup)
+    }
+
+    @Test
     fun returningWithNothingChangedFetchesNothing() = runTest(testDispatcher) {
         coEvery { promptRepository.getLibraryGroups() } returns response(group("g-1", "First"))
 

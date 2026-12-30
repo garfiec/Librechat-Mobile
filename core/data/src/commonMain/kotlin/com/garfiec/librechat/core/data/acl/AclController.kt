@@ -92,6 +92,15 @@ class AclPolicy(
             coOwned = true,
             choosesPublicRole = true,
         )
+
+        val PromptGroup = AclPolicy(
+            resourceType = ResourceType.PROMPT_GROUP,
+            permissionType = PermissionType.PROMPTS,
+            ownerRoleId = "${ResourceType.PROMPT_GROUP}_owner",
+            defaultRoleId = "${ResourceType.PROMPT_GROUP}_viewer",
+            coOwned = true,
+            choosesPublicRole = true,
+        )
     }
 }
 

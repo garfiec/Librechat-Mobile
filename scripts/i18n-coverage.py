@@ -1061,8 +1061,8 @@ H_ENUM_LABEL = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*\(\s*" + _LIT)
 H_INTERP_BRACE = re.compile(r"\$\{[^}]*\}")
 H_INTERP_BARE = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
 H_MIME = re.compile(r"^[a-z0-9]+/[a-z0-9.+\-]+$")
-# Any URI scheme, not just http(s): the deep-link scheme `librechat://` and `prompt://`
-# are addresses, never prose. Exactly 2 rows, both verified non-prose, 0 collateral.
+# Any URI scheme, not just http(s): the deep-link scheme `librechat://` is an
+# address, never prose.
 H_URI_SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*://")
 H_CAMEL_HUMPS = re.compile(r"^(?:[A-Z][a-z0-9]*){2,}$")
 H_DOTTED = re.compile(r"^[a-z0-9]+(?:[._\-][a-z0-9]+)+$")

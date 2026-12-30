@@ -13,7 +13,6 @@
     <string name="action_search">Cari</string>
     <string name="action_archive">Arsipkan</string>
     <string name="action_duplicate">Duplikat</string>
-    <string name="action_copy_link">Salin tautan</string>
     <string name="new_chat">Chat baru</string>
     <string name="load_preset">Muat preset</string>
     <string name="save_as_preset">Simpan sebagai preset</string>
@@ -504,7 +503,6 @@
     <string name="label_all">Semua</string>
     <string name="label_sort_by">Urutkan menurut</string>
     <string name="dialog_title_share_prompt">Bagikan prompt</string>
-    <string name="label_permission">Izin</string>
     <string name="dialog_title_fill_variables">Isi variabel</string>
     <string name="keep_this_answer">Pertahankan jawaban ini</string>
     <string name="reply_stopped">Dihentikan</string>
@@ -996,10 +994,6 @@
     <string name="prompts_empty">Belum ada prompt</string>
     <string name="prompts_empty_category_hint">Coba kategori lain atau bersihkan filter</string>
     <string name="prompts_empty_hint">Ketuk + untuk membuatnya</string>
-    <string name="prompt_shared">Dibagikan</string>
-    <string name="prompt_private">Pribadi</string>
-    <string name="prompt_permission_view_only">Hanya lihat</string>
-    <string name="prompt_permission_can_edit">Dapat mengedit</string>
     <string name="prompt_preview_placeholder">Masukkan nilai variabel untuk melihat pratinjau</string>
     <string name="cd_sync_scroll_on">Kolom bergulir bersamaan. Pisahkan</string>
     <string name="cd_sync_scroll_off">Kolom bergulir terpisah. Tautkan</string>

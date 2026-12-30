@@ -14,7 +14,6 @@
     <string name="action_search">Search</string>
     <string name="action_archive">Archive</string>
     <string name="action_duplicate">Duplicate</string>
-    <string name="action_copy_link">Copy Link</string>
 
     <!-- Chat screen -->
     <string name="new_chat">New Chat</string>
@@ -630,7 +629,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">Share Prompt</string>
-    <string name="label_permission">Permission</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">Fill in Variables</string>
@@ -1205,10 +1203,6 @@
     <string name="prompts_empty">No prompts yet</string>
     <string name="prompts_empty_category_hint">Try a different category or clear the filter</string>
     <string name="prompts_empty_hint">Tap + to create one</string>
-    <string name="prompt_shared">Shared</string>
-    <string name="prompt_private">Private</string>
-    <string name="prompt_permission_view_only">View only</string>
-    <string name="prompt_permission_can_edit">Can edit</string>
     <string name="prompt_preview_placeholder">Enter variable values to see preview</string>
     <string name="cd_sync_scroll_on">Panes scroll together. Unlink</string>
     <string name="cd_sync_scroll_off">Panes scroll separately. Link</string>

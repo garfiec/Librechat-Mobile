@@ -13,7 +13,6 @@
     <string name="action_search">Tìm kiếm</string>
     <string name="action_archive">Lưu trữ</string>
     <string name="action_duplicate">Nhân bản</string>
-    <string name="action_copy_link">Sao chép liên kết</string>
     <string name="new_chat">Trò chuyện mới</string>
     <string name="load_preset">Tải cấu hình sẵn</string>
     <string name="save_as_preset">Lưu thành cấu hình sẵn</string>
@@ -504,7 +503,6 @@
     <string name="label_all">Tất cả</string>
     <string name="label_sort_by">Sắp xếp theo</string>
     <string name="dialog_title_share_prompt">Chia sẻ câu lệnh</string>
-    <string name="label_permission">Quyền</string>
     <string name="dialog_title_fill_variables">Điền giá trị biến</string>
     <string name="keep_this_answer">Giữ câu trả lời này</string>
     <string name="reply_stopped">Đã dừng</string>
@@ -996,10 +994,6 @@
     <string name="prompts_empty">Chưa có câu lệnh nào</string>
     <string name="prompts_empty_category_hint">Hãy thử danh mục khác hoặc xóa bộ lọc</string>
     <string name="prompts_empty_hint">Nhấn + để tạo câu lệnh</string>
-    <string name="prompt_shared">Đã chia sẻ</string>
-    <string name="prompt_private">Riêng tư</string>
-    <string name="prompt_permission_view_only">Chỉ xem</string>
-    <string name="prompt_permission_can_edit">Có thể sửa</string>
     <string name="prompt_preview_placeholder">Nhập giá trị cho các biến để xem trước</string>
     <string name="cd_sync_scroll_on">Hai khung đang cuộn cùng nhau. Bỏ liên kết</string>
     <string name="cd_sync_scroll_off">Hai khung đang cuộn riêng. Liên kết</string>

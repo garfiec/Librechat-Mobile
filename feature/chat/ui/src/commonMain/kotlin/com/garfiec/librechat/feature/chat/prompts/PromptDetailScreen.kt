@@ -44,7 +44,7 @@ fun PromptDetailScreen(
     onUseInChat: (String) -> Unit,
     onEdit: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onShare: () -> Unit = {},
+    onShare: (() -> Unit)? = null,
     onRetryText: () -> Unit = {},
     isDeleting: Boolean = false,
 ) {
@@ -55,14 +55,16 @@ fun PromptDetailScreen(
                 title = group.name,
                 onNavigateBack = onBack,
                 actions = buildList {
-                    add(
-                        BarAction.Icon(
-                            id = "share",
-                            icon = BarIcons.ShareFilled,
-                            label = stringResource(Res.string.cd_share_prompt),
-                            onClick = onShare,
-                        ),
-                    )
+                    if (onShare != null) {
+                        add(
+                            BarAction.Icon(
+                                id = "share",
+                                icon = BarIcons.ShareFilled,
+                                label = stringResource(Res.string.cd_share_prompt),
+                                onClick = onShare,
+                            ),
+                        )
+                    }
                     // An externally managed group is read-only here: the server refuses both.
                     if (group.external == null) {
                         add(

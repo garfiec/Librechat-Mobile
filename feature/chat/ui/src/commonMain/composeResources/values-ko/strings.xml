@@ -14,7 +14,6 @@
     <string name="action_search">검색</string>
     <string name="action_archive">보관</string>
     <string name="action_duplicate">복제</string>
-    <string name="action_copy_link">링크 복사</string>
 
     <!-- Chat screen -->
     <string name="new_chat">새 채팅</string>
@@ -577,7 +576,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">프롬프트 공유</string>
-    <string name="label_permission">권한</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">변수 입력</string>
@@ -1084,10 +1082,6 @@
     <string name="prompts_empty">아직 프롬프트가 없습니다</string>
     <string name="prompts_empty_category_hint">다른 카테고리를 선택하거나 필터를 지우세요</string>
     <string name="prompts_empty_hint">+를 눌러 만드세요</string>
-    <string name="prompt_shared">공유됨</string>
-    <string name="prompt_private">비공개</string>
-    <string name="prompt_permission_view_only">보기만 가능</string>
-    <string name="prompt_permission_can_edit">편집 가능</string>
     <string name="prompt_preview_placeholder">변수 값을 입력하면 미리보기가 표시됩니다</string>
     <string name="cd_sync_scroll_on">창이 함께 스크롤됩니다. 연결 해제</string>
     <string name="cd_sync_scroll_off">창이 따로 스크롤됩니다. 연결</string>

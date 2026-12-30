@@ -13,7 +13,6 @@
     <string name="action_search">ค้นหา</string>
     <string name="action_archive">เก็บถาวร</string>
     <string name="action_duplicate">ทำสำเนา</string>
-    <string name="action_copy_link">คัดลอกลิงก์</string>
     <string name="new_chat">แชทใหม่</string>
     <string name="load_preset">โหลดพรีเซ็ต</string>
     <string name="save_as_preset">บันทึกเป็นพรีเซ็ต</string>
@@ -504,7 +503,6 @@
     <string name="label_all">ทั้งหมด</string>
     <string name="label_sort_by">จัดเรียงตาม</string>
     <string name="dialog_title_share_prompt">แชร์พรอมต์</string>
-    <string name="label_permission">สิทธิ์</string>
     <string name="dialog_title_fill_variables">กรอกตัวแปร</string>
     <string name="keep_this_answer">ใช้คำตอบนี้</string>
     <string name="reply_stopped">หยุดแล้ว</string>
@@ -996,10 +994,6 @@
     <string name="prompts_empty">ยังไม่มีพรอมต์</string>
     <string name="prompts_empty_category_hint">ลองหมวดหมู่อื่นหรือล้างตัวกรอง</string>
     <string name="prompts_empty_hint">แตะ + เพื่อสร้าง</string>
-    <string name="prompt_shared">แชร์แล้ว</string>
-    <string name="prompt_private">ส่วนตัว</string>
-    <string name="prompt_permission_view_only">ดูได้อย่างเดียว</string>
-    <string name="prompt_permission_can_edit">แก้ไขได้</string>
     <string name="prompt_preview_placeholder">ป้อนค่าตัวแปรเพื่อดูตัวอย่าง</string>
     <string name="cd_sync_scroll_on">ทั้งสองฝั่งเลื่อนพร้อมกัน เลิกเชื่อม</string>
     <string name="cd_sync_scroll_off">ทั้งสองฝั่งเลื่อนแยกกัน เชื่อม</string>

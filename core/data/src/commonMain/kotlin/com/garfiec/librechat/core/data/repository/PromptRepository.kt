@@ -18,10 +18,13 @@ interface PromptRepository {
      * Prompts are network-direct with no Room cache, so a screen that fetched them once has no
      * observable to re-read from and nothing else reports the staleness: the composer's `/` picker
      * keeps offering a deleted prompt and inserting a superseded body. Every prompt mutation in the
-     * app goes through the methods below, so a mutation added there must bump here too. Mirrors
-     * [AgentRepository.revision]; the consumer side is in `feature/chat/CLAUDE.md`.
+     * app goes through the methods below, so a mutation added there must bump here too; access changes
+     * don't, and their caller uses [invalidatePrompts]. Mirrors [AgentRepository.revision]; the consumer side is in `feature/chat/CLAUDE.md`.
      */
     val revision: StateFlow<Long>
+
+    /** Bumps [revision] for a change made elsewhere: the viewer's own access to a prompt. */
+    fun invalidatePrompts()
 
     /**
      * Every usable prompt group in one call, for the reuse surfaces (the `/` picker, agent

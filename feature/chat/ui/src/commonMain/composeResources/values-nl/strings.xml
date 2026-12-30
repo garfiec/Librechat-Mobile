@@ -13,7 +13,6 @@
     <string name="action_search">Zoeken</string>
     <string name="action_archive">Archiveren</string>
     <string name="action_duplicate">Dupliceren</string>
-    <string name="action_copy_link">Link kopiëren</string>
     <string name="new_chat">Nieuwe chat</string>
     <string name="load_preset">Voorinstelling laden</string>
     <string name="save_as_preset">Opslaan als voorinstelling</string>
@@ -510,7 +509,6 @@
     <string name="label_all">Alle</string>
     <string name="label_sort_by">Sorteren op</string>
     <string name="dialog_title_share_prompt">Prompt delen</string>
-    <string name="label_permission">Rechten</string>
     <string name="dialog_title_fill_variables">Variabelen invullen</string>
     <string name="keep_this_answer">Dit antwoord houden</string>
     <string name="reply_stopped">Gestopt</string>
@@ -1014,10 +1012,6 @@
     <string name="prompts_empty">Nog geen prompts</string>
     <string name="prompts_empty_category_hint">Probeer een andere categorie of wis het filter</string>
     <string name="prompts_empty_hint">Tik op + om er een te maken</string>
-    <string name="prompt_shared">Gedeeld</string>
-    <string name="prompt_private">Privé</string>
-    <string name="prompt_permission_view_only">Alleen bekijken</string>
-    <string name="prompt_permission_can_edit">Kan bewerken</string>
     <string name="prompt_preview_placeholder">Vul waarden voor de variabelen in om een voorbeeld te zien</string>
     <string name="cd_sync_scroll_on">Vensters scrollen samen. Ontkoppelen</string>
     <string name="cd_sync_scroll_off">Vensters scrollen apart. Koppelen</string>

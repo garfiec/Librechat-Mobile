@@ -7,7 +7,6 @@ import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.model.usage.UsageAmount
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
-import com.garfiec.librechat.feature.chat.prompts.components.PromptShareDialog
 import com.garfiec.librechat.feature.chat.prompts.components.VariableInputDialog
 import com.garfiec.librechat.feature.chat.screen.ChatRenameDialog
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationInfo
@@ -28,10 +27,6 @@ private fun CompactConfirmMaterialPreview() = CompactConfirmHost(UiStyle.MATERIA
 @PreviewNarrowScreens
 @Composable
 private fun SavePresetGlassKeyboardPreview() = SavePresetHost(UiStyle.LIQUID_GLASS, height = 400.dp)
-
-@PreviewNarrowScreens
-@Composable
-private fun PromptShareGlassPreview() = PromptShareHost(UiStyle.LIQUID_GLASS)
 
 @PreviewNarrowScreens
 @Composable
@@ -99,12 +94,6 @@ private fun CompactConfirmHost(style: UiStyle, height: Dp = 640.dp) = DialogPrev
 @Composable
 private fun SavePresetHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHost(style, height = height) {
     SavePresetDialog(currentEndpoint = "openAI", currentModel = "gpt-4o-mini", onSave = {}, onDismiss = {})
-}
-
-/** Shared, so the permission radios and the copy-link button are part of the height. */
-@Composable
-private fun PromptShareHost(style: UiStyle, height: Dp = 640.dp) = DialogPreviewHost(style, height = height) {
-    PromptShareDialog(promptName = "Weekly status summary", isCurrentlyShared = true, onShareToggle = { _, _ -> }, onDismiss = {})
 }
 
 @Composable

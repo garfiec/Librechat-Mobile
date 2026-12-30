@@ -13,7 +13,6 @@
     <string name="action_search">Ieškoti</string>
     <string name="action_archive">Archyvuoti</string>
     <string name="action_duplicate">Dublikuoti</string>
-    <string name="action_copy_link">Kopijuoti nuorodą</string>
     <string name="new_chat">Naujas pokalbis</string>
     <string name="load_preset">Įkelti šabloną</string>
     <string name="save_as_preset">Išsaugoti kaip šabloną</string>
@@ -516,7 +515,6 @@
     <string name="label_all">Visi</string>
     <string name="label_sort_by">Rikiuoti pagal</string>
     <string name="dialog_title_share_prompt">Bendrinti raginimą</string>
-    <string name="label_permission">Leidimas</string>
     <string name="dialog_title_fill_variables">Įveskite kintamųjų reikšmes</string>
     <string name="keep_this_answer">Palikti šį atsakymą</string>
     <string name="reply_stopped">Sustabdyta</string>
@@ -1032,10 +1030,6 @@
     <string name="prompts_empty">Dar nėra raginimų</string>
     <string name="prompts_empty_category_hint">Pabandykite kitą kategoriją arba išvalykite filtrą</string>
     <string name="prompts_empty_hint">Bakstelėkite +, kad sukurtumėte</string>
-    <string name="prompt_shared">Bendrinamas</string>
-    <string name="prompt_private">Privatus</string>
-    <string name="prompt_permission_view_only">Tik peržiūra</string>
-    <string name="prompt_permission_can_edit">Galima redaguoti</string>
     <string name="prompt_preview_placeholder">Įveskite kintamųjų reikšmes, kad pamatytumėte peržiūrą</string>
     <string name="cd_sync_scroll_on">Sritys slenka kartu. Atsieti</string>
     <string name="cd_sync_scroll_off">Sritys slenka atskirai. Susieti</string>

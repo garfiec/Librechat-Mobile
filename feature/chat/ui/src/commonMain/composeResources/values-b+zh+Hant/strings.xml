@@ -13,7 +13,6 @@
     <string name="action_search">搜尋</string>
     <string name="action_archive">封存</string>
     <string name="action_duplicate">建立副本</string>
-    <string name="action_copy_link">複製連結</string>
     <string name="new_chat">新對話</string>
     <string name="load_preset">載入預設設定</string>
     <string name="save_as_preset">另存為預設設定</string>
@@ -504,7 +503,6 @@
     <string name="label_all">全部</string>
     <string name="label_sort_by">排序方式</string>
     <string name="dialog_title_share_prompt">分享提示詞</string>
-    <string name="label_permission">權限</string>
     <string name="dialog_title_fill_variables">填入變數</string>
     <string name="keep_this_answer">保留這個回答</string>
     <string name="reply_stopped">已停止</string>
@@ -996,10 +994,6 @@
     <string name="prompts_empty">尚無提示詞</string>
     <string name="prompts_empty_category_hint">試試其他類別，或清除篩選條件</string>
     <string name="prompts_empty_hint">輕觸 + 即可建立</string>
-    <string name="prompt_shared">已分享</string>
-    <string name="prompt_private">私人</string>
-    <string name="prompt_permission_view_only">僅限檢視</string>
-    <string name="prompt_permission_can_edit">可編輯</string>
     <string name="prompt_preview_placeholder">輸入變數值以查看預覽</string>
     <string name="cd_sync_scroll_on">窗格同步捲動。取消連結</string>
     <string name="cd_sync_scroll_off">窗格各自捲動。連結</string>

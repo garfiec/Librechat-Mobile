@@ -13,7 +13,6 @@
     <string name="action_search">جستجو</string>
     <string name="action_archive">بایگانی</string>
     <string name="action_duplicate">تکثیر</string>
-    <string name="action_copy_link">کپی لینک</string>
     <string name="new_chat">چت جدید</string>
     <string name="load_preset">بارگیری پیش‌تنظیم</string>
     <string name="save_as_preset">ذخیره به‌عنوان پیش‌تنظیم</string>
@@ -510,7 +509,6 @@
     <string name="label_all">همه</string>
     <string name="label_sort_by">مرتب‌سازی بر اساس</string>
     <string name="dialog_title_share_prompt">اشتراک‌گذاری پرامپت</string>
-    <string name="label_permission">مجوز</string>
     <string name="dialog_title_fill_variables">پر کردن متغیرها</string>
     <string name="keep_this_answer">نگه داشتن این پاسخ</string>
     <string name="reply_stopped">متوقف شد</string>
@@ -1014,10 +1012,6 @@
     <string name="prompts_empty">هنوز پرامپتی وجود ندارد</string>
     <string name="prompts_empty_category_hint">دسته دیگری را امتحان کنید یا فیلتر را پاک کنید</string>
     <string name="prompts_empty_hint">برای ایجاد، روی + ضربه بزنید</string>
-    <string name="prompt_shared">اشتراکی</string>
-    <string name="prompt_private">خصوصی</string>
-    <string name="prompt_permission_view_only">فقط مشاهده</string>
-    <string name="prompt_permission_can_edit">امکان ویرایش</string>
     <string name="prompt_preview_placeholder">برای دیدن پیش‌نمایش، مقادیر متغیرها را وارد کنید</string>
     <string name="cd_sync_scroll_on">دو بخش با هم پیمایش می‌شوند. جدا کردن</string>
     <string name="cd_sync_scroll_off">دو بخش جداگانه پیمایش می‌شوند. همگام کردن</string>

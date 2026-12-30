@@ -29,10 +29,6 @@ interface PromptsLibraryActions {
 
     fun dismissError()
 
-    fun showShareDialog(groupId: String)
-
-    fun dismissShareDialog()
-
     fun showVariableDialog(promptTemplate: String)
 
     fun dismissVariableDialog()

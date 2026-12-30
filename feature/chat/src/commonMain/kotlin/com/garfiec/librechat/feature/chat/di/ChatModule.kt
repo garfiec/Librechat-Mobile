@@ -11,6 +11,7 @@ import com.garfiec.librechat.feature.chat.library.LiveEra
 import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
+import com.garfiec.librechat.feature.chat.prompts.PromptShareViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.BackgroundTasksViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
@@ -47,6 +48,7 @@ val chatModule = module {
     single { LocalQueueStash() }
     viewModelOf(::PromptsViewModel)
     viewModelOf(::PromptPublishViewModel)
+    viewModelOf(::PromptShareViewModel)
     viewModelOf(::SubagentThreadsViewModel)
     viewModelOf(::SubagentThreadPanelViewModel)
     viewModelOf(::SessionHandoffViewModel)
