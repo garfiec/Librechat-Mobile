@@ -136,13 +136,15 @@ private fun Readout(bucket: InsightsBucket, metric: InsightsMetric) {
             metric.format(metric.of(bucket.current), localeTag),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.flowText(),
         )
-        Text(bucket.name, style = MaterialTheme.typography.bodyMedium, color = muted)
+        Text(bucket.name, modifier = Modifier.flowText(), style = MaterialTheme.typography.bodyMedium, color = muted)
         bucket.previous?.let { previous ->
             Text(
                 stringResource(Res.string.insights_was, metric.format(metric.of(previous), localeTag)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = muted,
+                modifier = Modifier.flowText(),
             )
         }
     }
@@ -256,7 +258,11 @@ private fun DrawScope.bar(value: Long, top: Long, color: Color, x: Float, width:
 
 @Composable
 private fun Ticks(buckets: List<InsightsBucket>) {
-    val base = if (buckets.size <= FEW_BUCKETS) 1 else BUCKETS_PER_TICK
+    val base = when {
+        buckets.size <= FEW_BUCKETS -> 1
+        buckets.size <= FEW_BUCKETS * 2 -> 3
+        else -> BUCKETS_PER_TICK
+    }
     val stride = if (LocalDensity.current.fontScale > LARGE_TEXT) base * 2 else base
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         buckets.chunked(stride).forEach { run ->
@@ -264,7 +270,7 @@ private fun Ticks(buckets: List<InsightsBucket>) {
                 Modifier.weight(run.size.toFloat()),
                 contentAlignment = if (stride == 1) Alignment.Center else Alignment.CenterStart,
             ) {
-                if (run.size == stride) {
+                if (run.size * 2 > stride) {
                     Text(
                         run.first().tick,
                         style = MaterialTheme.typography.labelSmall,
@@ -295,7 +301,7 @@ private fun Legend() {
 
 @Composable
 private fun LegendKey(color: Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.flowText(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).background(color, RoundedCornerShape(4.dp)))
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

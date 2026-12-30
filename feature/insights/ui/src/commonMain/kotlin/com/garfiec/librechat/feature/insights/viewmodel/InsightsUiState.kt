@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.insights.viewmodel
 
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.insights.InsightsAgent
+import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsScope
 
@@ -12,9 +13,16 @@ enum class InsightsPeriod(val range: String) { DAY("24h"), WEEK("7d"), MONTH("30
 @Immutable
 data class InsightsFocus(val scope: String, val agentId: String? = null)
 
-/** What the viewer asked for. [focus] is null until they pick, for the widest scope they hold. */
+/**
+ * What the viewer asked for. [dates] take the place of [period] until a period is picked again. [focus]
+ * is null until they pick, for the widest scope they hold.
+ */
 @Immutable
-data class InsightsFilter(val period: InsightsPeriod = InsightsPeriod.WEEK, val focus: InsightsFocus? = null)
+data class InsightsFilter(
+    val period: InsightsPeriod = InsightsPeriod.WEEK,
+    val dates: InsightsDates? = null,
+    val focus: InsightsFocus? = null,
+)
 
 @Immutable
 data class InsightsUiState(

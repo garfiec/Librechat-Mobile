@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.apiCallCatching
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.toSafeError
+import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.insightsOffered
 import com.garfiec.librechat.core.network.api.InsightsApi
@@ -18,7 +19,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The server's usage dashboard. What it answers is never stored on the device. */
 interface InsightsRepository {
@@ -31,7 +36,8 @@ interface InsightsRepository {
     /** Asks which scopes the account may read. No access is an empty list, not an error. */
     suspend fun loadScopes(): Result<List<String>>
 
-    suspend fun overview(range: String, scope: String, agentId: String?): Result<InsightsOverview>
+    /** The figures for [dates], or for the rolling [range] when they are null. */
+    suspend fun overview(range: String, dates: InsightsDates?, scope: String, agentId: String?): Result<InsightsOverview>
 }
 
 class InsightsRepositoryImpl(
@@ -58,8 +64,22 @@ class InsightsRepositoryImpl(
         return result
     }
 
-    override suspend fun overview(range: String, scope: String, agentId: String?) =
-        safeApiCall { api.overview(range, scope, agentId, TimeZone.currentSystemDefault().id) }
+    override suspend fun overview(range: String, dates: InsightsDates?, scope: String, agentId: String?) = safeApiCall {
+        val zone = TimeZone.currentSystemDefault()
+        if (dates == null) {
+            api.overview(range, scope, agentId, zone.id)
+        } else {
+            val afterEnd = dates.end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+            api.overview(
+                range = "custom",
+                scope = scope,
+                agentId = agentId,
+                timeZone = zone.id,
+                from = dates.start.atStartOfDayIn(zone).toString(),
+                to = (afterEnd - 1.milliseconds).toString(),
+            )
+        }
+    }
 
     private companion object {
         /** v0.8.8 and v0.8.9 serve an older Insights in another shape. */

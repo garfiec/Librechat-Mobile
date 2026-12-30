@@ -8,16 +8,24 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.insights.InsightsAccess
+import com.garfiec.librechat.core.model.insights.InsightsDates
+import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.network.api.InsightsApi
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 import org.junit.Test
+import kotlin.time.Instant
 
 class InsightsRepositoryTest {
     private val api = mockk<InsightsApi>()
@@ -55,6 +63,19 @@ class InsightsRepositoryTest {
 
         coEvery { api.access() } throws ApiException(500, "Down")
         assertThat(repository.loadScopes()).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `picked days run from the first one's start to the last one's end`() = runTest {
+        val from = slot<String>()
+        val to = slot<String>()
+        coEvery { api.overview("custom", "all", null, any(), capture(from), capture(to)) } returns InsightsOverview()
+        val day = LocalDate(2026, 12, 7)
+        repository.overview("7d", InsightsDates(day, LocalDate(2026, 12, 8)), "all", null)
+
+        val zone = TimeZone.currentSystemDefault()
+        assertThat(Instant.parse(from.captured)).isEqualTo(day.atStartOfDayIn(zone))
+        assertThat(Instant.parse(to.captured).toLocalDateTime(zone).toString()).isEqualTo("2026-12-08T23:59:59.999")
     }
 
     private companion object {

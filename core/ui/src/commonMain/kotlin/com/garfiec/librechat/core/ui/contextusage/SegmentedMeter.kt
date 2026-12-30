@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -29,25 +30,30 @@ import com.garfiec.librechat.core.ui.theme.SeriesColors
  */
 @Composable
 fun SegmentedMeter(visible: VisibleBreakdown, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val view = visible.view
+    val window = view.windowTokens.coerceAtLeast(1).toFloat()
     val pieces = if (visible.rows.isNotEmpty()) {
         visible.rows.filter { it.value > 0 }.map {
-            MeterPiece(it.value, SeriesColors.slot(it.category.slot), it.category.hatched)
+            MeterPiece(it.value / window, SeriesColors.slot(it.category.slot), it.category.hatched)
         }
     } else {
         val fill = pressureColor(percentOf(view.usedTokens, view.windowTokens)) ?: SeriesColors.slot(1)
-        listOf(MeterPiece(view.usedTokens, fill, hatched = false))
+        listOf(MeterPiece(view.usedTokens / window, fill))
     }
-    val window = view.windowTokens
+    SegmentedMeter(if (view.windowTokens > 0) pieces else emptyList(), modifier)
+}
+
+/** [pieces] in order as one bar, over a track that shows where they don't add up to the whole. */
+@Composable
+fun SegmentedMeter(pieces: List<MeterPiece>, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Canvas(modifier.height(METER_HEIGHT).clip(METER_SHAPE)) {
         drawRect(track)
-        if (window <= 0) return@Canvas
         val gap = SEGMENT_GAP.toPx()
         var x = 0f
         for (piece in pieces) {
             if (x >= size.width) break
-            val width = (piece.value.toFloat() / window * size.width).coerceAtMost(size.width - x)
+            val width = (piece.share * size.width).coerceAtMost(size.width - x)
             if (width <= 0f) continue
             drawPiece(piece, x, width, track)
             x += width + gap
@@ -71,20 +77,22 @@ private fun DrawScope.drawPiece(piece: MeterPiece, x: Float, width: Float, track
 
 /** A legend key; matches its meter segment, hatched included. */
 @Composable
-internal fun SwatchDot(color: Color, hatched: Boolean) {
+fun SwatchDot(color: Color, hatched: Boolean, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(
-        Modifier
+        modifier
             .size(SWATCH)
             .clip(SWATCH_SHAPE)
             .drawBehind {
                 drawRoundRect(color, cornerRadius = CornerRadius(2.dp.toPx()))
-                if (hatched) drawPiece(MeterPiece(0, color, hatched = true), 0f, size.width, track)
+                if (hatched) drawPiece(MeterPiece(1f, color, hatched = true), 0f, size.width, track)
             },
     )
 }
 
-private class MeterPiece(val value: Int, val color: Color, val hatched: Boolean)
+/** A segment taking [share] (0 to 1) of the whole. */
+@Immutable
+class MeterPiece(val share: Float, val color: Color, val hatched: Boolean = false)
 
 internal val SWATCH = 8.dp
 internal val SWATCH_SHAPE = RoundedCornerShape(2.dp)

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.InsightsRepository
 import com.garfiec.librechat.core.data.repository.isInsightsRefusal
+import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +28,9 @@ class InsightsViewModel(
         load()
     }
 
-    fun setPeriod(period: InsightsPeriod) = choose { it.copy(period = period) }
+    fun setPeriod(period: InsightsPeriod) = choose { it.copy(period = period, dates = null) }
+
+    fun setDates(dates: InsightsDates) = choose { it.copy(dates = dates) }
 
     fun setFocus(focus: InsightsFocus) = choose { it.copy(focus = focus) }
 
@@ -78,7 +81,7 @@ class InsightsViewModel(
     private suspend fun request(): Result<InsightsOverview> {
         val state = _uiState.value
         val focus = checkNotNull(state.focus)
-        return repository.overview(state.filter.period.range, focus.scope, focus.agentId)
+        return repository.overview(state.filter.period.range, state.filter.dates, focus.scope, focus.agentId)
     }
 
     private fun show(result: Result<InsightsOverview>?) = _uiState.update { state ->

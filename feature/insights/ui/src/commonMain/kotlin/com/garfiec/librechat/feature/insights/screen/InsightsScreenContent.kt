@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
@@ -78,6 +79,7 @@ class InsightsActions(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onPeriodChange: (InsightsPeriod) -> Unit = {},
+    val onDatesChange: (InsightsDates) -> Unit = {},
     val onFocusChange: (InsightsFocus) -> Unit = {},
 )
 
@@ -112,6 +114,7 @@ fun InsightsScreenContent(
                 val width = maxWidth - barPadding.calculateStartPadding(direction) - barPadding.calculateEndPadding(direction)
                 val wide = width >= WIDE_LAYOUT
                 val columns = tileColumns(width)
+                val fontScale = LocalDensity.current.fontScale
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = barPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -151,7 +154,11 @@ fun InsightsScreenContent(
                                 }
                             } else {
                                 item(key = "tiles") { Tiles(figures.tiles, columns, shade) }
-                                item(key = "activity") { ActivityCard(figures.buckets, shade) }
+                                val cardWidth = if (width / fontScale >= TWO_COLUMNS) (width - 44.dp) / 2 else width - 32.dp
+                                val cards = figureCards(figures, hourly = cardWidth >= HOURLY_WEEK)
+                                cards.chunked(if (width / fontScale >= TWO_COLUMNS) 2 else 1).forEach { row ->
+                                    item(key = "cards_${row.first().key}") { CardRow(row, shade) }
+                                }
                             }
                         }
                     }
@@ -177,6 +184,25 @@ private fun LazyItemScope.PageNotice(
     )
 }
 
+private class FigureCard(val key: String, val content: @Composable (Modifier) -> Unit)
+
+private fun figureCards(figures: InsightsFigures, hourly: Boolean): List<FigureCard> = listOfNotNull(
+    FigureCard("activity") { ActivityCard(figures.buckets, it) },
+    FigureCard("models") { SharesCard(figures.models, it) },
+    figures.agents?.let { agents -> FigureCard("agents") { AgentsCard(agents, it) } },
+    FigureCard("week") { WeekCard(figures.week, blockHours = if (hourly) 1 else 2, it) },
+    FigureCard("quality") { QualityCard(figures.quality, it) },
+    figures.endpoints?.let { endpoints -> FigureCard("endpoints") { SharesCard(endpoints, it) } },
+)
+
+@Composable
+private fun CardRow(cards: List<FigureCard>, modifier: Modifier = Modifier) {
+    Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        cards.forEach { it.content(Modifier.weight(1f).fillMaxHeight()) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Filters(uiState: InsightsUiState, actions: InsightsActions, wide: Boolean) {
     val period: @Composable (Modifier) -> Unit = { modifier ->
@@ -186,23 +212,26 @@ private fun Filters(uiState: InsightsUiState, actions: InsightsActions, wide: Bo
                 stringResource(Res.string.insights_period_week),
                 stringResource(Res.string.insights_period_month),
             ),
-            selectedIndex = uiState.filter.period.ordinal,
+            selectedIndex = if (uiState.filter.dates == null) uiState.filter.period.ordinal else -1,
             onSelect = { actions.onPeriodChange(InsightsPeriod.entries[it]) },
             modifier = modifier,
         )
     }
-    val scope: @Composable (Modifier) -> Unit = { modifier ->
-        ScopePicker(uiState.scopes, uiState.agents, uiState.focus, actions.onFocusChange, modifier)
+    val chips: @Composable (Modifier) -> Unit = { modifier ->
+        FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            DatesPicker(uiState.filter.dates, actions.onDatesChange)
+            ScopePicker(uiState.scopes, uiState.agents, uiState.focus, actions.onFocusChange)
+        }
     }
     if (wide) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             period(Modifier.widthIn(max = PERIOD_WIDTH))
-            scope(Modifier)
+            chips(Modifier)
         }
     } else {
         Column {
             period(Modifier.fillMaxWidth())
-            scope(Modifier.padding(top = 4.dp))
+            chips(Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -238,7 +267,7 @@ private fun Tile(tile: InsightsTile, modifier: Modifier = Modifier) {
                     tile.previous != null -> stringResource(Res.string.insights_was, tile.previous)
                     else -> null
                 }
-                note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = muted) }
+                note?.let { Text(it, Modifier.flowText(), style = MaterialTheme.typography.bodySmall, color = muted) }
             }
         }
     }
@@ -272,7 +301,7 @@ private fun Change(change: InsightsChange) {
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.SemiBold,
         color = color,
-        modifier = Modifier.semantics { contentDescription = description },
+        modifier = Modifier.flowText().semantics { contentDescription = description },
     )
 }
 
@@ -302,6 +331,10 @@ private fun tileColumns(width: Dp): Int {
 
 private val WIDE_LAYOUT = 600.dp
 private val TWO_TILES = 280.dp
+private val TWO_COLUMNS = 720.dp
+
+/** A card this wide leaves each hour of a day room to be tapped. */
+private val HOURLY_WEEK = 480.dp
 private val PERIOD_WIDTH = 400.dp
 private val LOADING_TILE = 104.dp
 private val LOADING_CHART = 288.dp
