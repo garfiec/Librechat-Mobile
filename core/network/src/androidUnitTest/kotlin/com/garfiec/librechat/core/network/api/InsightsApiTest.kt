@@ -41,12 +41,15 @@ class InsightsApiTest {
     @Test
     fun `a whole scope names no agent, and unrecorded spend stays unknown`() = runTest {
         val overview = api(
-            """{"scope":"all","agents":[{"id":"a","name":"A","avatar":{"filepath":"/x"}}],
+            """{"scope":"all","agents":[{"id":"a","name":"A","avatar":"/images/a.png"}],
                "range":{"from":"x","to":"y","bucket":"hour"},
                "summary":{"totalUsers":2,"totalMessages":9,"totalTokens":5000000000,"totalCost":null,"newUsers":1},
                "previous":{"totalCost":1.5,"newUsers":null},
                "timeline":[{"date":"2026-12-08T14","conversations":1,"users":1,"messages":9,"totalTokens":5}],
-               "previousTimeline":[],"models":[{"model":"m"}],"heatmap":[]}""",
+               "previousTimeline":[],"models":[{"model":"m","messages":4,"cost":0.5},{"model":"n","cost":null}],
+               "endpoints":[{"endpoint":"agents","conversations":3}],
+               "topAgents":[{"id":"a","name":"A","conversations":2,"users":1}],
+               "heatmap":[[0,2],[1,0]],"quality":{"responses":4,"errors":1,"positive":1,"negative":0},"topUsers":[]}""",
         ).overview("24h", "all", null, "UTC")
 
         assertThat(urls.single().parameters.contains("agentIds")).isFalse()
@@ -55,5 +58,8 @@ class InsightsApiTest {
         assertThat(overview.summary.totalTokens).isEqualTo(5_000_000_000)
         assertThat(overview.previous.totalCost).isEqualTo(1.5)
         assertThat(overview.timeline.single().messages).isEqualTo(9)
+        assertThat(overview.models.map { it.cost }).containsExactly(0.5, null).inOrder()
+        assertThat(overview.heatmap).containsExactly(listOf(0L, 2L), listOf(1L, 0L)).inOrder()
+        assertThat(overview.quality.errors).isEqualTo(1)
     }
 }

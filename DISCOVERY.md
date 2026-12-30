@@ -2557,8 +2557,9 @@ GET  /api/insights?range=&scope=&agentIds=&timeZone=
                                                    (2026-12-08, 2026-12-08T14). summary/previous:
                                                    totalCost is US dollars, null when none was recorded;
                                                    newUsers only for scope=all. 404 off, 403 no scope
-                                                   (BUILT: the overview; models, endpoints, topAgents,
-                                                   heatmap, quality and people are not read yet)
+                                                   custom is cut to its last 30 calendar days; heatmap
+                                                   is [weekday, Sunday first][hour] in timeZone
+                                                   (BUILT; topUsers and churnedUsers are not read yet)
 GET  /api/api-keys/agents                          {agents: [{id, name|null}]}, sorted by name; the agents
                                                    a key could run (REMOTE_AGENT VIEW or AGENT SHARE)
 GET|POST|DELETE /api/api-keys/:id/agents/:agentId/mcp-consent

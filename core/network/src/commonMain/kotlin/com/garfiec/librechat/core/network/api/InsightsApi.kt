@@ -16,13 +16,25 @@ class InsightsApi(private val client: HttpClient) {
     suspend fun access(): InsightsAccess =
         client.get { url { appendPathSegments("api", "insights", "access") } }.body()
 
-    /** The server ignores a [range] or [timeZone] it doesn't know and answers for its defaults. */
-    suspend fun overview(range: String, scope: String, agentId: String?, timeZone: String): InsightsOverview =
+    /**
+     * The server ignores a [range] or [timeZone] it doesn't know and answers for its defaults.
+     * [from] and [to] are ISO instants, read only for the `custom` range.
+     */
+    suspend fun overview(
+        range: String,
+        scope: String,
+        agentId: String?,
+        timeZone: String,
+        from: String? = null,
+        to: String? = null,
+    ): InsightsOverview =
         client.get {
             url { appendPathSegments("api", "insights") }
             parameter("range", range)
+            parameter("fromTimestamp", from)
+            parameter("toTimestamp", to)
             parameter("scope", scope)
-            agentId?.let { parameter("agentIds", it) }
+            parameter("agentIds", agentId)
             parameter("timeZone", timeZone)
         }.body()
 }

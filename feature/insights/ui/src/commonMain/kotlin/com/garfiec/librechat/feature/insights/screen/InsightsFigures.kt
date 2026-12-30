@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.datetime.platformBestPattern
 import com.garfiec.librechat.core.common.extensions.formatLocalizedNumber
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsPoint
+import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.model.usage.formatTokens
 import com.garfiec.librechat.core.ui.contextusage.formatCost
 import com.garfiec.librechat.feature.insights.resources.Res
@@ -33,6 +34,14 @@ data class InsightsFigures(
     val buckets: List<InsightsBucket>,
     /** Nobody chatted in this period or the one before, so there is nothing to compare either. */
     val isEmpty: Boolean,
+    val models: InsightsShares,
+    /** Null where one agent is in focus, which leaves nothing to rank. */
+    val agents: List<InsightsAgentRow>?,
+    /** Null where nobody wrote a message. */
+    val week: InsightsWeek?,
+    val quality: InsightsQualityFigures,
+    /** Null under the agents scope, whose conversations all share one endpoint. */
+    val endpoints: InsightsShares?,
 )
 
 @Immutable
@@ -75,7 +84,8 @@ enum class InsightsMetric(val label: StringResource, val of: (InsightsPoint) -> 
         if (this == TOKENS) formatTokens(value) else formatCount(value, localeTag)
 }
 
-fun insightsFigures(overview: InsightsOverview, format: ResolvedDateTimeFormat): InsightsFigures {
+/** [oneAgent] when the figures cover a single agent. */
+fun insightsFigures(overview: InsightsOverview, format: ResolvedDateTimeFormat, oneAgent: Boolean = false): InsightsFigures {
     val now = overview.summary
     val before = overview.previous
     val locale = format.localeTag
@@ -112,6 +122,11 @@ fun insightsFigures(overview: InsightsOverview, format: ResolvedDateTimeFormat):
         ),
         buckets = buckets(overview, format),
         isEmpty = listOf(now, before).all { it.totalMessages == 0L && it.totalConversations == 0L },
+        models = modelShares(overview, locale),
+        agents = if (oneAgent) null else agentRows(overview, locale),
+        week = insightsWeek(overview.heatmap, format),
+        quality = qualityFigures(overview.quality, locale),
+        endpoints = if (overview.scope == InsightsScope.ALL) endpointShares(overview, locale) else null,
     )
 }
 
@@ -168,7 +183,7 @@ internal fun axisTop(max: Long): Long {
     }
 }
 
-private fun formatCount(value: Long, localeTag: String): String = formatLocalizedNumber(value.toDouble(), localeTag)
+internal fun formatCount(value: Long, localeTag: String): String = formatLocalizedNumber(value.toDouble(), localeTag)
 
 private const val PERCENT = 100
 private const val DAYS_IN_WEEK = 7

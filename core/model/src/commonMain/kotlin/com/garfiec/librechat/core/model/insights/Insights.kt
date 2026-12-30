@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.model.insights
 
 import com.garfiec.librechat.core.model.config.StartupConfig
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -11,6 +12,13 @@ import kotlinx.serialization.json.booleanOrNull
  * The usage dashboard (`/api/insights`, 0.9.0-rc1). v0.8.8 and v0.8.9 answer the same paths with an
  * older shape these types can't read, so callers gate on the version first.
  */
+
+/** Picked days, both included. The server answers for at most [MAX_DAYS]. */
+data class InsightsDates(val start: LocalDate, val end: LocalDate) {
+    companion object {
+        const val MAX_DAYS = 30
+    }
+}
 
 /** Whose activity the figures cover, as the server names them. */
 object InsightsScope {
@@ -40,10 +48,37 @@ data class InsightsOverview(
     val timeline: List<InsightsPoint> = emptyList(),
     /** Oldest first, so bucket i pairs with `timeline[i]`. */
     val previousTimeline: List<InsightsPoint> = emptyList(),
+    /** Costliest first, or busiest where no spend was recorded; the server cuts the list short. */
+    val models: List<InsightsModel> = emptyList(),
+    /** Busiest first, uncut; only for [InsightsScope.ALL]. */
+    val endpoints: List<InsightsEndpoint> = emptyList(),
+    /** Busiest first; the server cuts the list short. */
+    val topAgents: List<InsightsTopAgent> = emptyList(),
+    /** Messages people sent, by weekday (0 is Sunday) then hour, in the time zone the request named. */
+    val heatmap: List<List<Long>> = emptyList(),
+    val quality: InsightsQuality = InsightsQuality(),
+)
+
+/** [cost] is US dollars; null when the server recorded no spend at all. */
+@Serializable
+data class InsightsModel(val model: String = "", val messages: Long = 0, val cost: Double? = null)
+
+@Serializable
+data class InsightsEndpoint(val endpoint: String = "", val conversations: Long = 0)
+
+@Serializable
+data class InsightsTopAgent(val id: String, val name: String = "", val conversations: Long = 0, val users: Long = 0)
+
+@Serializable
+data class InsightsQuality(
+    val responses: Long = 0,
+    val errors: Long = 0,
+    val positive: Long = 0,
+    val negative: Long = 0,
 )
 
 @Serializable
-data class InsightsAgent(val id: String, val name: String = "")
+data class InsightsAgent(val id: String, val name: String = "", val avatar: String? = null)
 
 @Serializable
 data class InsightsRange(

@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.InsightsRepository
 import com.garfiec.librechat.core.model.insights.InsightsAgent
+import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.google.common.truth.Truth.assertThat
@@ -19,6 +20,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -54,6 +56,18 @@ class InsightsViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.isStale).isFalse()
         assertThat(repository.requests.last()).isEqualTo("30d all null")
+    }
+
+    @Test
+    fun `picked days replace the period until one is picked again`() = runTest {
+        val viewModel = InsightsViewModel(repository, filters).also { advanceUntilIdle() }
+        viewModel.setDates(InsightsDates(LocalDate(2026, 12, 7), LocalDate(2026, 12, 18)))
+        advanceUntilIdle()
+        viewModel.setPeriod(InsightsPeriod.WEEK)
+        advanceUntilIdle()
+
+        assertThat(repository.requests).containsExactly("7d all null", "2026-12-07/2026-12-18 all null", "7d all null").inOrder()
+        assertThat(viewModel.uiState.value.filter.dates).isNull()
     }
 
     @Test
@@ -146,8 +160,13 @@ class InsightsViewModelTest {
         override fun offered(isAdmin: Boolean): Flow<Boolean> = flowOf(true)
         override suspend fun loadScopes(): Result<List<String>> = Result.Success(held)
 
-        override suspend fun overview(range: String, scope: String, agentId: String?): Result<InsightsOverview> {
-            requests += "$range $scope $agentId"
+        override suspend fun overview(
+            range: String,
+            dates: InsightsDates?,
+            scope: String,
+            agentId: String?,
+        ): Result<InsightsOverview> {
+            requests += "${dates?.let { "${it.start}/${it.end}" } ?: range} $scope $agentId"
             delay(1)
             return answer(agentId)
         }

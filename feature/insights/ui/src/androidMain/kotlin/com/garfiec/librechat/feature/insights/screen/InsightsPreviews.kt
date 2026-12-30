@@ -3,10 +3,14 @@ package com.garfiec.librechat.feature.insights.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.garfiec.librechat.core.model.insights.InsightsAgent
+import com.garfiec.librechat.core.model.insights.InsightsEndpoint
+import com.garfiec.librechat.core.model.insights.InsightsModel
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsPoint
+import com.garfiec.librechat.core.model.insights.InsightsQuality
 import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.model.insights.InsightsSummary
+import com.garfiec.librechat.core.model.insights.InsightsTopAgent
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
@@ -31,6 +35,15 @@ private val previewOverview = InsightsOverview(
     previousTimeline = messages.mapIndexed { i, n ->
         InsightsPoint("2026-12-${15 + i}", conversations = n / 5, users = 18, messages = n * 3 / 4)
     },
+    models = listOf(
+        InsightsModel("claude-sonnet-5-5", cost = 610.0),
+        InsightsModel("gpt-4o", cost = 320.4),
+        InsightsModel("mistral-large-with-a-long-name-2412", cost = 180.0),
+    ),
+    topAgents = listOf(InsightsTopAgent("agent_a", "Researcher", 184, 31), InsightsTopAgent("agent_b", "Contract reviewer", 57, 8)),
+    heatmap = List(7) { day -> List(24) { hour -> if (hour in 8..19) (hour * 7L + day * 13) % 40 else 0L } },
+    quality = InsightsQuality(responses = 2_190, errors = 31, positive = 64, negative = 9),
+    endpoints = listOf(InsightsEndpoint("agents", 980), InsightsEndpoint("anthropic", 160), InsightsEndpoint("Mock", 64)),
 )
 
 private val monthOverview = previewOverview.copy(
@@ -72,6 +85,11 @@ private fun InsightsMonthPreview() {
     val month = InsightsFilter(InsightsPeriod.MONTH)
     Host(previewState.copy(filter = month, answered = month, overview = monthOverview), dark = true)
 }
+
+@Preview(name = "Whole page", widthDp = 360, heightDp = 1_900)
+@Preview(name = "Whole page, 840dp", widthDp = 840, heightDp = 1_300)
+@Composable
+private fun InsightsWholePagePreview() = Host(previewState)
 
 @Preview(name = "Loading", widthDp = 360, heightDp = 640)
 @Composable
