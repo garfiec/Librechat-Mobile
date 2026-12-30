@@ -122,11 +122,16 @@ fun UserRolePermissions?.canReachMemoriesSettings(): Boolean =
  */
 fun UserRolePermissions?.canSearchPeople(): Boolean =
     this?.name == PEOPLE_PICKER_ADMIN_ROLE ||
-        PEOPLE_PICKER_VIEWS.any { hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, it) }
+        PEOPLE_PICKER_LOOKUPS.values.any { hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, it) }
 
 private const val PEOPLE_PICKER_ADMIN_ROLE = "ADMIN"
 
-private val PEOPLE_PICKER_VIEWS = listOf(Permission.VIEW_USERS, Permission.VIEW_GROUPS, Permission.VIEW_ROLES)
+/** The people-picker lookup each principal type needs. */
+private val PEOPLE_PICKER_LOOKUPS = mapOf(
+    PrincipalType.USER to Permission.VIEW_USERS,
+    PrincipalType.GROUP to Permission.VIEW_GROUPS,
+    PrincipalType.ROLE to Permission.VIEW_ROLES,
+)
 
 /**
  * What a role can grant on one resource type: upstream `useShareScopes` over `getShareScopes`
@@ -170,6 +175,19 @@ fun UserRolePermissions?.shareScopes(type: PermissionType): ShareScopes {
     val people = flags?.get(Permission.SHARE.serverKey) == true
     val groups = flags?.get(Permission.SHARE_GROUPS.serverKey) ?: people
     return ShareScopes(people = people, groups = groups, everyone = everyone, lookups = lookups)
+}
+
+/**
+ * The principal types a people search for sharing [type] should name, so the server's result limit
+ * isn't spent on people the role can't grant to. Null names none: when all three are allowed, when
+ * none is (an empty list would search every type), and when an ADMIN's own lookups leave one out,
+ * which servers up to v0.8.7 refuse with a 403.
+ */
+fun UserRolePermissions?.grantableSearchTypes(type: PermissionType): List<String>? {
+    val allowed = PEOPLE_PICKER_LOOKUPS.filterKeys(shareScopes(type)::allows)
+    val named = allowed.isNotEmpty() && allowed.size < PEOPLE_PICKER_LOOKUPS.size &&
+        allowed.values.all { hasAccessStrictOrDenied(PermissionType.PEOPLE_PICKER, it) }
+    return if (named) allowed.keys.toList() else null
 }
 
 /** Upstream `SHARE_SCOPE_TYPES`: the resource types whose role permissions carry the three scopes. */

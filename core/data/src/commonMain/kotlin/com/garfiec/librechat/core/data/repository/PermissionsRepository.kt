@@ -24,7 +24,8 @@ interface PermissionsRepository {
 
     suspend fun getResourceRoles(resourceType: String): Result<List<AccessRole>>
 
-    suspend fun searchPrincipals(query: String, limit: Int? = null): Result<List<Principal>>
+    /** [types]: the principal types to search, or null for every type the role may look up. */
+    suspend fun searchPrincipals(query: String, types: List<String>? = null): Result<List<Principal>>
 
     /**
      * The caller's [com.garfiec.librechat.core.model.PermissionBits] on one resource (for a shared

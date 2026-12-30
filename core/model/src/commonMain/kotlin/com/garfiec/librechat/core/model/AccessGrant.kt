@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Mirrors upstream `principalSchema` (accessPermissions.ts:89). Used both for
@@ -28,6 +29,18 @@ data class Principal(
 )
 
 /**
+ * Whether [principal] is already among these grants. A directory (Entra ID) search hit has no `id`,
+ * so it is also matched by the directory id a listed grant carries.
+ */
+fun List<Principal>.isListed(principal: Principal): Boolean {
+    fun Principal.key() = id ?: idOnTheSource ?: name.orEmpty()
+    return any {
+        it.type == principal.type &&
+            (it.key() == principal.key() || (it.idOnTheSource != null && it.idOnTheSource == principal.idOnTheSource))
+    }
+}
+
+/**
  * The shortest trimmed query `GET /api/permissions/search-principals` accepts; anything shorter is
  * refused with a 400 (`createPrincipalSearch` in packages/api/src/acl/search.ts). Mirror: scripts/mirrors.json
  * `principal-search-min-query`.
@@ -46,6 +59,14 @@ data class ResourcePermissions(
     val principals: List<Principal> = emptyList(),
     val public: Boolean = false,
     val publicAccessRoleId: String? = null,
+    /** Only on a `PUT` answer: what that call granted. */
+    val results: PermissionUpdateResults? = null,
+)
+
+/** [principals] is empty when the server skipped everyone it was asked to grant; null when it doesn't say. */
+@Serializable
+data class PermissionUpdateResults(
+    val principals: List<JsonElement>? = null,
 )
 
 /**

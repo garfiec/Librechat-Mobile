@@ -65,6 +65,7 @@ import com.garfiec.librechat.core.ui.resources.acl_error_forbidden
 import com.garfiec.librechat.core.ui.resources.acl_error_generic
 import com.garfiec.librechat.core.ui.resources.acl_error_load
 import com.garfiec.librechat.core.ui.resources.acl_error_not_found
+import com.garfiec.librechat.core.ui.resources.acl_error_not_granted
 import com.garfiec.librechat.core.ui.resources.acl_error_owner_protected
 import com.garfiec.librechat.core.ui.resources.acl_error_principal_preparation_failed
 import com.garfiec.librechat.core.ui.resources.acl_error_unavailable
@@ -477,11 +478,12 @@ private fun errorText(error: AclError): String = stringResource(
         AclError.AUDIT_UNAVAILABLE -> Res.string.acl_error_audit_unavailable
         AclError.PRINCIPAL_PREPARATION_FAILED -> Res.string.acl_error_principal_preparation_failed
         AclError.DIRECTORY_VERIFICATION_UNAVAILABLE -> Res.string.acl_error_directory_unavailable
+        AclError.NOT_GRANTED -> Res.string.acl_error_not_granted
         AclError.GENERIC -> Res.string.acl_error_generic
     },
 )
 
-/** The sentence for a retryable permission-update refusal, for editors that keep their own copy. */
+/** The sentence for a known permission-update refusal, for editors that keep their own copy. */
 @Composable
 fun permissionUpdateFailureText(failure: PermissionUpdateFailure): String = stringResource(
     when (failure) {
@@ -490,6 +492,7 @@ fun permissionUpdateFailureText(failure: PermissionUpdateFailure): String = stri
         PermissionUpdateFailure.AUDIT_UNAVAILABLE -> Res.string.acl_error_audit_unavailable
         PermissionUpdateFailure.PRINCIPAL_PREPARATION_FAILED -> Res.string.acl_error_principal_preparation_failed
         PermissionUpdateFailure.DIRECTORY_VERIFICATION_UNAVAILABLE -> Res.string.acl_error_directory_unavailable
+        PermissionUpdateFailure.NOT_GRANTED -> Res.string.acl_error_not_granted
     },
 )
 

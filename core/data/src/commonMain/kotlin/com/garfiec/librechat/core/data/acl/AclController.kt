@@ -17,10 +17,12 @@ import com.garfiec.librechat.core.model.acl.AclError
 import com.garfiec.librechat.core.model.acl.AclSearch
 import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
+import com.garfiec.librechat.core.model.isListed
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.ShareScopes
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.core.model.permissions.grantableSearchTypes
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.permissions.shareScopes
 import kotlinx.coroutines.CoroutineScope
@@ -93,7 +95,7 @@ class AclPolicy(
  *
  * Writes send `public` only when public access is what changes: the server checks SHARE_PUBLIC
  * whenever `public` is true, so echoing it on a grant would refuse anyone without SHARE_PUBLIC on
- * a link that is already public. After a write the grants are read again, since the PUT answers
+ * a link that is already public (the repository adds it for older servers that need it). After a write the grants are read again, since the PUT answers
  * with only what it granted.
  *
  * Results that land after the editor closed or moved to another resource are dropped.
@@ -166,7 +168,7 @@ class AclController(
         val current = phase.value as? Phase.Ready ?: return
         if (current.busy) return
         val roleId = current.grantRoleId ?: return
-        if (current.principals.any { it.key == principal.key }) return
+        if (current.principals.isListed(principal)) return
         write(
             current,
             UpdateResourcePermissionsRequest(updated = listOf(principal.copy(accessRoleId = roleId))),
@@ -202,7 +204,8 @@ class AclController(
         search.value = search.value.copy(query = query, searching = true, failed = false)
         searchJob = scope.launch {
             delay(SEARCH_DEBOUNCE_MS)
-            val result = permissionsRepository.searchPrincipals(query.trim())
+            val types = roleRepository.userPermissions.value.grantableSearchTypes(policy.permissionType)
+            val result = permissionsRepository.searchPrincipals(query.trim(), types)
             if (search.value.query != query) return@launch
             search.value = when (result) {
                 is Result.Success -> AclSearch(query = query, results = result.data)
@@ -266,8 +269,19 @@ class AclController(
                     phase.value = next.copy(busy = false, error = null)
                     onSuccess()
                 }
-                is Result.Error -> phase.update { now ->
-                    (now as? Phase.Ready)?.copy(busy = false, error = result.toAclError()) ?: now
+                is Result.Error -> {
+                    val error = result.toAclError()
+                    // The server answered this one with a 200, so the rest of the change may have landed.
+                    val fresh = if (error == AclError.NOT_GRANTED) {
+                        permissionsRepository.getResourcePermissions(policy.resourceType, id) as? Result.Success
+                    } else {
+                        null
+                    }
+                    if (gen != generation) return@launch
+                    phase.update { now ->
+                        val base = now as? Phase.Ready ?: return@update now
+                        (fresh?.let { base.withGrants(it.data) } ?: base).copy(busy = false, error = error)
+                    }
                 }
                 is Result.Loading -> Unit
             }
@@ -311,7 +325,6 @@ class AclController(
         Phase.Loading -> AclState.Loading
         is Phase.Failed -> AclState.Failed(phase.error)
         is Phase.Ready -> {
-            val granted = phase.principals.mapTo(HashSet()) { it.key }
             AclState.Ready(
                 entries = phase.principals
                     .sortedByDescending(::isOwner)
@@ -325,7 +338,7 @@ class AclController(
                 grantRoleId = phase.grantRoleId,
                 changesRoles = policy.coOwned,
                 search = if (gates.canSearch) {
-                    search.copy(results = search.results.filter { it.key !in granted && gates.scopes.allows(it.type) })
+                    search.copy(results = search.results.filter { !phase.principals.isListed(it) && gates.scopes.allows(it.type) })
                 } else {
                     AclSearch()
                 },
@@ -409,6 +422,7 @@ internal fun Result.Error.toAclError(): AclError {
         PermissionUpdateFailure.AUDIT_UNAVAILABLE -> return AclError.AUDIT_UNAVAILABLE
         PermissionUpdateFailure.PRINCIPAL_PREPARATION_FAILED -> return AclError.PRINCIPAL_PREPARATION_FAILED
         PermissionUpdateFailure.DIRECTORY_VERIFICATION_UNAVAILABLE -> return AclError.DIRECTORY_VERIFICATION_UNAVAILABLE
+        PermissionUpdateFailure.NOT_GRANTED -> return AclError.NOT_GRANTED
         null -> Unit
     }
     return when {

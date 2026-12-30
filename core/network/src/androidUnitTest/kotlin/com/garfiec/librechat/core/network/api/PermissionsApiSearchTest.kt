@@ -65,6 +65,16 @@ class PermissionsApiSearchTest {
         assertThat(principals).isEmpty()
     }
 
+    @Test
+    fun `the search asks for 30 results, and names the types only when given`() = runTest {
+        val api = api("""{"results":[]}""")
+        api.searchPrincipals("sam")
+        api.searchPrincipals("sam", types = listOf("group", "role"))
+
+        assertThat(requests.map { it.url.parameters["limit"] }).containsExactly("30", "30")
+        assertThat(requests.map { it.url.parameters["types"] }).containsExactly(null, "group,role").inOrder()
+    }
+
     private companion object {
         // createPrincipalSearch's 200 body (packages/api/src/acl/search.ts), shaped as TPrincipalSearchResponse.
         const val UPSTREAM_RESPONSE = """{"query":"sam","limit":10,"types":["user","group"],"results":[

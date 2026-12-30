@@ -317,6 +317,7 @@
     <string name="acl_error_audit_unavailable">Přístup se nezměnil, protože server nemohl změnu zaznamenat. Zkuste to brzy znovu.</string>
     <string name="acl_error_principal_preparation_failed">Nepodařilo se připravit lidi nebo skupiny ke sdílení. Zkuste to znovu.</string>
     <string name="acl_error_directory_unavailable">Adresář není k dispozici. Zkuste to brzy znovu.</string>
+    <string name="acl_error_not_granted">Přístup se nepodařilo udělit. Tento člověk nebo skupina už možná nejsou k dispozici.</string>
     <string name="acl_error_load">Nepodařilo se načíst, kdo má přístup.</string>
     <string name="bookmarks">Záložky</string>
     <string name="bookmark_new">Nová záložka</string>

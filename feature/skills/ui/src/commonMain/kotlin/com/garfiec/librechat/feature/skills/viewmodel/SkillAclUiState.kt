@@ -4,9 +4,9 @@ import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.AccessRole
 import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
+import com.garfiec.librechat.core.model.isListed
 import com.garfiec.librechat.core.model.isSearchablePrincipalQuery
 import com.garfiec.librechat.feature.skills.defaultSkillAccessRoleId
-import com.garfiec.librechat.feature.skills.principalKey
 
 @Immutable
 data class SkillAclUiState(
@@ -19,7 +19,7 @@ data class SkillAclUiState(
     /** The last change failed; [errorMessage] is the server's text when there was one. Shown in the sheet. */
     val updateFailed: Boolean = false,
     val errorMessage: String? = null,
-    /** The last change was refused for a reason that passes; worded by the sheet, over [errorMessage]. */
+    /** The last change was refused for a known reason; worded by the sheet, over [errorMessage]. */
     val updateFailure: PermissionUpdateFailure? = null,
     /** A change is on its way; every control in the sheet waits for it. */
     val isUpdating: Boolean = false,
@@ -70,7 +70,4 @@ data class SkillAclUiState(
 }
 
 /** Search results that aren't already on the list: each person or group appears once. */
-fun SkillAclUiState.newSearchResults(): List<Principal> {
-    val granted = principals.mapTo(HashSet()) { it.principalKey() }
-    return searchResults.filter { it.principalKey() !in granted }
-}
+fun SkillAclUiState.newSearchResults(): List<Principal> = searchResults.filterNot(principals::isListed)

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.data.acl
 
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
@@ -7,6 +8,7 @@ import com.garfiec.librechat.core.data.repository.PermissionsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.AccessRole
 import com.garfiec.librechat.core.model.AccessRoleIds
+import com.garfiec.librechat.core.model.PermissionUpdateResults
 import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.PrincipalType
 import com.garfiec.librechat.core.model.ResourcePermissions
@@ -41,7 +43,10 @@ class AclControllerTest {
     private val roleRepository = mockk<RoleRepository> {
         every { userPermissions } returns role
     }
-    private val repository = PermissionsRepositoryImpl(api)
+    private val repository = PermissionsRepositoryImpl(
+        api,
+        mockk { every { detectedBackend } returns MutableStateFlow(DetectedBackend("0.9.0-rc1")) },
+    )
 
     private val owner = Principal(
         type = PrincipalType.USER,
@@ -301,6 +306,24 @@ class AclControllerTest {
     }
 
     @Test
+    fun `a grant the server skipped keeps its error and reads the grants again`() = runTest {
+        serve(owner, viewer)
+        coEvery { api.updateResourcePermissions("sharedLink", "link1", any()) } returns
+            ResourcePermissions(results = PermissionUpdateResults(principals = emptyList()))
+        val controller = controller()
+        controller.open("link1")
+        controller.awaitReady()
+
+        serve(owner)
+        controller.grant(group)
+        settle()
+        val state = controller.awaitReady()
+
+        assertThat(state.error).isEqualTo(AclError.NOT_GRANTED)
+        assertThat(state.entries.map { it.principal.id }).containsExactly("me")
+    }
+
+    @Test
     fun `the server's owner protection reads as its own error`() = runTest {
         serve(owner)
         coEvery { api.updateResourcePermissions("sharedLink", "link1", any()) } throws ApiException(
@@ -546,6 +569,41 @@ class AclControllerTest {
         val state = controller.state.first { it is AclState.Ready && it.entries.size == 2 } as AclState.Ready
 
         assertThat(state.search.query).isEmpty()
+    }
+
+    @Test
+    fun `the search names the types the role may grant`() = runTest {
+        serve(owner)
+        coEvery { api.searchPrincipals("de", any()) } returns listOf(group)
+        val controller = controller()
+        controller.open("link1")
+        controller.awaitReady()
+
+        controller.onSearchQueryChange("de")
+        controller.state.first { it is AclState.Ready && it.search.results.isNotEmpty() }
+
+        coVerify { api.searchPrincipals("de", listOf(PrincipalType.USER, PrincipalType.GROUP)) }
+    }
+
+    @Test
+    fun `a directory hit for someone already listed is neither offered nor granted`() = runTest {
+        serve(owner, viewer.copy(idOnTheSource = "oid-bea"))
+        val sent = captureUpdates()
+        val bea = Principal(type = PrincipalType.USER, name = "Beatrice", source = "entra", idOnTheSource = "oid-bea")
+        val ben = Principal(type = PrincipalType.USER, name = "Ben", source = "entra", idOnTheSource = "oid-ben")
+        coEvery { api.searchPrincipals("be", any()) } returns listOf(bea, ben)
+        val controller = controller()
+        controller.open("link1")
+        controller.awaitReady()
+
+        controller.onSearchQueryChange("be")
+        val state = controller.state.first { it is AclState.Ready && it.search.results.isNotEmpty() } as AclState.Ready
+        assertThat(state.search.results).containsExactly(ben)
+
+        controller.grant(bea)
+        settle()
+        controller.awaitReady()
+        assertThat(sent).isEmpty()
     }
 
     // ── stale results ──────────────────────────────────────────────────────

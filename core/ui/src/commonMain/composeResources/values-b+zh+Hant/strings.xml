@@ -305,6 +305,7 @@
     <string name="acl_error_audit_unavailable">伺服器無法記錄此變更，因此未變更存取權。請稍後再試。</string>
     <string name="acl_error_principal_preparation_failed">無法準備要分享的使用者或群組。請再試一次。</string>
     <string name="acl_error_directory_unavailable">目錄服務無法使用。請稍後再試。</string>
+    <string name="acl_error_not_granted">無法授予存取權。此使用者或群組可能已不存在。</string>
     <string name="acl_error_load">無法載入存取權名單。</string>
     <string name="bookmarks">書籤</string>
     <string name="bookmark_new">新增書籤</string>

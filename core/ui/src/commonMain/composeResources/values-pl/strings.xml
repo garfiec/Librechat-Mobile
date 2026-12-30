@@ -317,6 +317,7 @@
     <string name="acl_error_audit_unavailable">Dostęp nie został zmieniony, bo serwer nie mógł zarejestrować zmiany. Spróbuj ponownie wkrótce.</string>
     <string name="acl_error_principal_preparation_failed">Nie udało się przygotować osób lub grup do udostępnienia. Spróbuj ponownie.</string>
     <string name="acl_error_directory_unavailable">Katalog jest niedostępny. Spróbuj ponownie wkrótce.</string>
+    <string name="acl_error_not_granted">Nie udało się przyznać dostępu. Ta osoba lub grupa może być już niedostępna.</string>
     <string name="acl_error_load">Nie udało się wczytać listy osób z dostępem.</string>
     <string name="bookmarks">Zakładki</string>
     <string name="bookmark_new">Nowa zakładka</string>

@@ -42,7 +42,8 @@ class PermissionsApi(
      *
      * The server answers `{message, results: {principals, public?, publicAccessRoleId}}`, where
      * `principals` holds only what this call granted, so the decoded value is NOT the resource's
-     * grant list: read that again with [getResourcePermissions] after a change.
+     * grant list: only its [ResourcePermissions.results] is set. Read the grants again with
+     * [getResourcePermissions] after a change.
      */
     suspend fun updateResourcePermissions(
         resourceType: String,
@@ -90,13 +91,22 @@ class PermissionsApi(
      * picker. The server answers `{query, limit, types, results, count, sources}` and searches only
      * the principal types the caller's PEOPLE_PICKER permissions allow (403 when none); this
      * returns the `results`. The server refuses a trimmed query under 2 characters with a 400.
+     *
+     * [types] narrows the search (`user`, `group`, `role`) before the server cuts it to the limit;
+     * naming one the caller may not look up refuses the whole search with a 403.
      */
-    suspend fun searchPrincipals(query: String, limit: Int? = null): List<Principal> =
+    suspend fun searchPrincipals(query: String, types: List<String>? = null): List<Principal> =
         client.get {
             url { path("api/permissions/search-principals") }
             parameter("q", query)
-            limit?.let { parameter("limit", it) }
+            parameter("limit", PRINCIPAL_SEARCH_LIMIT)
+            types?.let { parameter("types", it.joinToString(",")) }
         }.body<PrincipalSearchResponse>().results
+
+    private companion object {
+        /** What web asks for; the server's default is 20. */
+        const val PRINCIPAL_SEARCH_LIMIT = 30
+    }
 }
 
 /**

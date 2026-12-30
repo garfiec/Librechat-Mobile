@@ -1,6 +1,9 @@
 package com.garfiec.librechat.feature.agents.viewmodel
 
+import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.PermissionUpdateRefusedException
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -10,6 +13,7 @@ import com.garfiec.librechat.core.model.ResourcePermissions
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.UpdateResourcePermissionsRequest
 import com.garfiec.librechat.core.model.User
+import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.skills.SkillViewer
 import com.google.common.truth.Truth.assertThat
@@ -39,6 +43,7 @@ class AgentAclViewModelTest {
     private val permissionsRepository = mockk<PermissionsRepository>(relaxed = true)
     private val roleRepository = mockk<RoleRepository>(relaxed = true)
     private val userRepository = mockk<UserRepository>(relaxed = true)
+    private val agentRepository = mockk<AgentRepository>(relaxed = true)
     private val bodies = mutableListOf<UpdateResourcePermissionsRequest>()
 
     private val ada = Principal(type = "user", id = "u-ada", name = "Ada", accessRoleId = "agent_viewer")
@@ -87,7 +92,7 @@ class AgentAclViewModelTest {
     @After
     fun teardown() = Dispatchers.resetMain()
 
-    private fun newViewModel() = AgentAclViewModel(permissionsRepository, roleRepository, userRepository)
+    private fun newViewModel() = AgentAclViewModel(permissionsRepository, roleRepository, userRepository, agentRepository)
 
     private fun TestScope.loaded(): AgentAclViewModel {
         val viewModel = newViewModel()
@@ -666,6 +671,112 @@ class AgentAclViewModelTest {
         assertThat(viewModel.uiState.value.canShare).isFalse()
         assertThat(viewModel.uiState.value.shareCheckFailed).isFalse()
     }
+
+    // --- public changes elsewhere, admins, and what the search asks for ---
+
+    @Test
+    fun `a public change that lands drops the cached agents, a grant or a failure doesn't`() = runTest(testDispatcher) {
+        val viewModel = loaded()
+        viewModel.grant(bob, "agent_viewer")
+        advanceUntilIdle()
+        coVerify(exactly = 0) { agentRepository.invalidateAgents() }
+
+        viewModel.setPublic(enabled = false, accessRoleId = null)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { agentRepository.invalidateAgents() }
+
+        coEvery { permissionsRepository.updateResourcePermissions(any(), any(), any()) } returns Result.Error(message = "no")
+        viewModel.setPublic(enabled = true, accessRoleId = null)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { agentRepository.invalidateAgents() }
+    }
+
+    private val team = Principal(type = "group", id = "g-team", name = "Team")
+
+    private fun scopedUser(share: Boolean, shareGroups: Boolean, name: String = "USER") = UserRolePermissions(
+        name = name,
+        permissions = mapOf(
+            "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true, "VIEW_GROUPS" to true),
+            "AGENTS" to mapOf("USE" to true, "SHARE" to share, "SHARE_GROUPS" to shareGroups),
+        ),
+    )
+
+    @Test
+    fun `an admin is offered everyone found, whatever the role's sharing switches say`() = runTest(testDispatcher) {
+        signedIn = signedIn.copy(role = "ADMIN")
+        role.value = scopedUser(share = false, shareGroups = false, name = "ADMIN")
+        coEvery { permissionsRepository.searchPrincipals(any(), any()) } returns Result.Success(listOf(bob, team))
+        val viewModel = loaded()
+
+        viewModel.onSearchQueryChanged("bo")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.searchResults).containsExactly(bob, team)
+        coVerify { permissionsRepository.searchPrincipals("bo", null) }
+    }
+
+    @Test
+    fun `the search names the types the role may grant`() = runTest(testDispatcher) {
+        role.value = scopedUser(share = false, shareGroups = true)
+        val viewModel = loaded()
+        viewModel.onSearchQueryChanged("te")
+        advanceUntilIdle()
+        coVerify { permissionsRepository.searchPrincipals("te", listOf("group")) }
+    }
+
+    @Test
+    fun `a search the server forbids reads as unavailable, not as a failure to retry`() = runTest(testDispatcher) {
+        coEvery { permissionsRepository.searchPrincipals(any(), any()) } returns
+            Result.Error(exception = ApiException(403, "Forbidden"), message = "Forbidden")
+        val viewModel = loaded()
+        viewModel.openGrantDialog()
+        viewModel.onSearchQueryChanged("bob")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.canSearchPeople).isFalse()
+        assertThat(state.searchFailed).isFalse()
+        assertThat(state.isSearching).isFalse()
+        assertThat(state.showGrantDialog).isTrue()
+    }
+
+    @Test
+    fun `a directory hit for the author or anyone listed is neither offered nor granted`() = runTest(testDispatcher) {
+        val author = Principal(type = "user", id = AUTHOR, idOnTheSource = "oid-author", accessRoleId = "agent_owner")
+        serverGrants = serverGrants.copy(principals = listOf(author, ada.copy(idOnTheSource = "oid-ada")))
+        fun directory(type: String, name: String, oid: String) = Principal(type = type, name = name, source = "entra", idOnTheSource = oid)
+        val listed = listOf(directory("user", "The Author", "oid-author"), directory("user", "Ada L", "oid-ada"))
+        val newcomer = directory("user", "Cleo", "oid-cleo")
+        coEvery { permissionsRepository.searchPrincipals(any(), any()) } returns Result.Success(listed + newcomer)
+        val viewModel = loaded()
+        viewModel.onSearchQueryChanged("ad")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.newSearchResults()).containsExactly(newcomer)
+        listed.forEach { viewModel.grant(it, "agent_viewer") }
+        advanceUntilIdle()
+        assertThat(bodies).isEmpty()
+    }
+
+    @Test
+    fun `a grant that added nobody keeps the dialog open with its reason, and a reopened dialog starts clean`() =
+        runTest(testDispatcher) {
+            coEvery { permissionsRepository.updateResourcePermissions(any(), any(), any()) } returns
+                Result.Error(PermissionUpdateRefusedException(PermissionUpdateFailure.NOT_GRANTED))
+            val viewModel = loaded()
+            viewModel.openGrantDialog()
+            // Servers up to v0.8.6 revoke public access on a grant that leaves it out, skipped or not.
+            serverGrants = serverGrants.copy(public = false, publicAccessRoleId = null)
+            viewModel.grant(bob, "agent_viewer")
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.showGrantDialog).isTrue()
+            assertThat(viewModel.uiState.value.updateFailure).isEqualTo(PermissionUpdateFailure.NOT_GRANTED)
+            assertThat(viewModel.uiState.value.isPublic).isFalse()
+
+            viewModel.openGrantDialog()
+            assertThat(viewModel.uiState.value.updateFailure).isNull()
+        }
 
     private companion object {
         const val AUTHOR = "u-author"

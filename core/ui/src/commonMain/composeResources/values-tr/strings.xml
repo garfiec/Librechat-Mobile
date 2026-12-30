@@ -309,6 +309,7 @@
     <string name="acl_error_audit_unavailable">Sunucu değişikliği kayda geçiremediği için erişim değiştirilmedi. Biraz sonra tekrar deneyin.</string>
     <string name="acl_error_principal_preparation_failed">Paylaşılacak kişiler veya gruplar hazırlanamadı. Tekrar deneyin.</string>
     <string name="acl_error_directory_unavailable">Dizin kullanılamıyor. Biraz sonra tekrar deneyin.</string>
+    <string name="acl_error_not_granted">Erişim verilemedi. Bu kişi veya grup artık mevcut olmayabilir.</string>
     <string name="acl_error_load">Erişimi olanlar yüklenemedi.</string>
     <string name="bookmarks">Yer imleri</string>
     <string name="bookmark_new">Yeni yer imi</string>

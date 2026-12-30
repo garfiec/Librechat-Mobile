@@ -305,6 +305,7 @@
     <string name="acl_error_audit_unavailable">ไม่ได้เปลี่ยนสิทธิ์เข้าถึง เนื่องจากเซิร์ฟเวอร์บันทึกการเปลี่ยนแปลงไม่ได้ โปรดลองอีกครั้งในอีกสักครู่</string>
     <string name="acl_error_principal_preparation_failed">ไม่สามารถเตรียมบุคคลหรือกลุ่มที่จะแชร์ด้วยได้ โปรดลองอีกครั้ง</string>
     <string name="acl_error_directory_unavailable">ไดเรกทอรีไม่พร้อมใช้งาน โปรดลองอีกครั้งในอีกสักครู่</string>
+    <string name="acl_error_not_granted">ไม่สามารถให้สิทธิ์เข้าถึงได้ บุคคลหรือกลุ่มนี้อาจไม่มีอยู่แล้ว</string>
     <string name="acl_error_load">ไม่สามารถโหลดรายชื่อผู้ที่มีสิทธิ์เข้าถึงได้</string>
     <string name="bookmarks">บุ๊กมาร์ก</string>
     <string name="bookmark_new">บุ๊กมาร์กใหม่</string>

@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.skills.viewmodel
 
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.PermissionUpdateRefusedException
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.AccessRole
@@ -8,6 +9,7 @@ import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.ResourcePermissions
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.UpdateResourcePermissionsRequest
+import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -661,5 +663,21 @@ class SkillAclViewModelTest {
         assertThat(state.isLoading).isFalse()
         assertThat(state.principals).containsExactly(ada, bob)
         coVerify(exactly = 3) { permissionsRepository.getResourcePermissions(ResourceType.SKILL, "sk-1") }
+    }
+
+    @Test
+    fun `a role change the server skipped keeps its reason and drops whoever is gone`() = runTest(testDispatcher) {
+        val viewModel = loadedVm(grants = ResourcePermissions(principals = listOf(ada, bob)))
+        coEvery { permissionsRepository.updateResourcePermissions(ResourceType.SKILL, "sk-1", any()) } returns
+            Result.Error(PermissionUpdateRefusedException(PermissionUpdateFailure.NOT_GRANTED))
+        coEvery { permissionsRepository.getResourcePermissions(ResourceType.SKILL, "sk-1") } returns
+            Result.Success(ResourcePermissions(principals = listOf(ada)))
+
+        viewModel.changeRole(bob, "skill_editor")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.updateFailure).isEqualTo(PermissionUpdateFailure.NOT_GRANTED)
+        assertThat(state.principals).containsExactly(ada)
     }
 }

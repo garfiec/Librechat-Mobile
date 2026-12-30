@@ -83,11 +83,12 @@ class PermissionsApiUpdateTest {
         assertThat(sentBody().containsKey("updated")).isTrue()
     }
 
-    /** Why callers refetch: the response wraps a partial list, and none of it reaches the model. */
+    /** Why callers refetch: the response names only what the call granted, apart from the grant list. */
     @Test
-    fun `the upstream response decodes to no grants`() = runTest {
+    fun `the upstream response decodes to no grants, and says who was granted`() = runTest {
         val result = api().updateResourcePermissions("skill", "sk-1", UpdateResourcePermissionsRequest(public = true))
-        assertThat(result).isEqualTo(ResourcePermissions())
+        assertThat(result.copy(results = null)).isEqualTo(ResourcePermissions())
+        assertThat(result.results?.principals).hasSize(1)
     }
 
     private companion object {

@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class UserRolePermissionsTest {
@@ -232,5 +233,36 @@ class UserRolePermissionsTest {
         )
         assertFalse(role.shareScopes(PermissionType.PROMPTS).canShare)
         assertFalse(null.shareScopes(PermissionType.PROMPTS).canShare)
+    }
+
+    private fun agentSharer(name: String = "USER", people: Boolean, groups: Boolean, views: Array<String>) = UserRolePermissions(
+        name = name,
+        permissions = mapOf(
+            "AGENTS" to mapOf("SHARE" to people, "SHARE_GROUPS" to groups),
+            "PEOPLE_PICKER" to views.associateWith { true },
+        ),
+    )
+
+    @Test
+    fun aPeopleSearchNamesTheTypesTheRoleMayGrantAndLookUp() {
+        val all = arrayOf("VIEW_USERS", "VIEW_GROUPS", "VIEW_ROLES")
+        fun types(role: UserRolePermissions?) = role.grantableSearchTypes(PermissionType.AGENTS)
+
+        assertEquals(listOf("group", "role"), types(agentSharer(people = false, groups = true, views = all)))
+        assertEquals(listOf("user"), types(agentSharer(people = true, groups = false, views = all)))
+        assertEquals(listOf("group"), types(agentSharer(people = false, groups = true, views = arrayOf("VIEW_USERS", "VIEW_GROUPS"))))
+        // Everything, or nothing: no filter is sent, since an empty one means every type.
+        assertNull(types(agentSharer(people = true, groups = true, views = all)))
+        assertNull(types(agentSharer(people = false, groups = false, views = all)))
+        assertNull(types(null))
+    }
+
+    /** Servers up to v0.8.7 check an admin's own lookups, so naming a type without one is a 403. */
+    @Test
+    fun anAdminsSearchNamesNoTypeItsOwnPickerFlagsLeaveOut() {
+        val narrowed = agentSharer("ADMIN", people = true, groups = false, views = arrayOf("VIEW_USERS"))
+        assertEquals(listOf("user"), narrowed.grantableSearchTypes(PermissionType.AGENTS))
+        val groupsOnly = agentSharer("ADMIN", people = true, groups = false, views = arrayOf("VIEW_GROUPS"))
+        assertNull(groupsOnly.grantableSearchTypes(PermissionType.AGENTS))
     }
 }

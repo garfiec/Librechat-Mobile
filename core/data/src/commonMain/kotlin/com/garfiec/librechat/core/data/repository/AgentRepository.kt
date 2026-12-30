@@ -84,8 +84,8 @@ interface AgentRepository {
     suspend fun deleteAgent(id: String): Result<Unit>
 
     /**
-     * Drops the cached agent list and bumps [revision], for when the server reports an agent gone
-     * (deleted or unshared elsewhere) that the list may still hold.
+     * Drops the cached agent list and bumps [revision], for a change made outside this repository:
+     * an agent the server reports gone (deleted or unshared elsewhere), or its public access.
      */
     suspend fun invalidateAgents()
     suspend fun duplicateAgent(id: String): Result<Agent>
