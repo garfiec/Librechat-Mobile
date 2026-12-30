@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.integration
 
+import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import kotlinx.serialization.Serializable
 
 /**
@@ -28,3 +29,35 @@ object BackgroundSignInRuns {
     const val AUTOMATIONS = "automations"
     const val API_KEYS = "apiKeys"
 }
+
+/** Why a try stored nothing. */
+enum class BackgroundSignInFailure {
+    /** The server refused it: another account, or a provider that allows no long-lived sign-in. */
+    NOT_STORED,
+
+    /** The attempt lapsed or was cut short. */
+    INTERRUPTED,
+    TOO_MANY_TRIES,
+    PAGE_NOT_LOADED,
+    START_FAILED,
+}
+
+/** Signing in for background runs, on whichever screen offers it. */
+data class BackgroundSignInFlowState(
+    /** The server's config advertises it; [status] says whether this user may store one. */
+    val offered: Boolean = false,
+    val status: BackgroundSignInStatus? = null,
+    /** The last read of [status] failed, so it may be out of date. */
+    val statusFailed: Boolean = false,
+    /** A start, or the check after one, is out. */
+    val busy: Boolean = false,
+    /** The server refused another try for now. */
+    val coolingDown: Boolean = false,
+    /** The provider page to show. */
+    val signIn: McpOAuthLaunch.InApp? = null,
+    val failure: BackgroundSignInFailure? = null,
+    /** The web page to offer beside [failure]; null while trying again in the app is the better advice. */
+    val browserUrl: String? = null,
+    /** One-shot: a sign-in was just stored. */
+    val justSignedIn: Boolean = false,
+)

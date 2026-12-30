@@ -252,6 +252,8 @@ class ScheduleEditorViewModel(
                     result.code() == ScheduleErrorCode.FIXED_TARGET_UNAVAILABLE ||
                         result.code() == ScheduleErrorCode.FIXED_DISABLED ->
                         _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.TARGET_UNAVAILABLE)
+                    result.needsBackgroundSignIn ->
+                        _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.SIGN_IN_REQUIRED)
                     result.code() == FIXED_TARGET_IMMUTABLE ->
                         _uiState.value.copy(isSaving = false, notice = ScheduleEditorNotice.FIXED_TARGET)
                     // Nothing was written: the offer is read again, keeping the form as it is.
@@ -347,6 +349,10 @@ class ScheduleEditorViewModel(
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null, notice = null)
     }
+
+    /** The server leaves a schedule it paused for a background sign-in off once the user signs in. */
+    val staysPausedAfterSignIn: Boolean
+        get() = original?.pausedForSignIn == true && !_uiState.value.draft.enabled
 
     private fun Result.Error.isConcurrentEdit(): Boolean =
         (exception as? ApiException)?.statusCode == HTTP_CONFLICT

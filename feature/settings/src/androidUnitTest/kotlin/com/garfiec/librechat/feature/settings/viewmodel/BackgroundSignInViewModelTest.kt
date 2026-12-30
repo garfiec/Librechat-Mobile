@@ -8,10 +8,11 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.BackgroundSignInRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.integration.BackgroundSignInFailure
 import com.garfiec.librechat.core.model.integration.BackgroundSignInStatus
+import com.garfiec.librechat.core.model.mcp.McpOAuthErrorCode
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
-import com.garfiec.librechat.core.ui.mcp.McpOAuthNavigationGate
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -129,7 +130,7 @@ class BackgroundSignInViewModelTest {
     @Test
     fun `a refused renewal is a failure though the earlier sign-in is still active`() = runTest(dispatcher) {
         statusIs(stored)
-        val state = attempt(viewModel(), McpOAuthOutcome.Error(McpOAuthNavigationGate.BACKGROUND_NOT_STORED))
+        val state = attempt(viewModel(), McpOAuthOutcome.Error(McpOAuthErrorCode.BACKGROUND_NOT_STORED))
         assertThat(state.justSignedIn).isFalse()
         assertThat(state.failure).isEqualTo(BackgroundSignInFailure.NOT_STORED)
         assertThat(state.status).isEqualTo(BackgroundSignInRowStatus.ACTIVE)
@@ -146,10 +147,10 @@ class BackgroundSignInViewModelTest {
     @Test
     fun `the browser is offered when the page won't load, or after a second refusal`() = runTest(dispatcher) {
         val vm = viewModel()
-        assertThat(attempt(vm, McpOAuthOutcome.Error(McpOAuthNavigationGate.BACKGROUND_NOT_STORED)).browserUrl).isNull()
+        assertThat(attempt(vm, McpOAuthOutcome.Error(McpOAuthErrorCode.BACKGROUND_NOT_STORED)).browserUrl).isNull()
         assertThat(attempt(vm, McpOAuthOutcome.Error("auth_failed")).browserUrl).isNotNull()
 
-        val state = attempt(viewModel(), McpOAuthOutcome.Error(McpOAuthNavigationGate.PAGE_NOT_LOADED))
+        val state = attempt(viewModel(), McpOAuthOutcome.Error(McpOAuthErrorCode.PAGE_NOT_LOADED))
         assertThat(state.failure).isEqualTo(BackgroundSignInFailure.PAGE_NOT_LOADED)
         assertThat(state.browserUrl).isNotNull()
     }

@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.integration.BackgroundSignInFailure
+import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
@@ -36,7 +38,6 @@ import com.garfiec.librechat.core.ui.mcp.McpOAuthSignInDialog
 import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
-import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInFailure
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInRowStatus
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInUiState
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInUse
@@ -136,15 +137,27 @@ private fun BackgroundSignInStatusLine(state: BackgroundSignInUiState) {
 /** The sign-in page and the dialogs around it. [account] is the one the provider must be signed in to. */
 @Composable
 internal fun BackgroundSignInDialogs(state: BackgroundSignInUiState, account: String?, actions: BackgroundSignInActions) {
-    state.signIn?.let { launch ->
+    BackgroundSignInFlowDialogs(state.signIn, state.failure, state.browserUrl, account, actions)
+    if (state.confirmingRemove) RemoveBackgroundSignInDialog(state, actions)
+}
+
+/** The provider page while [signIn] is set, and why the last try failed: all a screen needs to offer the sign-in. */
+@Composable
+fun BackgroundSignInFlowDialogs(
+    signIn: McpOAuthLaunch.InApp?,
+    failure: BackgroundSignInFailure?,
+    browserUrl: String?,
+    account: String?,
+    actions: BackgroundSignInActions,
+) {
+    signIn?.let { launch ->
         McpOAuthSignInDialog(
             launch = launch,
             onOutcome = actions.signInOutcome,
             title = stringResource(Res.string.background_sign_in_title),
         )
     }
-    state.failure?.let { failure -> BackgroundSignInFailureDialog(failure, state.browserUrl, account, actions) }
-    if (state.confirmingRemove) RemoveBackgroundSignInDialog(state, actions)
+    failure?.let { BackgroundSignInFailureDialog(it, browserUrl, account, actions) }
 }
 
 @Composable

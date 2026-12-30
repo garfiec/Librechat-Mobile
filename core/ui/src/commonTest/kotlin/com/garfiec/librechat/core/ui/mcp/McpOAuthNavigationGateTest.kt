@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.mcp
 
+import com.garfiec.librechat.core.model.mcp.McpOAuthErrorCode
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,7 +51,7 @@ class McpOAuthNavigationGateTest {
 
     @Test
     fun plainHttpProviderPagesAreRefused() {
-        val insecure = McpOAuthOutcome.Error(McpOAuthNavigationGate.INSECURE_CONNECTION)
+        val insecure = McpOAuthOutcome.Error(McpOAuthErrorCode.INSECURE_CONNECTION)
         assertEquals(insecure, gate.decide("http://idp.example.com/login"))
         assertEquals(insecure, gate.decide("HTTP://evil.example.net/authorize?x=1"))
         assertEquals(insecure, gate.decide("http://192.168.1.20:8080/realms/r/protocol/openid-connect/auth"))
@@ -75,7 +76,7 @@ class McpOAuthNavigationGateTest {
 
     @Test
     fun plainHttpIsExemptOnlyOnTheServersOwnOrigin() {
-        val insecure = McpOAuthOutcome.Error(McpOAuthNavigationGate.INSECURE_CONNECTION)
+        val insecure = McpOAuthOutcome.Error(McpOAuthErrorCode.INSECURE_CONNECTION)
         // An HTTPS server's host over plain HTTP is not the server the user accepted.
         assertEquals(insecure, gate.decide("http://api.example.com/api/mcp/github/oauth/callback?code=x"))
         assertEquals(insecure, gate.decide("http://chat.example.com/librechat/login"))
@@ -106,7 +107,7 @@ class McpOAuthNavigationGateTest {
     @Test
     fun backgroundSignInEndsAtItsReturnPathOnAnyHost() {
         val background = McpOAuthNavigationGate("https://chat.example.com", authUrl, "/background-sign-in")
-        val refused = McpOAuthOutcome.Error(McpOAuthNavigationGate.BACKGROUND_NOT_STORED)
+        val refused = McpOAuthOutcome.Error(McpOAuthErrorCode.BACKGROUND_NOT_STORED)
         assertEquals(
             McpOAuthOutcome.Success,
             background.decide("https://www.example.org/app/background-sign-in?background_sign_in=connected"),

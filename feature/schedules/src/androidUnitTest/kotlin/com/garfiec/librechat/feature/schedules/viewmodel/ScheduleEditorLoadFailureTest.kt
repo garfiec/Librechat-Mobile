@@ -16,6 +16,7 @@ import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.CreateScheduleRequest
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
+import com.garfiec.librechat.core.model.schedule.ScheduleDisabledReason
 import com.garfiec.librechat.core.model.schedule.ScheduleLimits
 import com.garfiec.librechat.core.model.schedule.ScheduleListResponse
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
@@ -291,6 +292,39 @@ class ScheduleEditorLoadFailureTest {
         assertThat(viewModel.uiState.value.hasConflict).isFalse()
         assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.AUTHORIZATION_CHANGED)
         coVerify(exactly = 2) { scheduleRepository.getMcpConsent(SCHEDULE_ID) }
+    }
+
+    @Test
+    fun `a save refused for want of a background sign-in offers it and keeps the form`() = runTest {
+        coEvery { scheduleRepository.getSchedule(SCHEDULE_ID) } returns Result.Success(existing())
+        coEvery { scheduleRepository.updateSchedule(any(), any()) } returns Result.Error(
+            exception = ApiException(
+                statusCode = 400,
+                message = "refused",
+                body = """{"code":"mcp_configuration_missing","skipped":"sign_in_required"}""",
+            ),
+            message = "refused",
+        )
+        val viewModel = editor(SCHEDULE_ID)
+        viewModel.update { it.copy(name = "Renamed") }
+
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.notice).isEqualTo(ScheduleEditorNotice.SIGN_IN_REQUIRED)
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.draft.name).isEqualTo("Renamed")
+        assertThat(viewModel.uiState.value.canSave).isTrue()
+    }
+
+    @Test
+    fun `a schedule paused for a sign-in stays paused after it until it is switched on`() = runTest {
+        coEvery { scheduleRepository.getSchedule(SCHEDULE_ID) } returns
+            Result.Success(existing().copy(enabled = false, disabledReason = ScheduleDisabledReason.SIGN_IN_REQUIRED))
+        val viewModel = editor(SCHEDULE_ID)
+
+        assertThat(viewModel.staysPausedAfterSignIn).isTrue()
+        viewModel.update { it.copy(enabled = true) }
+        assertThat(viewModel.staysPausedAfterSignIn).isFalse()
     }
 
     @Test

@@ -33,6 +33,10 @@ data class SchedulesListUiState(
     /** The server keeps a run history (0.9.0-rc1): the bar offers Activity. Unknown server: false. */
     val runHistory: Boolean = false,
     val consent: RunGrantSheetState? = null,
+    /** Schedules still paused for want of a background sign-in just after one was stored, to turn on together. */
+    val turnOnOffer: List<Schedule> = emptyList(),
+    /** One-shot: how many of the offered schedules the server refused to turn on. */
+    val turnOnShortfall: TurnOnShortfall? = null,
 ) {
     val isAtLimit: Boolean
         get() = limits.maxPerUser > 0 && schedules.size >= limits.maxPerUser
@@ -52,13 +56,18 @@ data class SchedulesListUiState(
         consentRoutesAvailable && (limits.mcpConsent == true || schedule.hasMcpConsent == true)
 }
 
+data class TurnOnShortfall(val turnedOn: Int, val asked: Int)
+
 /** A refused write the list words itself rather than showing the server's prose. */
 enum class SchedulesListNotice {
     /** `501 SCHEDULES_NOT_SUPPORTED`. */
     CLUSTERED,
 
-    /** Run now refused `409 { skipped: sign_in_required }`: no stored background sign-in. */
+    /** A run or a switch refused with `skipped: sign_in_required`: no stored background sign-in. */
     SIGN_IN_REQUIRED,
+
+    /** A background sign-in was just stored. */
+    SIGNED_IN,
 
     /** Run now started nothing: a run is going, no balance, too many runs, or the message limit. */
     RUN_OVERLAP,

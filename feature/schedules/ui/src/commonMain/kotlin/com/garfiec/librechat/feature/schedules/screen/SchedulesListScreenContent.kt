@@ -60,6 +60,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
+import com.garfiec.librechat.core.ui.datetime.rememberAbsoluteDate
 import com.garfiec.librechat.core.ui.grant.GrantChoice
 import com.garfiec.librechat.core.ui.grant.RunGrantActions
 import com.garfiec.librechat.core.ui.theme.statusColors
@@ -76,9 +77,14 @@ import com.garfiec.librechat.feature.schedules.resources.schedule_last_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_last_run_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_next_run
 import com.garfiec.librechat.feature.schedules.resources.schedule_open_agent
+import com.garfiec.librechat.feature.schedules.resources.schedule_paused_sign_in
+import com.garfiec.librechat.feature.schedules.resources.schedule_paused_signed_in
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_running
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_open
+import com.garfiec.librechat.feature.schedules.resources.schedule_sign_in_action
+import com.garfiec.librechat.feature.schedules.resources.schedule_sign_in_ends_first
+import com.garfiec.librechat.feature.schedules.resources.schedule_turn_on
 import com.garfiec.librechat.feature.schedules.resources.schedules
 import com.garfiec.librechat.feature.schedules.resources.schedules_at_limit
 import com.garfiec.librechat.feature.schedules.resources.schedules_create
@@ -86,6 +92,8 @@ import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_s
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInNeed
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -108,6 +116,9 @@ class SchedulesListActions(
     val onOpenRuns: () -> Unit = {},
     /** A new chat with the agent, to reconnect an MCP server a run went without. */
     val onOpenAgent: (agentId: String) -> Unit = {},
+    val signIn: ScheduleSignInActions = ScheduleSignInActions(),
+    val onTurnOnOffered: () -> Unit = {},
+    val onDismissTurnOnOffer: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,7 +128,9 @@ fun SchedulesListScreenContent(
     actions: SchedulesListActions,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    signIn: ScheduleSignInUiState = ScheduleSignInUiState(),
 ) {
+    val signInEndsFirst = remember(signIn, uiState.schedules) { signIn.endsBeforeNextRunOf(uiState.schedules) }
     var pendingDelete by remember { mutableStateOf<Schedule?>(null) }
 
     AdaptiveScaffold(
@@ -179,6 +192,9 @@ fun SchedulesListScreenContent(
                             )
                         }
                     }
+                    if (uiState.canWrite && signIn.need == ScheduleSignInNeed.MISSING && uiState.schedules.any { it.enabled }) {
+                        item { ScheduleSignInBanner(busy = signIn.busy, onSignIn = { actions.signIn.signIn(null) }) }
+                    }
                     items(uiState.schedules, key = { it.id }) { schedule ->
                         ScheduleCard(
                             schedule = schedule,
@@ -187,12 +203,22 @@ fun SchedulesListScreenContent(
                             offersConsent = uiState.offersConsent(schedule),
                             isBusy = uiState.busyScheduleId == schedule.id,
                             onClick = { actions.onEdit(schedule.id) },
-                            onToggle = { actions.onSetEnabled(schedule, it) },
+                            onToggle = { on ->
+                                // Turned on without the sign-in, it would only pause again at its next run.
+                                if (on && schedule.pausedForSignIn && signIn.need == ScheduleSignInNeed.MISSING) {
+                                    if (!signIn.busy) actions.signIn.signIn(schedule)
+                                } else {
+                                    actions.onSetEnabled(schedule, on)
+                                }
+                            },
                             onRunNow = { actions.onRunNow(schedule) },
                             onDelete = { pendingDelete = schedule },
                             onAuthorize = { actions.onOpenConsent(schedule) },
                             onOpenConversation = actions.onOpenConversation,
                             onOpenAgent = actions.onOpenAgent,
+                            signIn = signIn,
+                            signInEndsFirst = signInEndsFirst,
+                            onSignIn = { actions.signIn.signIn(schedule) },
                         )
                     }
                 }
@@ -212,6 +238,11 @@ fun SchedulesListScreenContent(
                 onReload = actions.onReloadConsent,
             ),
         )
+    }
+
+    ScheduleSignInDialogs(signIn, actions.signIn)
+    if (uiState.turnOnOffer.isNotEmpty()) {
+        TurnOnOthersDialog(uiState.turnOnOffer, onTurnOn = actions.onTurnOnOffered, onDismiss = actions.onDismissTurnOnOffer)
     }
 
     pendingDelete?.let { schedule ->
@@ -282,6 +313,10 @@ internal fun ScheduleCard(
     /** Delete needs CREATE alone: a server that can't run schedules still deletes them. */
     canDelete: Boolean = canManage,
     onOpenAgent: (String) -> Unit = {},
+    signIn: ScheduleSignInUiState = ScheduleSignInUiState(),
+    /** The background sign-in ends before anything here runs. */
+    signInEndsFirst: Boolean = false,
+    onSignIn: () -> Unit = {},
 ) {
     // Gated on the same permission as the Switch, Run now and Delete: every write route requires
     // USE **and** CREATE, and the editor itself carries no permission gate — so a USE-only user
@@ -313,6 +348,13 @@ internal fun ScheduleCard(
                     text = stringResource(Res.string.schedule_next_run, it.asScheduleTimestamp(LocalDateTimeFormat.current)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (signInEndsFirst && schedule.enabled && schedule.nextRunAt != null) {
+                Text(
+                    text = stringResource(Res.string.schedule_sign_in_ends_first, rememberAbsoluteDate(signIn.expiresAt.toString())),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = statusColors().warning,
                 )
             }
             schedule.lastRun?.let { run ->
@@ -355,6 +397,10 @@ internal fun ScheduleCard(
             // and in error red, blaming the server for the user's own tap.
             schedule.disabledReason?.takeIf { !schedule.enabled }?.let { reason ->
                 Spacer(Modifier.height(4.dp))
+                if (canManage && schedule.pausedForSignIn && signIn.need != ScheduleSignInNeed.NONE) {
+                    PausedForSignIn(signIn, isBusy = isBusy, onSignIn = onSignIn, onTurnOn = { onToggle(true) })
+                    return@let
+                }
                 Text(
                     text = disabledReasonLabel(reason, schedule.pausedForUnattendedMcpAuth),
                     style = MaterialTheme.typography.bodySmall,
@@ -396,6 +442,20 @@ internal fun ScheduleCard(
                 }
             }
         }
+    }
+}
+
+/** Paused for want of the background sign-in, with the way out: signing in, or turning it on once signed in. */
+@Composable
+private fun PausedForSignIn(signIn: ScheduleSignInUiState, isBusy: Boolean, onSignIn: () -> Unit, onTurnOn: () -> Unit) {
+    val signedIn = signIn.need == ScheduleSignInNeed.ACTIVE
+    Text(
+        text = stringResource(if (signedIn) Res.string.schedule_paused_signed_in else Res.string.schedule_paused_sign_in),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (signedIn) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+    )
+    AdaptiveTextButton(onClick = if (signedIn) onTurnOn else onSignIn, enabled = !isBusy && !signIn.busy) {
+        Text(stringResource(if (signedIn) Res.string.schedule_turn_on else Res.string.schedule_sign_in_action))
     }
 }
 

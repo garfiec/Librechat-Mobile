@@ -23,11 +23,16 @@ internal val Result.Error.isClusteredRefusal: Boolean
  * for any other refusal. A code without words of its own never shows the server's text, which names it raw.
  */
 internal val Result.Error.runSkippedNotice: SchedulesListNotice?
+    get() = skipped?.let { RUN_SKIPPED_NOTICES[it] ?: SchedulesListNotice.RUN_FAILED }
+
+/** A run, save or switch the server refused for want of a background sign-in. */
+internal val Result.Error.needsBackgroundSignIn: Boolean
+    get() = skipped == ScheduleErrorCode.SKIPPED_SIGN_IN_REQUIRED
+
+private val Result.Error.skipped: String?
     get() {
         val body = (exception as? ApiException)?.body ?: return null
-        val skipped = runCatching { Json.parseToJsonElement(body).jsonObject["skipped"]?.jsonPrimitive?.contentOrNull }
-            .getOrNull() ?: return null
-        return RUN_SKIPPED_NOTICES[skipped] ?: SchedulesListNotice.RUN_FAILED
+        return runCatching { Json.parseToJsonElement(body).jsonObject["skipped"]?.jsonPrimitive?.contentOrNull }.getOrNull()
     }
 
 /** MIRRORED from upstream `RUN_SKIPPED_LABELS` (scripts/mirrors.json). */

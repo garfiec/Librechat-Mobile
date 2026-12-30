@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.mcp
 
+import com.garfiec.librechat.core.model.mcp.McpOAuthErrorCode
 import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
 
 /**
@@ -13,7 +14,7 @@ import com.garfiec.librechat.core.model.mcp.McpOAuthOutcome
  * match is on the path's tail, not a fixed prefix. A provider page on its own host with the same
  * path never matches. Loading that page would boot the web app for nothing, so it is cancelled.
  *
- * A main-frame `http://` page is refused, ending the flow with [INSECURE_CONNECTION], unless it is
+ * A main-frame `http://` page is refused, ending the flow with [McpOAuthErrorCode.INSECURE_CONNECTION], unless it is
  * on one of those servers' own origins (scheme, host and port: the user accepted plain HTTP for
  * their server when they added it, not for every port of an HTTPS server's host) or on a loopback
  * host. A provider's sign-in page over plain HTTP would expose the password typed in it.
@@ -41,7 +42,7 @@ class McpOAuthNavigationGate(
         val host = hostOf(url) ?: return null
         if (backgroundReturnPath != null) backgroundOutcome(url, backgroundReturnPath)?.let { return it }
         if (isPlainHttp(url) && originOf(url) !in origins && !isLoopback(host)) {
-            return McpOAuthOutcome.Error(INSECURE_CONNECTION)
+            return McpOAuthOutcome.Error(McpOAuthErrorCode.INSECURE_CONNECTION)
         }
         if (host !in hosts) return null
         val path = pathOf(url).trimEnd('/')
@@ -64,7 +65,7 @@ class McpOAuthNavigationGate(
         val loginError = queryParameter(url, "error")
         return when {
             path.endsWith(returnPath) && result == "connected" -> McpOAuthOutcome.Success
-            path.endsWith(returnPath) && result == "failed" -> McpOAuthOutcome.Error(BACKGROUND_NOT_STORED)
+            path.endsWith(returnPath) && result == "failed" -> McpOAuthOutcome.Error(McpOAuthErrorCode.BACKGROUND_NOT_STORED)
             path.endsWith("/login") && loginError != null && queryParameter(url, "redirect") == "false" ->
                 McpOAuthOutcome.Error(loginError)
             else -> null
@@ -72,15 +73,6 @@ class McpOAuthNavigationGate(
     }
 
     companion object {
-        /** The [McpOAuthOutcome.Error] code for a refused plain-HTTP page. */
-        const val INSECURE_CONNECTION = "insecure_connection"
-
-        /** The code for a background sign-in the server refused: another account, or an unsuitable provider. */
-        const val BACKGROUND_NOT_STORED = "background_not_stored"
-
-        /** The code for a background sign-in whose page did not load. */
-        const val PAGE_NOT_LOADED = "page_not_loaded"
-
         private const val BACKGROUND_RESULT = "background_sign_in"
 
         private const val SUCCESS_PATH = "/oauth/success"

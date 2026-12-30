@@ -10,6 +10,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize_changed
+import com.garfiec.librechat.feature.schedules.resources.schedule_paused_signed_in
+import com.garfiec.librechat.feature.schedules.resources.schedule_sign_in_required
+import com.garfiec.librechat.feature.schedules.resources.schedule_signed_in
 import com.garfiec.librechat.feature.schedules.resources.schedule_target_locked
 import com.garfiec.librechat.feature.schedules.resources.schedule_target_unavailable
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
@@ -17,6 +20,7 @@ import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorNotice
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorOpening
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleEditorViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
+import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
@@ -34,8 +38,10 @@ fun ScheduleEditorScreen(
     inConversationId: String? = null,
     viewModel: ScheduleEditorViewModel =
         koinViewModel { parametersOf(ScheduleEditorOpening(scheduleId, inConversationId)) },
+    signInViewModel: ScheduleSignInViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val signIn by signInViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnSaveComplete by rememberUpdatedState(onSaveComplete)
     val currentOnBack by rememberUpdatedState(onBack)
@@ -59,8 +65,22 @@ fun ScheduleEditorScreen(
 
     LaunchedEffect(uiState.notice) {
         uiState.notice?.let {
-            snackbarHostState.showSnackbar(getString(it.message))
+            if (it == ScheduleEditorNotice.SIGN_IN_REQUIRED) {
+                snackbarHostState.showSignInRequired(signInViewModel)
+            } else {
+                snackbarHostState.showSnackbar(getString(it.message))
+            }
             viewModel.clearError()
+        }
+    }
+    LaunchedEffect(signInViewModel) {
+        signInViewModel.signedIn.collect {
+            signInViewModel.consumeSignedIn()
+            snackbarHostState.showSnackbar(
+                getString(
+                    if (viewModel.staysPausedAfterSignIn) Res.string.schedule_paused_signed_in else Res.string.schedule_signed_in,
+                ),
+            )
         }
     }
 
@@ -74,6 +94,8 @@ fun ScheduleEditorScreen(
         onReload = viewModel::reload,
         onChange = viewModel::update,
         modifier = modifier,
+        signIn = signIn,
+        signInActions = rememberScheduleSignInActions(signInViewModel),
         authorizationActions = AuthorizationActions(
             onChoiceChange = viewModel::onAuthorizationChoiceChanged,
             onHoursChange = viewModel::onAuthorizationHoursChanged,
@@ -98,4 +120,5 @@ private val ScheduleEditorNotice.message: StringResource
         ScheduleEditorNotice.AUTHORIZATION_CHANGED -> Res.string.schedule_authorize_changed
         ScheduleEditorNotice.CLUSTERED -> Res.string.schedules_unavailable_clustered
         ScheduleEditorNotice.TARGET_UNAVAILABLE -> Res.string.schedule_target_unavailable
+        ScheduleEditorNotice.SIGN_IN_REQUIRED -> Res.string.schedule_sign_in_required
     }

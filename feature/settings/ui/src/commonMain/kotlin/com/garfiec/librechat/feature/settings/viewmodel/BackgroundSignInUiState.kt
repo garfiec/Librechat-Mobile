@@ -1,23 +1,13 @@
 package com.garfiec.librechat.feature.settings.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.integration.BackgroundSignInFailure
 import com.garfiec.librechat.core.model.mcp.McpOAuthLaunch
 
 enum class BackgroundSignInRowStatus { NOT_SIGNED_IN, ACTIVE, LOAD_FAILED }
 
 /** What a stored sign-in is used for on this server, as the texts list it. */
 enum class BackgroundSignInUse { AUTOMATIONS, CHANNELS, API_KEYS }
-
-enum class BackgroundSignInFailure {
-    /** The server refused it: another account, or a provider that allows no long-lived sign-in. */
-    NOT_STORED,
-
-    /** The attempt lapsed or was cut short. */
-    INTERRUPTED,
-    TOO_MANY_TRIES,
-    PAGE_NOT_LOADED,
-    START_FAILED,
-}
 
 /** Settings › Account's "Background sign-in" row (`/api/background-sign-in`). */
 @Immutable

@@ -3,11 +3,11 @@ package com.garfiec.librechat.feature.settings.screen
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.integration.BackgroundSignInFailure
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.preview.DialogPreviewHost
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
-import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInFailure
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInRowStatus
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInUiState
 import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInUse
