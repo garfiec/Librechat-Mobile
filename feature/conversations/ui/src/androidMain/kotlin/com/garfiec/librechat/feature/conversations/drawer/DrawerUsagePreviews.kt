@@ -20,6 +20,7 @@ private val resetAt = Instant.parse("2027-01-01T00:00:00Z")
 
 @Preview(fontScale = 1f)
 @Preview(fontScale = 2f)
+@Preview(fontScale = 2f, locale = "de")
 @Composable
 private fun DrawerUsageRowsPreview() = LibreChatTheme(darkTheme = false, uiStyle = UiStyle.MATERIAL) {
     Column(Modifier.width(300.dp).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
