@@ -1,6 +1,5 @@
 package com.garfiec.librechat.feature.conversations.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,15 +35,18 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
-import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
+import com.garfiec.librechat.core.ui.components.AdaptiveSwipeRow
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
+import com.garfiec.librechat.core.ui.components.RowAction
+import com.garfiec.librechat.core.ui.components.SwipeRowsState
+import com.garfiec.librechat.core.ui.components.rememberSwipeRowsState
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
@@ -82,6 +83,7 @@ fun ArchivedConversationsScreenContent(
     var deleteConfirmation by remember { mutableStateOf<ArchivedConversationDisplayData?>(null) }
 
     val listState = rememberLazyListState()
+    val swipeRows = rememberSwipeRowsState(listState)
     val shouldLoadMore by remember {
         derivedStateOf {
             val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
@@ -143,6 +145,7 @@ fun ArchivedConversationsScreenContent(
                         ) { displayData ->
                             ArchivedConversationItem(
                                 data = displayData,
+                                swipeRows = swipeRows,
                                 onClick = { onConversationClick(displayData.id) },
                                 onUnarchive = {
                                     onUnarchive(displayData.id)
@@ -191,6 +194,7 @@ fun ArchivedConversationsScreenContent(
 @Composable
 private fun ArchivedConversationItem(
     data: ArchivedConversationDisplayData,
+    swipeRows: SwipeRowsState,
     onClick: () -> Unit,
     onUnarchive: () -> Unit,
     onDelete: () -> Unit,
@@ -203,12 +207,16 @@ private fun ArchivedConversationItem(
     }?.resolve() ?: ""
     val endpointLabel = endpointDisplayLabel(data.endpoint)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    AdaptiveSwipeRow(
+        key = data.id,
+        state = swipeRows,
+        actions = listOf(
+            RowAction(stringResource(Res.string.cd_unarchive), Icons.Default.Unarchive, onClick = onUnarchive),
+            RowAction(stringResource(Res.string.cd_delete), Icons.Default.Delete, destructive = true, onClick = onDelete),
+        ),
+        actionsLabel = stringResource(Res.string.cd_conversation_actions),
+        onClick = onClick,
+        modifier = modifier,
     ) {
         EndpointIcon(
             endpointName = data.iconEndpoint,
@@ -248,24 +256,6 @@ private fun ArchivedConversationItem(
                     )
                 }
             }
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        AdaptiveIconButton(onClick = onUnarchive) {
-            Icon(
-                imageVector = Icons.Default.Unarchive,
-                contentDescription = stringResource(Res.string.cd_unarchive),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-
-        AdaptiveIconButton(onClick = onDelete) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(Res.string.cd_delete),
-                tint = MaterialTheme.colorScheme.error,
-            )
         }
     }
 }

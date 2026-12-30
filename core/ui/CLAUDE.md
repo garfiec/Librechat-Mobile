@@ -190,6 +190,9 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
 - **Confirming a delete** started from a row, button or menu is an `AdaptiveConfirmation`, composed as
   soon as it's asked for (glass opens it from that touch). It stays an `AdaptiveAlertDialog` when it
   waits on the server before closing, or when the user may not have meant it (discarding edits).
+- **Row actions.** A full-width list row with one or two actions and no ⋮ is an `AdaptiveSwipeRow`: icon
+  buttons in Material, a swipe plus a press-and-hold menu in glass. Not in the drawer, whose own swipe it
+  would fight.
 - **Press feedback.** Glass has no press ripple. A plain `clickable` dims flat through
   `LocalIndication`, so never pass `ripple()` yourself. M3 controls ignore `LocalIndication`; their
   wrappers call `GlassPressFade`, and so must a new wrapper of a tappable one. A tappable `Surface` is
