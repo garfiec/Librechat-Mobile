@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s positif, %2$s negatif</string>
     <string name="insights_failed_responses">Respons gagal</string>
     <string name="insights_failed_split">%1$s dari %2$s respons</string>
+    <string name="insights_see_all">Lihat semua</string>
+    <string name="insights_top_people">Teraktif</string>
+    <string name="insights_gone_quiet">Tak aktif lagi</string>
+    <string name="insights_top_note">Pesan terbanyak pada periode ini.</string>
+    <string name="insights_quiet_note">Pernah aktif, tetapi tidak mengirim apa pun dalam empat minggu hingga akhir periode ini.</string>
+    <string name="insights_nobody_quiet">Tidak ada yang berhenti aktif</string>
+    <string name="insights_unknown_user">Pengguna tidak dikenal</string>
+    <string name="insights_last_seen">Pesan terakhir: %1$s</string>
+    <string name="insights_in_period">%1$s pada periode ini</string>
+    <string name="insights_search_people">Cari orang atau ID chat</string>
+    <string name="insights_search_hint">Ketik minimal %1$s karakter</string>
+    <string name="insights_clear_search">Bersihkan pencarian</string>
+    <string name="insights_conversations_failed">Tidak dapat memuat percakapan</string>
+    <string name="insights_no_matches">Tidak ada percakapan yang cocok</string>
+    <string name="insights_untitled">Tanpa judul</string>
+    <string name="insights_no_message">Tidak ada pesan</string>
 </resources>

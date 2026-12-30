@@ -4,12 +4,14 @@ import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
 import com.garfiec.librechat.core.common.datetime.DateTimePatterns
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.insights.InsightsAgent
+import com.garfiec.librechat.core.model.insights.InsightsConversation
 import com.garfiec.librechat.core.model.insights.InsightsEndpoint
 import com.garfiec.librechat.core.model.insights.InsightsModel
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsQuality
 import com.garfiec.librechat.core.model.insights.InsightsSummary
 import com.garfiec.librechat.core.model.insights.InsightsTopAgent
+import com.garfiec.librechat.core.model.insights.InsightsUser
 import com.garfiec.librechat.feature.insights.resources.Res
 import com.garfiec.librechat.feature.insights.resources.insights_endpoint_agents
 import com.garfiec.librechat.feature.insights.resources.insights_other
@@ -108,6 +110,35 @@ class InsightsBreakdownsTest {
         assertThat(week.hours[14]).isEqualTo("14:00")
         assertThat(week.hours).hasSize(25)
         assertThat(insightsWeek(List(7) { List(24) { 0L } }, format)).isNull()
+    }
+
+    @Test
+    fun `people are shares of every message, and the quiet ones have a last day`() {
+        val people = insightsPeople(
+            InsightsOverview(
+                summary = InsightsSummary(totalMessages = 40),
+                topUsers = listOf(InsightsUser("a", "Ana", "ana@example.com", 30), InsightsUser("b", " ", "", 2)),
+                churnedUsers = listOf(InsightsUser("c", "Ines", messages = 1_096, lastSeen = "2026-11-04T18:00:00.000Z")),
+            ),
+            format,
+        )
+
+        assertThat(people.top.map { it.percent }).containsExactly("75%", "5%").inOrder()
+        assertThat(people.top.last().name).isNull()
+        assertThat(people.top.last().email).isNull()
+        assertThat(people.quiet.single().lastSeen).startsWith("Nov ")
+        assertThat(people.quiet.single().messages).isEqualTo("1,096")
+        assertThat(people.quiet.single().percent).isNull()
+    }
+
+    @Test
+    fun `a conversation without a name or text says so in its row, and names what answered`() {
+        val blank = insightsConversationRow(InsightsConversation("c", endpoint = "openAI", userId = "u"), format)
+        assertThat(listOf(blank.title, blank.firstMessage, blank.person, blank.date)).containsExactly(null, null, null, null)
+        assertThat(blank.source).isEqualTo("openAI")
+
+        val agent = InsightsConversation("c", agentName = "Researcher", model = "gpt-4o", endpoint = "agents")
+        assertThat(insightsConversationRow(agent, format).source).isEqualTo("Researcher")
     }
 
     @Test

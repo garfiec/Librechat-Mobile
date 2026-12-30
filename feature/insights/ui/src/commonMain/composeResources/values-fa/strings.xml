@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s مثبت، %2$s منفی</string>
     <string name="insights_failed_responses">پاسخ‌های ناموفق</string>
     <string name="insights_failed_split">%1$s از %2$s پاسخ</string>
+    <string name="insights_see_all">دیدن همه</string>
+    <string name="insights_top_people">فعال‌ترین‌ها</string>
+    <string name="insights_gone_quiet">خاموش‌شده‌ها</string>
+    <string name="insights_top_note">بیشترین پیام در این دوره.</string>
+    <string name="insights_quiet_note">فعال بودند، اما در چهار هفتهٔ منتهی به پایان این دوره چیزی نفرستادند.</string>
+    <string name="insights_nobody_quiet">کسی خاموش نشده است</string>
+    <string name="insights_unknown_user">کاربر نامشخص</string>
+    <string name="insights_last_seen">آخرین پیام: %1$s</string>
+    <string name="insights_in_period">%1$s در این دوره</string>
+    <string name="insights_search_people">جستجوی افراد یا شناسهٔ چت</string>
+    <string name="insights_search_hint">دست‌کم %1$s نویسه وارد کنید</string>
+    <string name="insights_clear_search">پاک کردن جستجو</string>
+    <string name="insights_conversations_failed">بارگذاری مکالمات ممکن نشد</string>
+    <string name="insights_no_matches">مکالمه‌ای مطابقت ندارد</string>
+    <string name="insights_untitled">بدون عنوان</string>
+    <string name="insights_no_message">بدون پیام</string>
 </resources>

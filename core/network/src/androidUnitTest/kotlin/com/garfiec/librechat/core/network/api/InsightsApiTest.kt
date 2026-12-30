@@ -28,7 +28,7 @@ class InsightsApiTest {
 
     @Test
     fun `one agent is asked for by id under the agents scope`() = runTest {
-        api("{}").overview("7d", "agents", "agent_1", "America/Chicago")
+        api("{}").overview(InsightsRequest("7d", "agents", "agent_1", "America/Chicago"))
 
         val url = urls.single()
         assertThat(url.encodedPath).isEqualTo("/api/insights")
@@ -49,8 +49,10 @@ class InsightsApiTest {
                "previousTimeline":[],"models":[{"model":"m","messages":4,"cost":0.5},{"model":"n","cost":null}],
                "endpoints":[{"endpoint":"agents","conversations":3}],
                "topAgents":[{"id":"a","name":"A","conversations":2,"users":1}],
-               "heatmap":[[0,2],[1,0]],"quality":{"responses":4,"errors":1,"positive":1,"negative":0},"topUsers":[]}""",
-        ).overview("24h", "all", null, "UTC")
+               "heatmap":[[0,2],[1,0]],"quality":{"responses":4,"errors":1,"positive":1,"negative":0},"topUsers":[{"userId":"u1","name":"Ana","email":"ana@example.com","conversations":2,"messages":9}],
+               "churnedUsers":[{"userId":"u2","name":"","email":"","messages":3,
+               "lastSeen":"2026-11-04T10:00:00.000Z"}]}""",
+        ).overview(InsightsRequest("24h", "all", null, "UTC"))
 
         assertThat(urls.single().parameters.contains("agentIds")).isFalse()
         assertThat(overview.range.bucket).isEqualTo("hour")
@@ -61,5 +63,23 @@ class InsightsApiTest {
         assertThat(overview.models.map { it.cost }).containsExactly(0.5, null).inOrder()
         assertThat(overview.heatmap).containsExactly(listOf(0L, 2L), listOf(1L, 0L)).inOrder()
         assertThat(overview.quality.errors).isEqualTo(1)
+        assertThat(overview.topUsers.single().messages).isEqualTo(9)
+        assertThat(overview.churnedUsers.single().lastSeen).isEqualTo("2026-11-04T10:00:00.000Z")
+    }
+
+    @Test
+    fun `conversations take the same filters, a page and a search`() = runTest {
+        val answer = api(
+            """{"conversations":[{"conversationId":"c1","title":"Porto","agentId":"","agentName":"","endpoint":"openAI",
+               "model":"gpt-4o","date":"2026-12-08T14:00:00.000Z","userId":"u1","name":"Ana","email":"ana@example.com",
+               "firstMessage":"Two adults","messages":4,"totalTokens":90}],"page":2,"pageSize":25,"pages":3,"total":60}""",
+        ).conversations(InsightsRequest("7d", "all", null, "UTC"), search = "ana", page = 2, pageSize = 25)
+
+        val url = urls.single()
+        assertThat(url.encodedPath).isEqualTo("/api/insights/conversations")
+        assertThat(listOf("scope", "search", "page", "pageSize").map { url.parameters[it] })
+            .containsExactly("all", "ana", "2", "25").inOrder()
+        assertThat(answer.pages).isEqualTo(3)
+        assertThat(answer.conversations.single().firstMessage).isEqualTo("Two adults")
     }
 }

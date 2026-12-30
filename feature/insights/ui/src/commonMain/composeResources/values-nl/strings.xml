@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s positief, %2$s negatief</string>
     <string name="insights_failed_responses">Mislukte antwoorden</string>
     <string name="insights_failed_split">%1$s van %2$s antwoorden</string>
+    <string name="insights_see_all">Alles bekijken</string>
+    <string name="insights_top_people">Actiefste</string>
+    <string name="insights_gone_quiet">Stilgevallen</string>
+    <string name="insights_top_note">Meeste berichten in deze periode.</string>
+    <string name="insights_quiet_note">Waren actief, maar stuurden niets in de vier weken tot het einde van deze periode.</string>
+    <string name="insights_nobody_quiet">Niemand is stilgevallen</string>
+    <string name="insights_unknown_user">Onbekende gebruiker</string>
+    <string name="insights_last_seen">Laatste bericht: %1$s</string>
+    <string name="insights_in_period">%1$s in deze periode</string>
+    <string name="insights_search_people">Personen of chat-ID’s zoeken</string>
+    <string name="insights_search_hint">Typ minstens %1$s tekens</string>
+    <string name="insights_clear_search">Zoekopdracht wissen</string>
+    <string name="insights_conversations_failed">Kan gesprekken niet laden</string>
+    <string name="insights_no_matches">Geen gesprekken gevonden</string>
+    <string name="insights_untitled">Naamloos</string>
+    <string name="insights_no_message">Geen bericht</string>
 </resources>

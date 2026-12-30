@@ -66,6 +66,8 @@ internal class CertificateTrustDarwin(
     @OptIn(ExperimentalForeignApi::class)
     override fun create(block: DarwinClientEngineConfig.() -> Unit): HttpClientEngine = Darwin.create {
         block()
+        // The shared cache would keep the server's answers on disk, whichever account they were for.
+        configureSession { setURLCache(null) }
         handleChallenge { session, _, challenge, completionHandler ->
             if (session !in sessions.value) {
                 sessions.update { it + session }

@@ -4355,6 +4355,34 @@
       "failure_mode": "Deleted: the provider silently draws its monogram tile. Replaced: mobile shows the new art, which may no longer match web's mark."
     },
     {
+      "id": "insights-search-length",
+      "upstream": {
+        "file": "packages/data-provider/src/types/insights.ts",
+        "symbol": "INSIGHTS_SEARCH_MIN_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/insights/Insights.kt",
+        "symbol": "InsightsConversations.SEARCH_MIN_LENGTH"
+      },
+      "why": "The Insights conversations route ignores a search shorter than this and answers with every conversation, so the app doesn't send one and says how many characters it takes.",
+      "failure_mode": "Upstream raises it and a short search lists everything as if it had matched; lowers it and the app refuses searches the server would take."
+    },
+    {
+      "id": "insights-link",
+      "upstream": {
+        "file": "client/src/components/Insights/state.ts",
+        "symbol": "useApplyInsightsLink",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/common/src/commonMain/kotlin/com/garfiec/librechat/core/common/identity/InsightsLink.kt",
+        "symbol": "InsightsLink.parse"
+      },
+      "why": "A tapped link to the active server's Insights page opens in the app with the scope or agent it names, read as the web client reads `scope` and `agentIds`.",
+      "failure_mode": "Web adds or renames a filter and the app opens Insights on another choice than the link asked for. Nothing errors."
+    },
+    {
       "id": "provider-asset-deepseek",
       "upstream": {
         "file": "client/public/assets/deepseek.svg",

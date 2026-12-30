@@ -9,7 +9,7 @@
     <string name="insights_messages">消息</string>
     <string name="insights_spend">支出</string>
     <string name="insights_tokens">Token</string>
-    <string name="insights_people">人数</string>
+    <string name="insights_people">用户</string>
     <string name="insights_new_accounts">新账户：%1$s</string>
     <string name="insights_was">之前 %1$s</string>
     <string name="insights_change_new">新增</string>
@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s 条正面，%2$s 条负面</string>
     <string name="insights_failed_responses">失败的回复</string>
     <string name="insights_failed_split">%2$s 条回复中有 %1$s 条</string>
+    <string name="insights_see_all">查看全部</string>
+    <string name="insights_top_people">最活跃</string>
+    <string name="insights_gone_quiet">已沉寂</string>
+    <string name="insights_top_note">此时间段内消息最多的人。</string>
+    <string name="insights_quiet_note">曾经活跃，但在此时间段结束前的四周内没有发送任何消息。</string>
+    <string name="insights_nobody_quiet">没有人沉寂</string>
+    <string name="insights_unknown_user">未知用户</string>
+    <string name="insights_last_seen">最后消息：%1$s</string>
+    <string name="insights_in_period">此时间段内共 %1$s 个</string>
+    <string name="insights_search_people">搜索用户或对话 ID</string>
+    <string name="insights_search_hint">请至少输入 %1$s 个字符</string>
+    <string name="insights_clear_search">清除搜索</string>
+    <string name="insights_conversations_failed">无法加载对话</string>
+    <string name="insights_no_matches">没有匹配的对话</string>
+    <string name="insights_untitled">未命名</string>
+    <string name="insights_no_message">没有消息</string>
 </resources>

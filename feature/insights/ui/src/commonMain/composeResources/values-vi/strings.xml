@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s tích cực, %2$s tiêu cực</string>
     <string name="insights_failed_responses">Phản hồi thất bại</string>
     <string name="insights_failed_split">%1$s trên %2$s phản hồi</string>
+    <string name="insights_see_all">Xem tất cả</string>
+    <string name="insights_top_people">Nhiều nhất</string>
+    <string name="insights_gone_quiet">Ngừng hoạt động</string>
+    <string name="insights_top_note">Nhiều tin nhắn nhất trong kỳ này.</string>
+    <string name="insights_quiet_note">Từng hoạt động nhưng không gửi gì trong bốn tuần tính đến cuối kỳ này.</string>
+    <string name="insights_nobody_quiet">Không ai ngừng hoạt động</string>
+    <string name="insights_unknown_user">Người dùng không xác định</string>
+    <string name="insights_last_seen">Tin nhắn cuối: %1$s</string>
+    <string name="insights_in_period">%1$s trong kỳ này</string>
+    <string name="insights_search_people">Tìm người hoặc ID cuộc trò chuyện</string>
+    <string name="insights_search_hint">Nhập ít nhất %1$s ký tự</string>
+    <string name="insights_clear_search">Xóa nội dung tìm kiếm</string>
+    <string name="insights_conversations_failed">Không thể tải cuộc trò chuyện</string>
+    <string name="insights_no_matches">Không có cuộc trò chuyện phù hợp</string>
+    <string name="insights_untitled">Không có tiêu đề</string>
+    <string name="insights_no_message">Không có tin nhắn</string>
 </resources>

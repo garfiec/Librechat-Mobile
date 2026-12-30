@@ -56,4 +56,20 @@
     <string name="insights_positive_split">Положительных: %1$s, отрицательных: %2$s</string>
     <string name="insights_failed_responses">Неудачные ответы</string>
     <string name="insights_failed_split">%1$s из %2$s ответов</string>
+    <string name="insights_see_all">Показать все</string>
+    <string name="insights_top_people">Самые активные</string>
+    <string name="insights_gone_quiet">Замолчали</string>
+    <string name="insights_top_note">Больше всего сообщений за этот период.</string>
+    <string name="insights_quiet_note">Были активны, но ничего не отправили за четыре недели до конца этого периода.</string>
+    <string name="insights_nobody_quiet">Никто не замолчал</string>
+    <string name="insights_unknown_user">Неизвестный пользователь</string>
+    <string name="insights_last_seen">Последнее сообщение: %1$s</string>
+    <string name="insights_in_period">%1$s за этот период</string>
+    <string name="insights_search_people">Поиск людей или ID чатов</string>
+    <string name="insights_search_hint">Введите не менее %1$s символов</string>
+    <string name="insights_clear_search">Очистить поиск</string>
+    <string name="insights_conversations_failed">Не удалось загрузить беседы</string>
+    <string name="insights_no_matches">Нет подходящих бесед</string>
+    <string name="insights_untitled">Без названия</string>
+    <string name="insights_no_message">Нет сообщения</string>
 </resources>

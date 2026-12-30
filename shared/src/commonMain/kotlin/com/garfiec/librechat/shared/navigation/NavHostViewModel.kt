@@ -8,6 +8,7 @@ import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.AccountTransition
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.ArtifactLink
+import com.garfiec.librechat.core.common.identity.InsightsLink
 import com.garfiec.librechat.core.common.identity.accountTransitions
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
@@ -25,6 +26,7 @@ import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.FailoverResult
 import com.garfiec.librechat.core.data.repository.FileRepository
+import com.garfiec.librechat.core.data.repository.InsightsRepository
 import com.garfiec.librechat.core.data.repository.ResumePinStore
 import com.garfiec.librechat.core.data.repository.ToolFavoritesRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -124,6 +126,7 @@ class NavHostViewModel(
     private val userRepository: UserRepository,
     gateAccess: GateAccess,
     foregroundRefresh: ForegroundRoleRefresh,
+    insightsRepository: InsightsRepository,
 ) : ViewModel() {
 
     internal val gateSession =
@@ -496,6 +499,14 @@ class NavHostViewModel(
         serverUrl.value
             ?.takeIf { isLoggedIn.value && configRepository.startupConfig.value?.exhibitsEnabled == true }
             ?.let { ArtifactLink.parse(url, it) }
+    }
+
+    // Asked as an admin would: only the server knows who else may read it, and the page says when it refuses.
+    private val insightsOffered = insightsRepository.offered(isAdmin = true).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The link as the active server's Insights page, when that server has one the app can read. */
+    val insightsLink: (url: String) -> InsightsLink? = { url ->
+        serverUrl.value?.takeIf { isLoggedIn.value && insightsOffered.value }?.let { InsightsLink.parse(url, it) }
     }
 
     fun offerSharedLinkSwitch(offer: SharedLinkRoute.OfferSwitch) = sharedLinks.offerSwitch(offer)

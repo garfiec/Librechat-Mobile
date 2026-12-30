@@ -388,7 +388,7 @@ fun LibreChatNavHost(
 
     // Shared links tapped anywhere in the app (chat messages, the Shared chats page): one on a
     // signed-in account's server opens its in-app viewer; anything else goes to the browser, as
-    // every other link does. An artifact of the active server's library opens in its viewer too.
+    // every other link does. An artifact of the active server's library and its Insights page open in the app too.
     // The platform handler stays reachable for a viewer's own "Open in browser", which must not route
     // back into the viewer.
     val platformUriHandler = LocalUriHandler.current
@@ -398,6 +398,8 @@ fun LibreChatNavHost(
             platform = platformUriHandler,
             artifactLink = navHostViewModel.artifactLink,
             onArtifact = { navigator.navigate(LibraryArtifactViewer(it.artifactId, it.version)) },
+            insightsLink = navHostViewModel.insightsLink,
+            onInsights = { navigator.navigate(Insights(it.scope, it.agentId)) },
             onSharedLink = { url ->
                 linkScope.launch {
                     when (val route = navHostViewModel.routeSharedLink(url)) {
@@ -1043,7 +1045,7 @@ fun MainNavDisplay(
                 onBack = { navigator.goBack() },
                 onReplace = { route, replacement -> navigator.replace(route, replacement) },
             )
-            insightsEntries(onBack = { navigator.goBack() })
+            insightsEntries(onNavigate = { navigator.navigate(it) }, onBack = { navigator.goBack() })
             schedulesEntries(
                 onNavigate = { navigator.navigate(it) },
                 onBack = { navigator.goBack() },
@@ -1072,7 +1074,7 @@ fun MainNavDisplay(
                 onLogout = { navHostViewModel.logout() },
                 onSignInAgain = navHostViewModel::signInAgain,
                 onNavigateToArchive = { navigator.navigate(ArchivedConversations) },
-                onOpenInsights = { navigator.navigate(Insights) },
+                onOpenInsights = { navigator.navigate(Insights()) },
                 onOpenConversation = { navigator.navigateToChat(it) },
                 onProviderKeyReturn = { message ->
                     chatNoticeHandoff.put(message)

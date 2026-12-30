@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s olumlu, %2$s olumsuz</string>
     <string name="insights_failed_responses">Başarısız yanıtlar</string>
     <string name="insights_failed_split">%2$s yanıttan %1$s</string>
+    <string name="insights_see_all">Tümünü gör</string>
+    <string name="insights_top_people">En aktifler</string>
+    <string name="insights_gone_quiet">Sessizleşenler</string>
+    <string name="insights_top_note">Bu dönemde en çok mesaj gönderenler.</string>
+    <string name="insights_quiet_note">Etkindiler ama bu dönemin sonuna kadarki dört haftada hiçbir şey göndermediler.</string>
+    <string name="insights_nobody_quiet">Sessizleşen yok</string>
+    <string name="insights_unknown_user">Bilinmeyen kullanıcı</string>
+    <string name="insights_last_seen">Son mesaj: %1$s</string>
+    <string name="insights_in_period">Bu dönemde %1$s</string>
+    <string name="insights_search_people">Kişi veya sohbet kimliği ara</string>
+    <string name="insights_search_hint">En az %1$s karakter yazın</string>
+    <string name="insights_clear_search">Aramayı temizle</string>
+    <string name="insights_conversations_failed">Sohbetler yüklenemedi</string>
+    <string name="insights_no_matches">Eşleşen sohbet yok</string>
+    <string name="insights_untitled">Adsız</string>
+    <string name="insights_no_message">Mesaj yok</string>
 </resources>

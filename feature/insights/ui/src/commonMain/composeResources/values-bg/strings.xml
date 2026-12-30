@@ -56,4 +56,20 @@
     <string name="insights_positive_split">%1$s положителни, %2$s отрицателни</string>
     <string name="insights_failed_responses">Неуспешни отговори</string>
     <string name="insights_failed_split">%1$s от %2$s отговора</string>
+    <string name="insights_see_all">Вижте всички</string>
+    <string name="insights_top_people">Най-активни</string>
+    <string name="insights_gone_quiet">Замлъкнали</string>
+    <string name="insights_top_note">Най-много съобщения в този период.</string>
+    <string name="insights_quiet_note">Били са активни, но не са изпратили нищо през четирите седмици до края на този период.</string>
+    <string name="insights_nobody_quiet">Никой не е замлъкнал</string>
+    <string name="insights_unknown_user">Неизвестен потребител</string>
+    <string name="insights_last_seen">Последно съобщение: %1$s</string>
+    <string name="insights_in_period">%1$s в този период</string>
+    <string name="insights_search_people">Търсене на хора или ID на чат</string>
+    <string name="insights_search_hint">Въведете поне %1$s знака</string>
+    <string name="insights_clear_search">Изчистване на търсенето</string>
+    <string name="insights_conversations_failed">Разговорите не можаха да се заредят</string>
+    <string name="insights_no_matches">Няма съвпадащи разговори</string>
+    <string name="insights_untitled">Без заглавие</string>
+    <string name="insights_no_message">Няма съобщение</string>
 </resources>

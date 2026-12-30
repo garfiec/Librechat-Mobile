@@ -56,4 +56,20 @@
     <string name="insights_positive_split">บวก %1$s, ลบ %2$s</string>
     <string name="insights_failed_responses">คำตอบที่ล้มเหลว</string>
     <string name="insights_failed_split">%1$s จาก %2$s คำตอบ</string>
+    <string name="insights_see_all">ดูทั้งหมด</string>
+    <string name="insights_top_people">ใช้งานมากสุด</string>
+    <string name="insights_gone_quiet">เงียบหายไป</string>
+    <string name="insights_top_note">ส่งข้อความมากที่สุดในช่วงนี้</string>
+    <string name="insights_quiet_note">เคยใช้งาน แต่ไม่ได้ส่งอะไรเลยในสี่สัปดาห์จนถึงสิ้นสุดช่วงนี้</string>
+    <string name="insights_nobody_quiet">ไม่มีใครเงียบหายไป</string>
+    <string name="insights_unknown_user">ผู้ใช้ที่ไม่รู้จัก</string>
+    <string name="insights_last_seen">ข้อความล่าสุด: %1$s</string>
+    <string name="insights_in_period">%1$s ในช่วงนี้</string>
+    <string name="insights_search_people">ค้นหาผู้คนหรือรหัสแชท</string>
+    <string name="insights_search_hint">พิมพ์อย่างน้อย %1$s อักขระ</string>
+    <string name="insights_clear_search">ล้างการค้นหา</string>
+    <string name="insights_conversations_failed">โหลดการสนทนาไม่ได้</string>
+    <string name="insights_no_matches">ไม่มีการสนทนาที่ตรงกัน</string>
+    <string name="insights_untitled">ไม่มีชื่อ</string>
+    <string name="insights_no_message">ไม่มีข้อความ</string>
 </resources>

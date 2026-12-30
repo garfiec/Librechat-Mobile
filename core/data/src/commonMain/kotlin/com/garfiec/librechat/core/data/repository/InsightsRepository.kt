@@ -10,10 +10,12 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.apiCallCatching
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.common.result.toSafeError
-import com.garfiec.librechat.core.model.insights.InsightsDates
+import com.garfiec.librechat.core.model.insights.InsightsConversations
 import com.garfiec.librechat.core.model.insights.InsightsOverview
+import com.garfiec.librechat.core.model.insights.InsightsQuery
 import com.garfiec.librechat.core.model.insights.insightsOffered
 import com.garfiec.librechat.core.network.api.InsightsApi
+import com.garfiec.librechat.core.network.api.InsightsRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -36,8 +38,10 @@ interface InsightsRepository {
     /** Asks which scopes the account may read. No access is an empty list, not an error. */
     suspend fun loadScopes(): Result<List<String>>
 
-    /** The figures for [dates], or for the rolling [range] when they are null. */
-    suspend fun overview(range: String, dates: InsightsDates?, scope: String, agentId: String?): Result<InsightsOverview>
+    suspend fun overview(query: InsightsQuery): Result<InsightsOverview>
+
+    /** The [page]th page, counting from 1, of the conversations [search] matches by person or chat id; all when null. */
+    suspend fun conversations(query: InsightsQuery, search: String?, page: Int): Result<InsightsConversations>
 }
 
 class InsightsRepositoryImpl(
@@ -64,27 +68,29 @@ class InsightsRepositoryImpl(
         return result
     }
 
-    override suspend fun overview(range: String, dates: InsightsDates?, scope: String, agentId: String?) = safeApiCall {
+    override suspend fun overview(query: InsightsQuery) = safeApiCall { api.overview(query.toRequest()) }
+
+    override suspend fun conversations(query: InsightsQuery, search: String?, page: Int) =
+        safeApiCall { api.conversations(query.toRequest(), search, page, PAGE_SIZE) }
+
+    private fun InsightsQuery.toRequest(): InsightsRequest {
         val zone = TimeZone.currentSystemDefault()
-        if (dates == null) {
-            api.overview(range, scope, agentId, zone.id)
-        } else {
-            val afterEnd = dates.end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
-            api.overview(
-                range = "custom",
-                scope = scope,
-                agentId = agentId,
-                timeZone = zone.id,
-                from = dates.start.atStartOfDayIn(zone).toString(),
-                to = (afterEnd - 1.milliseconds).toString(),
-            )
-        }
+        val request = InsightsRequest(range, scope, agentId, zone.id)
+        val picked = dates ?: return request
+        val afterEnd = picked.end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+        return request.copy(
+            range = "custom",
+            from = picked.start.atStartOfDayIn(zone).toString(),
+            to = (afterEnd - 1.milliseconds).toString(),
+        )
     }
 
     private companion object {
         /** v0.8.8 and v0.8.9 serve an older Insights in another shape. */
         const val MIN_VERSION = "0.9.0-rc1"
         const val LANDED = "2026-12-09"
+
+        const val PAGE_SIZE = 25
     }
 }
 
