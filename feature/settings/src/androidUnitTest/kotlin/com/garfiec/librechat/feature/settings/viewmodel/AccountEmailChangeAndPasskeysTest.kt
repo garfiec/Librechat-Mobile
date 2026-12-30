@@ -84,6 +84,7 @@ class AccountEmailChangeAndPasskeysTest {
         roleRepository = roleRepository,
         passkeyRepository = passkeyRepository,
         insightsRepository = mockk(relaxed = true),
+        artifactDrafts = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

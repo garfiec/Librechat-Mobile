@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +62,9 @@ import com.garfiec.librechat.feature.chat.resources.cd_back
 import com.garfiec.librechat.feature.chat.resources.cd_copied
 import com.garfiec.librechat.feature.chat.resources.cd_copy_code
 import com.garfiec.librechat.feature.chat.resources.cd_save_to_device
+import com.garfiec.librechat.feature.chat.resources.edit
 import com.garfiec.librechat.feature.chat.resources.exhibit_untitled
+import com.garfiec.librechat.feature.chat.resources.file_updated
 import com.garfiec.librechat.feature.chat.resources.label_code
 import com.garfiec.librechat.feature.chat.resources.library_code_choose
 import com.garfiec.librechat.feature.chat.resources.library_code_load_failed
@@ -77,6 +80,7 @@ class LibraryArtifactCodeActions(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onChoose: (LibraryCodeFile) -> Unit = {},
+    val onEdit: () -> Unit = {},
     /** Whether the text was copied. */
     val onCopy: () -> Boolean = { true },
     val onFileAction: (FileAction) -> Unit = {},
@@ -155,7 +159,16 @@ private fun CodeBody(state: LibraryArtifactCodeUiState, actions: LibraryArtifact
 private fun FileRow(file: LibraryCodeFile, state: LibraryArtifactCodeUiState, actions: LibraryArtifactCodeActions, busy: FileAction?) {
     val content = state.content
     Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        FileChooser(file, state.files, actions.onChoose, Modifier.weight(1f))
+        LibraryFileChooser(file, state.files, actions.onChoose, Modifier.weight(1f))
+        if (state.canEdit && content is LibraryCodeContent.Text) {
+            AdaptiveIconButton(onClick = actions.onEdit) {
+                Icon(
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = stringResource(Res.string.edit),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (content is LibraryCodeContent.Text) CopyButton(content, actions.onCopy)
         FileActionsMenu(
             onAction = actions.onFileAction,
@@ -167,11 +180,13 @@ private fun FileRow(file: LibraryCodeFile, state: LibraryArtifactCodeUiState, ac
 }
 
 @Composable
-private fun FileChooser(
+internal fun LibraryFileChooser(
     file: LibraryCodeFile,
     files: List<LibraryCodeFile>,
     onChoose: (LibraryCodeFile) -> Unit,
     modifier: Modifier = Modifier,
+    /** Paths of the files marked as changed. */
+    changed: Set<String> = emptySet(),
 ) {
     var expanded by remember { mutableStateOf(false) }
     val opens = if (files.size > 1) {
@@ -198,7 +213,7 @@ private fun FileChooser(
             }
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, offset = DpOffset(16.dp, 0.dp)) {
-            FileChoices(file, files) { choice ->
+            FileChoices(file, files, changed) { choice ->
                 expanded = false
                 onChoose(choice)
             }
@@ -208,16 +223,22 @@ private fun FileChooser(
 
 /** The menu's rows, apart so that a preview can draw them without a popup. */
 @Composable
-internal fun FileChoices(file: LibraryCodeFile, files: List<LibraryCodeFile>, onChoose: (LibraryCodeFile) -> Unit) {
+internal fun FileChoices(
+    file: LibraryCodeFile,
+    files: List<LibraryCodeFile>,
+    changed: Set<String> = emptySet(),
+    onChoose: (LibraryCodeFile) -> Unit,
+) {
     Column {
         files.forEach { choice ->
-            val isShown = choice == file
+            val isShown = choice.path == file.path
+            val mark = if (choice.path in changed) stringResource(Res.string.file_updated) else null
             AdaptiveDropdownMenuItem(
                 text = {
                     Column(Modifier.padding(vertical = 4.dp)) {
                         Text(visible(choice.path), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            formatFileSize(choice.size),
+                            listOfNotNull(formatFileSize(choice.size), mark).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

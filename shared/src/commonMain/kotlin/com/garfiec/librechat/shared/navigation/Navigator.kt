@@ -17,6 +17,7 @@ import com.garfiec.librechat.feature.auth.navigation.Terms
 import com.garfiec.librechat.feature.auth.navigation.TwoFactorSetup
 import com.garfiec.librechat.feature.auth.navigation.isAddAccountFlowRoute
 import com.garfiec.librechat.feature.chat.navigation.Chat
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactEditor
 import com.garfiec.librechat.feature.chat.navigation.NewChat
 import com.garfiec.librechat.feature.chat.navigation.PublicArtifact
 import com.garfiec.librechat.feature.chat.navigation.SharedChat
@@ -68,10 +69,17 @@ class Navigator(
     /**
      * Navigate forward to a route. A no-op when [route] is already on top: a second tap that lands
      * before the first push has animated in would stack a copy, and equal keys share one ViewModel,
-     * so the copy is only an extra Back. A copy deeper in the stack is left alone.
+     * so the copy is only an extra Back. A copy deeper in the stack is left alone, except an artifact's
+     * editor: two would each keep their own text as the artifact's one draft, so the new one takes over
+     * from what the first has stored. Text that the device wouldn't store goes with the first.
      */
     fun navigate(route: NavKey) = changing {
-        if (backStack.lastOrNull() != route) backStack.add(route)
+        if (backStack.lastOrNull() != route) {
+            if (route is LibraryArtifactEditor) {
+                backStack.removeAll { it is LibraryArtifactEditor && it.code.artifactId == route.code.artifactId }
+            }
+            backStack.add(route)
+        }
     }
 
     /** Pop the top entry. Safe on empty stacks. */

@@ -40,6 +40,7 @@
     <string name="discard_changes_message">تغییرات ذخیره‌نشده شما از بین می‌رود.</string>
     <string name="discard_changes_confirm">صرف‌نظر</string>
     <string name="discard_changes_cancel">لغو</string>
+    <string name="artifact_edits_lost">تغییرات منتشرنشده آرتیفکت‌ها از بین می‌رود.</string>
     <string name="context_compact">فشرده‌سازی چت</string>
     <string name="context_compacting">در حال فشرده‌سازی…</string>
     <string name="context_compact_info">همه‌چیز تا اینجا را در یادداشتی کوتاه‌تر خلاصه می‌کند که مدل همچنان آن را می‌خواند، و زمینه را برای ادامه آزاد می‌کند. چیزی حذف نمی‌شود.</string>

@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.data.datastore.AccountRoster
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.gate.GateAccess
 import com.garfiec.librechat.core.data.repository.AccountSwitcher
+import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BannerRepository
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -118,6 +120,7 @@ class NavHostViewModel(
     private val activeAccountProvider: ActiveAccountProvider,
     private val accountRoster: AccountRoster,
     private val accountSwitcher: AccountSwitcher,
+    artifactDrafts: ArtifactDraftRepository,
     private val userRepository: UserRepository,
     gateAccess: GateAccess,
     foregroundRefresh: ForegroundRoleRefresh,
@@ -278,7 +281,9 @@ class NavHostViewModel(
             accountRoster.entriesFlow(),
             activeAccountProvider.state,
             sessionRevision,
-        ) { entries, accountState, _ ->
+            // The list doesn't wait for the database.
+            artifactDrafts.accountsWithDrafts.onStart { emit(emptySet()) },
+        ) { entries, accountState, _, withDrafts ->
             val activeId = (accountState as? AccountState.Resolved)?.id?.value
             entries
                 .sortedWith(
@@ -301,6 +306,7 @@ class NavHostViewModel(
                         serverIconUrl = entry.serverIconUrl,
                         needsSignIn = needsSignIn,
                         needsTwoFactorSetup = needsSignIn && accountSwitcher.needsTwoFactorSetup(entry.accountId),
+                        hasUnpublishedArtifactEdits = entry.accountId in withDrafts,
                     )
                 }
         }

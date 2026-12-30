@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.db.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.garfiec.librechat.core.common.identity.CrossAccount
 import com.garfiec.librechat.core.data.db.entity.DraftEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -19,6 +20,11 @@ interface DraftDao {
 
     @Query("SELECT * FROM drafts WHERE accountId = :accountId ORDER BY updated_at DESC")
     fun observeDraftsForAccount(accountId: String): Flow<List<DraftEntity>>
+
+    /** The accounts that have a draft whose key starts with [prefix]. [CrossAccount]: tells their ids and nothing of the drafts. */
+    @CrossAccount
+    @Query("SELECT DISTINCT accountId FROM drafts WHERE accountId IS NOT NULL AND substr(conversation_id, 1, length(:prefix)) = :prefix")
+    fun observeAccountsWithDrafts(prefix: String): Flow<List<String>>
 
     // Logout / account-remove scoped purge (the leak fix): delete only this account's rows.
     @Query("DELETE FROM drafts WHERE accountId = :accountId")

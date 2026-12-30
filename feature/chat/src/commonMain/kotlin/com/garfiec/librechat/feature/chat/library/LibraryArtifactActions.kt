@@ -53,5 +53,5 @@ internal fun Result.Error.copyError(): LibraryActionError {
     }
 }
 
-private val CONTENT_FILTER_CODES = setOf(ServerErrorCode.CONTENT_FILTER_BLOCK, "content_filter_uninspectable")
+internal val CONTENT_FILTER_CODES = setOf(ServerErrorCode.CONTENT_FILTER_BLOCK, "content_filter_uninspectable")
 private const val HTTP_FORBIDDEN = 403

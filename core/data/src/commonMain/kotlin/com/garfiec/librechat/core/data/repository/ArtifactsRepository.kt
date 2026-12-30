@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.LibraryLinkEnd
+import com.garfiec.librechat.core.model.exhibits.PublishLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.SeenLink
@@ -34,6 +35,9 @@ import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -62,6 +66,12 @@ interface ArtifactsRepository {
     /** Pages may read live data on this server. */
     val liveData: Flow<Boolean>
 
+    /** Bytes one file of an artifact may hold on this server, or null when it doesn't say. */
+    val fileSizeLimit: Flow<Long?>
+
+    /** Versions made in the editor, for the screens under it. */
+    val published: SharedFlow<ArtifactVersionRef>
+
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
     suspend fun get(artifactId: String): Result<LibraryArtifactView>
 
@@ -83,6 +93,15 @@ interface ArtifactsRepository {
 
     /** A new live version with [from]'s files, made from live version [base]. */
     suspend fun restore(artifactId: String, base: Int, from: Int): Result<LibraryArtifactDetail>
+
+    /**
+     * A new live version with the files of [request]. Finishes even when the caller is cancelled. A
+     * failure isn't logged, as a refused build quotes the files.
+     */
+    suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest): Result<LibraryArtifactDetail>
+
+    /** Tells [published] of a version the user made. */
+    fun announce(ref: ArtifactVersionRef)
 
     /** [ref] with the list of its files. */
     suspend fun version(ref: ArtifactVersionRef): Result<LibraryArtifactDetail>
@@ -151,6 +170,11 @@ class ArtifactsRepositoryImpl(
 
     override val liveData: Flow<Boolean> = configRepository.startupConfig.map { it?.exhibitsLive != null }
 
+    override val fileSizeLimit: Flow<Long?> = configRepository.startupConfig.map { it?.exhibitsFileSizeLimit }
+
+    private val _published = MutableSharedFlow<ArtifactVersionRef>(extraBufferCapacity = 8)
+    override val published: SharedFlow<ArtifactVersionRef> = _published.asSharedFlow()
+
     override suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?) =
         safeApiCall { api.list(scope, query, archived, cursor) }
 
@@ -176,6 +200,16 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun restore(artifactId: String, base: Int, from: Int) =
         safeApiCall { api.restore(artifactId, RestoreLibraryArtifactRequest(baseVersion = base, from = from)) }
+
+    override suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest) = scope.async {
+        apiCallCatching<Result<LibraryArtifactDetail>>({ Result.Success(api.publish(artifactId, request)) }) {
+            Result.Error(it, kind = it.failureKind())
+        }
+    }.await()
+
+    override fun announce(ref: ArtifactVersionRef) {
+        _published.tryEmit(ref)
+    }
 
     override suspend fun version(ref: ArtifactVersionRef) = safeApiCall { api.version(ref.artifactId, ref.version) }
 

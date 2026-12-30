@@ -37,6 +37,7 @@
     <string name="discard_changes_message">Se perderán los cambios sin guardar.</string>
     <string name="discard_changes_confirm">Descartar</string>
     <string name="discard_changes_cancel">Cancelar</string>
+    <string name="artifact_edits_lost">Se perderán los cambios sin publicar en artefactos.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">Compactar conversación</string>
     <string name="context_compacting">Compactando…</string>

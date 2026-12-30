@@ -15,6 +15,8 @@ data class LibraryArtifactCodeUiState(
     /** The file on screen. Null while the files are being read, or couldn't be. */
     val file: LibraryCodeFile? = null,
     val content: LibraryCodeContent = LibraryCodeContent.Loading,
+    /** The user may change [file], and publish it as the version after this one. */
+    val canEdit: Boolean = false,
 )
 
 @Immutable

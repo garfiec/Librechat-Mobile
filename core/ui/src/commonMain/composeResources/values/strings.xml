@@ -49,6 +49,8 @@
     <string name="discard_changes_message">Your unsaved changes will be lost.</string>
     <string name="discard_changes_confirm">Discard</string>
     <string name="discard_changes_cancel">Cancel</string>
+    <!-- Added to the question before signing out or removing an account -->
+    <string name="artifact_edits_lost">Unpublished changes to artifacts will be lost.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">Compact conversation</string>
     <string name="context_compacting">Compacting…</string>

@@ -64,4 +64,33 @@ class SmartPunctuationTest {
         assertEquals("it’s /cmd \"x\" a--", state.text.toString())
         assertEquals(TextRange(17), state.selection)
     }
+
+    private fun TextFieldState.insert(text: String) = edit {
+        replace(selection.min, selection.max, text)
+        placeCursorAtEnd()
+        with(TypedPunctuationTransformation) { transformInput() }
+    }
+
+    @Test
+    fun a_bare_field_takes_back_what_the_keyboard_made_of_each_key() {
+        val state = TextFieldState("a-")
+        state.edit {
+            replace(1, 2, "—")
+            with(TypedPunctuationTransformation) { transformInput() }
+        }
+        assertEquals("a--", state.text.toString())
+        state.insert("“")
+        state.insert("’")
+
+        assertEquals("a--\"'", state.text.toString())
+    }
+
+    @Test
+    fun a_bare_field_leaves_pasted_text_as_it_is() {
+        val state = TextFieldState("")
+
+        state.insert("He said “no” — it’s late")
+
+        assertEquals("He said “no” — it’s late", state.text.toString())
+    }
 }

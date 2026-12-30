@@ -145,6 +145,22 @@ data class RestoreLibraryArtifactRequest(
 )
 
 /**
+ * `POST /api/artifacts/:id/versions` with [files]: a new live version of [baseVersion] with these files in
+ * place of its own. Files it leaves out stay as they are; 409 `version_conflict` when [baseVersion] isn't
+ * the newest. A blank [label] is refused, so none is sent as null.
+ */
+@Serializable
+data class PublishLibraryArtifactRequest(
+    val baseVersion: Int,
+    val files: List<LibraryArtifactFileText>,
+    val label: String? = null,
+)
+
+/** A file as it is to be saved, byte order mark and line endings included. */
+@Serializable
+data class LibraryArtifactFileText(val path: String, val content: String)
+
+/**
  * `POST /api/artifacts/:id/copy`: a new artifact of the caller's with [version]'s files. A null [title]
  * keeps the original's. A request repeated with its [key] answers with the copy the first one made.
  */
@@ -237,6 +253,19 @@ data class LibraryArtifactError(
     val question: LiveQuestion? = null,
     /** With `revision_conflict` and `version_conflict`: the artifact as the other change left it. */
     val current: LibraryArtifactDetail? = null,
+    /** The file a refused version is about, e.g. with `file_too_large`. */
+    val path: String? = null,
+    /** With `build_failed`: what the build found. The texts quote the files. */
+    val errors: List<LibraryBuildError> = emptyList(),
+)
+
+@Serializable
+data class LibraryBuildError(
+    val message: String = "",
+    val path: String? = null,
+    /** From 1. */
+    val line: Int? = null,
+    val column: Int? = null,
 )
 
 /** The body of a refused artifact request. */

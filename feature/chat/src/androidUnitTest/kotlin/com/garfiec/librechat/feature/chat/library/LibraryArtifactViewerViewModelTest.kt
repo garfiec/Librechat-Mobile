@@ -33,6 +33,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -58,7 +59,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryArtifactViewerViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val repository = mockk<ArtifactsRepository>(relaxed = true)
+    private val made = MutableSharedFlow<ArtifactVersionRef>()
+    private val repository = mockk<ArtifactsRepository>(relaxed = true) { every { published } returns made }
 
     private fun address(version: Int, current: Int = version, permissions: Int = PermissionBits.VIEW) =
         LibraryArtifactAddress(
@@ -215,6 +217,31 @@ class LibraryArtifactViewerViewModelTest {
 
         coVerify { repository.restore("a1", 3, 1) }
         coVerify { repository.view("a1", null) }
+    }
+
+    @Test
+    fun `a version made in the editor replaces the newest on screen, not an older one`() = runTest(testDispatcher) {
+        coEvery { repository.view("a1", 1) } returns Result.Success(address(1, current = 3))
+        val newest = viewModel(null)
+        val older = viewModel(1)
+        advanceUntilIdle()
+        coEvery { repository.view("a1", null) } returns Result.Success(address(4))
+
+        made.emit(ArtifactVersionRef("other", 9))
+        advanceUntilIdle()
+        assertThat(newest.state.value.version).isEqualTo(3)
+        made.emit(ArtifactVersionRef("a1", 4))
+        advanceUntilIdle()
+
+        assertThat(newest.state.value.version).isEqualTo(4)
+        assertThat(older.state.value.version).isEqualTo(1)
+
+        // One found late, or already on screen, doesn't load the page again.
+        val round = newest.state.value.round
+        made.emit(ArtifactVersionRef("a1", 3))
+        made.emit(ArtifactVersionRef("a1", 4))
+        advanceUntilIdle()
+        assertThat(newest.state.value.round).isEqualTo(round)
     }
 
     @Test

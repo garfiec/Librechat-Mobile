@@ -37,6 +37,7 @@
     <string name="discard_changes_message">ستفقد تغييراتك غير المحفوظة.</string>
     <string name="discard_changes_confirm">تجاهل</string>
     <string name="discard_changes_cancel">إلغاء</string>
+    <string name="artifact_edits_lost">ستفقد التغييرات غير المنشورة في العناصر التفاعلية.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">ضغط المحادثة</string>
     <string name="context_compacting">جارٍ الضغط…</string>

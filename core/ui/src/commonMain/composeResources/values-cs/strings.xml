@@ -40,6 +40,7 @@
     <string name="discard_changes_message">Neuložené změny budou ztraceny.</string>
     <string name="discard_changes_confirm">Zahodit</string>
     <string name="discard_changes_cancel">Zrušit</string>
+    <string name="artifact_edits_lost">Nepublikované změny artefaktů budou ztraceny.</string>
     <string name="context_compact">Komprimovat chat</string>
     <string name="context_compacting">Komprimace…</string>
     <string name="context_compact_info">Shrne dosavadní průběh do kratší poznámky, kterou model dál čte, a uvolní tak kontext pro další zprávy. Nic se nesmaže.</string>

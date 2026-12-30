@@ -40,6 +40,7 @@
     <string name="discard_changes_message">Perubahan yang belum disimpan akan hilang.</string>
     <string name="discard_changes_confirm">Buang</string>
     <string name="discard_changes_cancel">Batal</string>
+    <string name="artifact_edits_lost">Perubahan artefak yang belum diterbitkan akan hilang.</string>
     <string name="context_compact">Padatkan chat</string>
     <string name="context_compacting">Memadatkan…</string>
     <string name="context_compact_info">Merangkum semuanya sejauh ini menjadi catatan lebih singkat yang terus dibaca model, sehingga ruang konteks tersedia untuk langkah berikutnya. Tidak ada yang dihapus.</string>

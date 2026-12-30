@@ -63,6 +63,7 @@ val settingsModule = module {
             roleRepository = get(),
             passkeyRepository = get(),
             insightsRepository = get(),
+            artifactDrafts = get(),
             ioDispatcher = get(KoinQualifiers.IO),
         )
     }

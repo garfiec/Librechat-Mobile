@@ -1,8 +1,10 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactFileText
 import com.garfiec.librechat.core.model.exhibits.LiveCallRequest
 import com.garfiec.librechat.core.model.exhibits.LiveCallsRequest
 import com.garfiec.librechat.core.model.exhibits.LiveConsentRequest
+import com.garfiec.librechat.core.model.exhibits.PublishLibraryArtifactRequest
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -53,6 +55,23 @@ class ArtifactsApiTest {
         assertThat(requests.single().method).isEqualTo(HttpMethod.Post)
         assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/embeds")
         assertThat((requests.single().body as TextContent).text).isEqualTo("""{"ticket":"ticket-1"}""")
+    }
+
+    @Test
+    fun `publishing sends the base version and the given files alone, and waits for a build`() = runTest {
+        val detail = """{"artifact":{"artifactId":"a1","currentVersion":4},"version":{"number":4}}"""
+        val file = LibraryArtifactFileText("css/site.css", "\uFEFFa{}\r\n")
+
+        val made = api(detail).publish("a1", PublishLibraryArtifactRequest(baseVersion = 3, files = listOf(file)))
+        api(detail).publish("a1", PublishLibraryArtifactRequest(3, listOf(file), label = "Bigger title"))
+
+        assertThat(made.version?.number).isEqualTo(4)
+        val (plain, noted) = requests.map { (it.body as TextContent).text }
+        assertThat(plain).isEqualTo("{\"baseVersion\":3,\"files\":[{\"path\":\"css/site.css\",\"content\":\"\uFEFFa{}\\r\\n\"}]}")
+        assertThat(noted).endsWith(""","label":"Bigger title"}""")
+        assertThat(requests.first().method).isEqualTo(HttpMethod.Post)
+        assertThat(requests.first().url.encodedPath).isEqualTo("/api/artifacts/a1/versions")
+        assertThat(requests.first().getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis).isGreaterThan(30_000)
     }
 
     @Test

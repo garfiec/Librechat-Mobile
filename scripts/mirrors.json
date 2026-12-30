@@ -8671,6 +8671,48 @@
       },
       "why": "Which files of a library artifact are shown as code: the largest size, and how text is told from other bytes. `COLORED_LENGTH`, the longest text shown in colours, is `MAX_COLOURED_CHARS` in CodeRows.kt.",
       "failure_mode": "A file that opens on the web is only offered to save here, or is shown without colours."
+    },
+    {
+      "id": "artifact-note-length",
+      "upstream": {
+        "file": "packages/data-schemas/src/schema/exhibit.ts",
+        "symbol": "ARTIFACT_LABEL_MAX_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryEditorQuestions.kt",
+        "symbol": "MAX_NOTE_CHARS"
+      },
+      "why": "The longest note a version published from the editor may have.",
+      "failure_mode": "With a lower limit upstream, publishing with a longer note is refused without a word about the note."
+    },
+    {
+      "id": "artifact-publish-request-size",
+      "upstream": {
+        "file": "client/src/components/Exhibit/edit/save.ts",
+        "symbol": "REQUEST_LIMIT",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactPublisher.kt",
+        "symbol": "MAX_REQUEST_BYTES"
+      },
+      "why": "The most one publishing may send, checked before it goes out.",
+      "failure_mode": "Changes the server takes are refused here, or are sent in vain."
+    },
+    {
+      "id": "artifact-editable-text",
+      "upstream": {
+        "file": "client/src/components/Exhibit/edit/text.ts",
+        "symbol": "toEditable",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFiles.kt",
+        "symbol": "editable"
+      },
+      "why": "Which text files may be edited, and how their line endings and byte order mark are kept.",
+      "failure_mode": "A file edited here comes back with other line endings than on the web, so every line of it reads as changed."
     }
   ]
 }

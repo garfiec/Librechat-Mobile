@@ -49,6 +49,7 @@ import com.garfiec.librechat.core.data.repository.AgentToolsRepository
 import com.garfiec.librechat.core.data.repository.AgentToolsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepositoryImpl
+import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
 import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepositoryImpl
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
@@ -693,6 +694,16 @@ val dataModule = module {
             draftDao = get(),
             activeAccountProvider = get(),
             ioDispatcher = get(KoinQualifiers.IO),
+        )
+    }
+
+    single {
+        ArtifactDraftRepository(
+            draftDao = get(),
+            activeAccountProvider = get(),
+            roster = get(),
+            scope = get<CoroutineScope>(KoinQualifiers.ApplicationScope),
+            dispatcher = get(KoinQualifiers.IO),
         )
     }
 

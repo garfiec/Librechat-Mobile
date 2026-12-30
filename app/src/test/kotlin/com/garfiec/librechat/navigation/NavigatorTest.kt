@@ -13,6 +13,9 @@ import com.garfiec.librechat.feature.auth.navigation.ServerUrl
 import com.garfiec.librechat.feature.auth.navigation.Terms
 import com.garfiec.librechat.feature.auth.navigation.TwoFactorSetup
 import com.garfiec.librechat.feature.chat.navigation.Chat
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactCode
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactEditor
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactViewer
 import com.garfiec.librechat.feature.chat.navigation.NewChat
 import com.garfiec.librechat.feature.conversations.navigation.ProjectChats
 import com.garfiec.librechat.feature.conversations.navigation.Projects
@@ -648,5 +651,21 @@ class NavigatorTest {
         navigator.replace(AgentDetail("a1"), AgentDetail("copy"))
 
         assertEquals(listOf(AgentMarketplace, AgentDetail("a1"), NewChat("a1")), navigator.backStack.toList())
+    }
+
+    @Test
+    fun `an artifact has one editor, and opening another leaves the other screens alone`() {
+        val code = LibraryArtifactCode("a1", 3)
+        val editor = LibraryArtifactEditor(code, "index.html")
+        val again = LibraryArtifactCode("a1", 4)
+        val navigator = createNavigator(NewChat(), code, editor, LibraryArtifactViewer("a1"), again)
+
+        val next = LibraryArtifactEditor(again, "site.css")
+        navigator.navigate(next)
+        assertEquals(listOf(NewChat(), code, LibraryArtifactViewer("a1"), again, next), navigator.backStack.toList())
+
+        val other = LibraryArtifactEditor(LibraryArtifactCode("a2", 1), "index.html")
+        navigator.navigate(other)
+        assertEquals(listOf(NewChat(), code, LibraryArtifactViewer("a1"), again, next, other), navigator.backStack.toList())
     }
 }
