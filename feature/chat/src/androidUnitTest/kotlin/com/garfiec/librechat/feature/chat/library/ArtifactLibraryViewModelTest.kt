@@ -2,9 +2,20 @@ package com.garfiec.librechat.feature.chat.library
 
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.permissions.UserRolePermissions
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.ARCHIVE
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.COPY_LINK
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.DELETE
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.MAKE_COPY
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.RENAME
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.SHARE
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.UNARCHIVE
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -13,6 +24,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -32,7 +44,26 @@ class ArtifactLibraryViewModelTest {
     private val repository = mockk<ArtifactsRepository> {
         every { available } returns flowOf(true)
         every { liveData } returns flowOf(false)
+        every { publicLinks } returns flowOf(false)
     }
+
+    private val role = MutableStateFlow<UserRolePermissions?>(role(create = true, share = true))
+
+    private fun role(create: Boolean, share: Boolean) = UserRolePermissions(
+        "USER",
+        permissions = mapOf(
+            "ARTIFACTS" to mapOf("USE" to true, "CREATE" to create, "SHARE" to share),
+            "PEOPLE_PICKER" to mapOf("VIEW_USERS" to true),
+        ),
+    )
+
+    private fun viewModel(archive: Boolean = false) = ArtifactLibraryViewModel(
+        repository = repository,
+        roleRepository = mockk { every { userPermissions } returns role },
+        permissionsRepository = mockk(relaxed = true),
+        liveRepository = mockk(relaxed = true),
+        archive = archive,
+    )
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -60,7 +91,7 @@ class ArtifactLibraryViewModelTest {
     /** With the first two pages read. */
     private fun TestScope.paged(): ArtifactLibraryViewModel {
         servePages()
-        return ArtifactLibraryViewModel(repository).also {
+        return viewModel().also {
             advanceUntilIdle()
             it.loadMore()
             advanceUntilIdle()
@@ -147,7 +178,7 @@ class ArtifactLibraryViewModelTest {
     @Test
     fun `coming back from an artifact takes one that is gone out of the list`() = runTest(dispatcher) {
         serve("a1", "a2")
-        val viewModel = ArtifactLibraryViewModel(repository)
+        val viewModel = viewModel()
         viewModel.refreshOnReturn()
         runCurrent()
         coVerify(exactly = 1) { repository.list(any(), any(), any(), any()) }
@@ -164,7 +195,7 @@ class ArtifactLibraryViewModelTest {
     @Test
     fun `a refresh on the way back that fails leaves the list as it was`() = runTest(dispatcher) {
         serve("a1")
-        val viewModel = ArtifactLibraryViewModel(repository)
+        val viewModel = viewModel()
         runCurrent()
         coEvery { repository.list(any(), any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
 
@@ -173,5 +204,235 @@ class ArtifactLibraryViewModelTest {
 
         assertThat(viewModel.ids()).containsExactly("a1")
         assertThat(viewModel.state.value.failed).isFalse()
+    }
+
+    @Test
+    fun `coming back to a list that could not be read does not call it empty when it still can't`() = runTest(dispatcher) {
+        coEvery { repository.list(any(), any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.refreshOnReturn()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.failed).isTrue()
+    }
+
+    private fun refusal(status: Int, code: String, more: String = "") =
+        Result.Error(ApiException(status, "No", body = """{"error":{"code":"$code"$more}}"""))
+
+    private fun row(permissions: Int, managed: Boolean? = null) =
+        LibraryArtifact(artifactId = "a1", title = "a1", permissions = permissions, managed = managed)
+
+    private fun TestScope.with(vararg artifacts: LibraryArtifact, archive: Boolean = false): ArtifactLibraryViewModel {
+        coEvery { repository.list(any(), any(), any(), any()) } returns Result.Success(LibraryArtifactList(artifacts.toList()))
+        return viewModel(archive).also { advanceUntilIdle() }
+    }
+
+    private fun ArtifactLibraryViewModel.menu() = state.value.rows.single().menu
+
+    @Test
+    fun `a row's menu has what the user's rights and role allow, and follows the role`() = runTest(dispatcher) {
+        val owner = PermissionBits.VIEW or PermissionBits.EDIT or PermissionBits.DELETE or PermissionBits.SHARE
+        val own = with(row(owner))
+        assertThat(own.menu()).containsExactly(COPY_LINK, SHARE, MAKE_COPY, RENAME, ARCHIVE, DELETE).inOrder()
+        assertThat(with(row(PermissionBits.VIEW or PermissionBits.EDIT)).menu()).containsExactly(COPY_LINK, MAKE_COPY, RENAME).inOrder()
+        assertThat(with(row(PermissionBits.VIEW)).menu()).containsExactly(COPY_LINK, MAKE_COPY).inOrder()
+        assertThat(with(row(PermissionBits.VIEW, managed = true)).menu()).containsExactly(COPY_LINK, MAKE_COPY, ARCHIVE, DELETE).inOrder()
+        assertThat(with(row(owner), archive = true).menu())
+            .containsExactly(COPY_LINK, SHARE, MAKE_COPY, RENAME, UNARCHIVE, DELETE).inOrder()
+
+        role.value = role(create = false, share = false)
+        runCurrent()
+        assertThat(own.menu()).containsExactly(COPY_LINK, RENAME, ARCHIVE, DELETE).inOrder()
+    }
+
+    @Test
+    fun `the archive asks for the archived ones of everybody and names who made them`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.VIEW).copy(owner = "Bea", archivedAt = "2026-12-01"), archive = true)
+
+        coVerify { repository.list("all", null, true, null) }
+        assertThat(viewModel.state.value.rows.single().owner).isEqualTo("Bea")
+        assertThat(with(row(PermissionBits.VIEW).copy(owner = "Bea")).state.value.rows.single().owner).isNull()
+    }
+
+    @Test
+    fun `an archived artifact leaves the list once the server has it, and Undo brings it back`() = runTest(dispatcher) {
+        coEvery { repository.setArchived("a2", any()) } coAnswers {
+            delay(5)
+            held = if (secondArg()) held - "a2" else listOf("a2") + held
+            Result.Success(LibraryArtifact(artifactId = "a2"))
+        }
+        val viewModel = paged()
+
+        viewModel.archive("a2")
+        viewModel.archive("a2")
+        runCurrent()
+        assertThat(viewModel.state.value.rows.single { it.busy }.artifactId).isEqualTo("a2")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { repository.setArchived("a2", true) }
+        assertThat(viewModel.ids()).containsExactly("a1", "a3", "a4", "a5").inOrder()
+        val notice = viewModel.state.value.archiveNotice!!
+        assertThat(notice).isEqualTo(LibraryArchiveNotice("a2", "a2", archived = true))
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertThat(viewModel.ids()).containsExactly("a1", "a3", "a4", "a5", "a6", "a7").inOrder()
+
+        viewModel.undoArchive(notice)
+        viewModel.endNotice(notice)
+        advanceUntilIdle()
+        assertThat(viewModel.ids()).containsExactly("a2", "a1", "a3", "a4", "a5", "a6").inOrder()
+        assertThat(viewModel.state.value.archiveNotice).isNull()
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertThat(viewModel.ids()).containsExactly("a2", "a1", "a3", "a4", "a5", "a6", "a7").inOrder()
+    }
+
+    @Test
+    fun `a read from before the archiving does not bring the artifact back`() = runTest(dispatcher) {
+        val viewModel = paged()
+        coEvery { repository.setArchived("a1", true) } coAnswers {
+            held = held - "a1"
+            Result.Success(LibraryArtifact(artifactId = "a1"))
+        }
+        val before = held
+        coEvery { repository.list(any(), any(), any(), null) } coAnswers {
+            delay(20)
+            Result.Success(LibraryArtifactList(before.map { LibraryArtifact(artifactId = it, title = it) }))
+        }
+        viewModel.refreshOnReturn()
+        runCurrent()
+        servePages()
+
+        viewModel.archive("a1")
+        advanceUntilIdle()
+
+        assertThat(viewModel.ids()).doesNotContain("a1")
+        assertThat(viewModel.ids()).isNotEmpty()
+    }
+
+    @Test
+    fun `a failed archive leaves the row and says so`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.DELETE))
+        coEvery { repository.setArchived("a1", true) } returns Result.Error(ApiException(500, "Down"))
+
+        viewModel.archive("a1")
+        advanceUntilIdle()
+
+        assertThat(viewModel.ids()).containsExactly("a1")
+        assertThat(viewModel.state.value.rows.single().busy).isFalse()
+        assertThat(viewModel.state.value.archiveNotice).isNull()
+        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.ARCHIVE)
+    }
+
+    @Test
+    fun `an artifact someone else deleted meanwhile leaves the list, and deleting it is not an error`() = runTest(dispatcher) {
+        coEvery { repository.setArchived(any(), any()) } returns refusal(404, "not_found")
+        coEvery { repository.delete(any()) } returns refusal(404, "not_found")
+        val archived = paged()
+        held = held - "a1"
+        archived.archive("a1")
+        advanceUntilIdle()
+        assertThat(archived.ids()).doesNotContain("a1")
+        assertThat(archived.state.value.actionError).isEqualTo(LibraryActionError.GONE)
+
+        held = held - "a2"
+        archived.endError(LibraryActionError.GONE)
+        archived.delete("a2")
+        advanceUntilIdle()
+        assertThat(archived.ids()).doesNotContain("a2")
+        assertThat(archived.state.value.actionError).isNull()
+    }
+
+    @Test
+    fun `a list whose read rows are all gone offers to try again when the rest can't be read`() = runTest(dispatcher) {
+        servePages()
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        coEvery { repository.delete(any()) } returns Result.Success(Unit)
+        coEvery { repository.list(any(), any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
+
+        viewModel.delete("a1")
+        viewModel.delete("a2")
+        advanceUntilIdle()
+
+        assertThat(viewModel.ids()).isEmpty()
+        assertThat(viewModel.state.value.failed).isTrue()
+    }
+
+    @Test
+    fun `a rename that lost to another edit takes over that edit for the next try`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.EDIT).copy(revision = 7, owner = "Bea"))
+        val sent = mutableListOf<Int>()
+        coEvery { repository.rename(any(), "New") } answers {
+            sent += firstArg<LibraryArtifact>().revision
+            val current = ""","current":{"artifact":{"artifactId":"a1","title":"Theirs","revision":8,"permissions":2},"version":null}"""
+            refusal(409, "revision_conflict", current)
+        }
+        coEvery { repository.list(any(), any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
+
+        viewModel.rename("a1", "New")
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.rows.single().title).isEqualTo("Theirs")
+        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.OUTDATED)
+        viewModel.rename("a1", " New ")
+        advanceUntilIdle()
+
+        assertThat(sent).containsExactly(7, 8).inOrder()
+    }
+
+    @Test
+    fun `a copy is opened, and a retry after a lost answer asks for the same one`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.VIEW).copy(title = "Guide", currentVersion = 4))
+        val opened = mutableListOf<String>()
+        backgroundScope.launch { viewModel.opened.collect { opened += it } }
+        runCurrent()
+        val keys = mutableListOf<String>()
+        var answer: Result<LibraryArtifactDetail> = Result.Error(IllegalStateException("Lost"))
+        coEvery { repository.copy(ArtifactVersionRef("a1", 4), "Copy of Guide", capture(keys)) } coAnswers { answer }
+
+        viewModel.copy("a1") { "Copy of $it" }
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.COPY)
+        answer = Result.Success(LibraryArtifactDetail(LibraryArtifact(artifactId = "c1")))
+        repeat(2) {
+            viewModel.copy("a1") { "Copy of $it" }
+            advanceUntilIdle()
+        }
+        runCurrent()
+
+        assertThat(opened).containsExactly("c1", "c1")
+        assertThat(keys[1]).isEqualTo(keys[0])
+        assertThat(keys[2]).isNotEqualTo(keys[1])
+    }
+
+    @Test
+    fun `a title too long for the server is left to it`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.VIEW).copy(title = "x".repeat(195)))
+        coEvery { repository.copy(any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
+
+        viewModel.copy("a1") { "Copy of $it" }
+        advanceUntilIdle()
+
+        coVerify { repository.copy(any(), null, any()) }
+    }
+
+    @Test
+    fun `a refused copy says why`() = runTest(dispatcher) {
+        suspend fun said(result: Result.Error): LibraryActionError? {
+            val viewModel = with(row(PermissionBits.VIEW))
+            coEvery { repository.copy(any(), any(), any()) } returns result
+            viewModel.copy("a1") { it }
+            advanceUntilIdle()
+            return viewModel.state.value.actionError
+        }
+
+        assertThat(said(refusal(403, "artifact_limit"))).isEqualTo(LibraryActionError.COPY_LIMIT)
+        val denied = ApiException(403, "No", body = """{"message":"Forbidden"}""")
+        assertThat(said(Result.Error(denied))).isEqualTo(LibraryActionError.COPY_DENIED)
+        val filtered = ApiException(400, "No", body = """{"error":"content_filter_block","message":"No"}""")
+        assertThat(said(Result.Error(filtered))).isEqualTo(LibraryActionError.COPY_BLOCKED)
+        assertThat(said(refusal(404, "not_found"))).isEqualTo(LibraryActionError.GONE)
     }
 }

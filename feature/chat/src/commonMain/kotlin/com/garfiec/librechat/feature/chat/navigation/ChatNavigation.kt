@@ -135,6 +135,9 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 /** The artifact library (0.9.0-rc1 exhibits). */
 @Serializable data object ArtifactLibrary : ChatRoute
 
+/** The archived artifacts of the library. */
+@Serializable data object ArtifactArchive : ChatRoute
+
 /** One library artifact at [version], or its newest when null. */
 @Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
 
@@ -297,13 +300,26 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
     onSignInAgain: () -> Unit,
 ) {
     entry<ArtifactLibrary> {
-        ArtifactLibraryScreen(onBack = onBack, onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) })
+        ArtifactLibraryScreen(
+            onBack = onBack,
+            onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) },
+            onOpenArchive = { onNavigate(ArtifactArchive) },
+        )
+    }
+    entry<ArtifactArchive> {
+        ArtifactLibraryScreen(
+            onBack = onBack,
+            onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) },
+            onOpenArchive = {},
+            archive = true,
+        )
     }
     entry<LibraryArtifactViewer> { key ->
         LibraryArtifactViewerScreen(
             artifactId = key.artifactId,
             version = key.version,
             onBack = { onRemove(key) },
+            onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) },
             onSignInAgain = onSignInAgain,
         )
     }
@@ -484,6 +500,7 @@ val chatSerializersModule = SerializersModule {
         subclass(SharedChatArtifact::class, SharedChatArtifact.serializer())
         subclass(PublicArtifact::class, PublicArtifact.serializer())
         subclass(ArtifactLibrary::class, ArtifactLibrary.serializer())
+        subclass(ArtifactArchive::class, ArtifactArchive.serializer())
         subclass(LibraryArtifactViewer::class, LibraryArtifactViewer.serializer())
     }
 }

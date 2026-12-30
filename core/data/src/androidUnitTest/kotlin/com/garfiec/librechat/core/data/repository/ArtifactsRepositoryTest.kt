@@ -2,7 +2,10 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.exhibits.CopyLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.LiveSettings
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -15,8 +18,12 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -88,7 +95,41 @@ class ArtifactsRepositoryTest {
     @Test
     fun `an artifact's web addresses open under the deployment root`() = runTest {
         assertThat(repository().webUrl("a1", 3)).isEqualTo("https://chat.example.com/sub/a/a1?v=3")
+        assertThat(repository().webUrl("a1", null)).isEqualTo("https://chat.example.com/sub/a/a1")
         assertThat(repository().publicLinkUrl("L1")).isEqualTo("https://chat.example.com/sub/share/artifact/L1")
+    }
+
+    @Test
+    fun `leaving the screen does not stop a change to an artifact`() = runTest {
+        val asked = Channel<Unit>(Channel.UNLIMITED)
+        val answer = CompletableDeferred<Unit>()
+        val finished = Channel<String>(Channel.UNLIMITED)
+        suspend fun answerLater(what: String) {
+            asked.send(Unit)
+            answer.await()
+            finished.send(what)
+        }
+        coEvery { api.archive("a1") } coAnswers { answerLater("archive").let { LibraryArtifact(artifactId = "a1") } }
+        coEvery { api.unarchive("a1") } coAnswers { answerLater("unarchive").let { LibraryArtifact(artifactId = "a1") } }
+        coEvery { api.copy("a1", CopyLibraryArtifactRequest(2, "Copy", "k")) } coAnswers {
+            answerLater("copy").let { LibraryArtifactDetail(LibraryArtifact(artifactId = "a2")) }
+        }
+        coEvery { api.update("a1", any()) } coAnswers { answerLater("rename").let { LibraryArtifact(artifactId = "a1") } }
+        coEvery { api.delete("a1") } coAnswers { answerLater("delete") }
+        val repository = repository()
+
+        val screen = launch {
+            launch { repository.setArchived("a1", true) }
+            launch { repository.setArchived("a1", false) }
+            launch { repository.copy(ArtifactVersionRef("a1", 2), "Copy", "k") }
+            launch { repository.rename(LibraryArtifact(artifactId = "a1"), "New") }
+            launch { repository.delete("a1") }
+        }
+        repeat(5) { asked.receive() }
+        screen.cancelAndJoin()
+        answer.complete(Unit)
+
+        assertThat(List(5) { finished.receive() }).containsExactly("archive", "unarchive", "copy", "rename", "delete")
     }
 
     @Test

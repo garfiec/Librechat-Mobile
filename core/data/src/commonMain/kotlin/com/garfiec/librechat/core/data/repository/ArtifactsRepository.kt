@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
+import com.garfiec.librechat.core.model.exhibits.CopyLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactAddress
@@ -29,6 +30,7 @@ import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -59,8 +61,21 @@ interface ArtifactsRepository {
 
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
     suspend fun get(artifactId: String): Result<LibraryArtifactView>
+
+    /** Finishes even when the caller is cancelled. */
     suspend fun rename(artifact: LibraryArtifact, title: String): Result<LibraryArtifact>
+
+    /** Finishes even when the caller is cancelled. */
     suspend fun delete(artifactId: String): Result<Unit>
+
+    /** Archives for everyone with access, or takes it back. Finishes even when the caller is cancelled. */
+    suspend fun setArchived(artifactId: String, archived: Boolean): Result<LibraryArtifact>
+
+    /**
+     * A new artifact of the user's from [ref]; [title] null keeps the original's. [key] names the copy,
+     * so that a repeat after a lost answer makes no second one. Finishes even when the caller is cancelled.
+     */
+    suspend fun copy(ref: ArtifactVersionRef, title: String?, key: String): Result<LibraryArtifactDetail>
     suspend fun versions(artifactId: String, before: Int?): Result<LibraryArtifactVersionList>
 
     /** A new live version with [from]'s files, made from live version [base]. */
@@ -93,8 +108,8 @@ interface ArtifactsRepository {
     /** `<server>/share/artifact/<linkId>`, which opens without an account. */
     fun publicLinkUrl(linkId: String): String
 
-    /** `<server>/a/<id>?v=<version>`, the artifact's page in the web client. */
-    fun webUrl(artifactId: String, version: Int): String
+    /** `<server>/a/<id>`, the artifact's page in the web client, with `?v=<version>` unless it is null. */
+    fun webUrl(artifactId: String, version: Int?): String
 
     /** The version the library viewer shows now, or null. */
     fun setShown(ref: ArtifactVersionRef?)
@@ -132,11 +147,21 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun get(artifactId: String) = safeApiCall { api.get(artifactId) }
 
-    override suspend fun rename(artifact: LibraryArtifact, title: String) = safeApiCall {
-        api.update(artifact.artifactId, UpdateLibraryArtifactRequest(expectedRevision = artifact.revision, title = title))
-    }
+    override suspend fun rename(artifact: LibraryArtifact, title: String) = scope.async {
+        safeApiCall {
+            api.update(artifact.artifactId, UpdateLibraryArtifactRequest(expectedRevision = artifact.revision, title = title))
+        }
+    }.await()
 
-    override suspend fun delete(artifactId: String) = safeApiCall { api.delete(artifactId) }
+    override suspend fun delete(artifactId: String) = scope.async { safeApiCall { api.delete(artifactId) } }.await()
+
+    override suspend fun setArchived(artifactId: String, archived: Boolean) = scope.async {
+        safeApiCall { if (archived) api.archive(artifactId) else api.unarchive(artifactId) }
+    }.await()
+
+    override suspend fun copy(ref: ArtifactVersionRef, title: String?, key: String) = scope.async {
+        safeApiCall { api.copy(ref.artifactId, CopyLibraryArtifactRequest(ref.version, title, key)) }
+    }.await()
 
     override suspend fun versions(artifactId: String, before: Int?) = safeApiCall { api.versions(artifactId, before) }
 
@@ -178,8 +203,8 @@ class ArtifactsRepositoryImpl(
     override fun publicLinkUrl(linkId: String): String =
         "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/share/artifact/$linkId"
 
-    override fun webUrl(artifactId: String, version: Int): String =
-        "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/a/$artifactId?v=$version"
+    override fun webUrl(artifactId: String, version: Int?): String =
+        "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/a/$artifactId${version?.let { "?v=$it" }.orEmpty()}"
 
     override fun setShown(ref: ArtifactVersionRef?) {
         shown = ref

@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -21,23 +22,22 @@ import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.components.share.LocalExternalUriHandler
 import com.garfiec.librechat.core.ui.glass.OpaqueOverlays
 import com.garfiec.librechat.core.ui.mcp.McpVariablesSheet
+import com.garfiec.librechat.core.ui.platform.ClipboardWriter
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
 import com.garfiec.librechat.feature.chat.resources.Res
-import com.garfiec.librechat.feature.chat.resources.library_error_connect
-import com.garfiec.librechat.feature.chat.resources.library_error_delete
+import com.garfiec.librechat.feature.chat.resources.library_copy_title
 import com.garfiec.librechat.feature.chat.resources.library_error_link_refused
-import com.garfiec.librechat.feature.chat.resources.library_error_outdated
-import com.garfiec.librechat.feature.chat.resources.library_error_rename
-import com.garfiec.librechat.feature.chat.resources.library_error_restore
-import com.garfiec.librechat.feature.chat.resources.library_error_versions
+import com.garfiec.librechat.feature.chat.resources.library_link_copied
 import com.garfiec.librechat.feature.chat.resources.library_place_absent
 import com.garfiec.librechat.feature.chat.resources.library_place_failed
 import com.garfiec.librechat.feature.chat.resources.library_place_nested
 import com.garfiec.librechat.feature.chat.resources.library_place_strict
 import com.garfiec.librechat.feature.chat.resources.retry
+import com.garfiec.librechat.feature.chat.screen.showNotice
 import com.garfiec.librechat.feature.chat.viewmodel.McpSignInViewModel
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,12 +47,22 @@ import org.koin.core.parameter.parametersOf
 fun ArtifactLibraryScreen(
     onBack: () -> Unit,
     onOpen: (artifactId: String) -> Unit,
+    onOpenArchive: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ArtifactLibraryViewModel = koinViewModel(),
+    /** The archived artifacts instead of the others. */
+    archive: Boolean = false,
+    viewModel: ArtifactLibraryViewModel = koinViewModel(key = "library:$archive") { parametersOf(archive) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val sharing by viewModel.sharing.ui.collectAsStateWithLifecycle()
+    val clipboard = rememberClipboardWriter()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val currentOnOpen by rememberUpdatedState(onOpen)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshOnReturn() }
-    val actions = remember(viewModel, onBack, onOpen) {
+    LaunchedEffect(viewModel) { viewModel.opened.collect { currentOnOpen(it) } }
+    LibraryNotices(snackbar, state.actionError, viewModel::endError, state.archiveNotice, viewModel::endNotice, viewModel::undoArchive)
+    val actions = remember(viewModel, onBack, onOpen, onOpenArchive) {
         ArtifactLibraryActions(
             onBack = onBack,
             onSelectTab = viewModel::selectTab,
@@ -61,16 +71,41 @@ fun ArtifactLibraryScreen(
             onLoadMore = viewModel::loadMore,
             onRetryLoadMore = viewModel::retryLoadMore,
             onOpen = onOpen,
+            onOpenArchive = onOpenArchive,
+            row = LibraryRowActions(
+                onCopyLink = { id -> scope.launch { copyLink(clipboard, snackbar, viewModel.linkTo(id)) } },
+                onShare = viewModel::share,
+                onMakeCopy = { id -> viewModel.copy(id, ::copyTitle) },
+                onRename = viewModel::rename,
+                onArchive = viewModel::archive,
+                onDelete = viewModel::delete,
+            ),
         )
     }
-    ArtifactLibraryContent(state = state, actions = actions, modifier = modifier)
+    ArtifactLibraryContent(
+        state = state,
+        actions = actions,
+        modifier = modifier,
+        snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+    )
+    sharing?.let { ui ->
+        LibrarySharingSheet(ui, remember(viewModel) { sharingActions(viewModel.sharing, onCopy = { url -> clipboard.copy(url, "") }) })
+    }
 }
+
+private suspend fun copyLink(clipboard: ClipboardWriter, snackbar: SnackbarHostState, url: String) {
+    clipboard.copy(url, "")
+    snackbar.showNotice(getString(Res.string.library_link_copied))
+}
+
+private suspend fun copyTitle(original: String): String = getString(Res.string.library_copy_title, original)
 
 @Composable
 fun LibraryArtifactViewerScreen(
     artifactId: String,
     version: Int?,
     onBack: () -> Unit,
+    onOpen: (artifactId: String) -> Unit,
     /** Ends this session and opens the sign-in for the same account, whose provider renews its sign-in. */
     onSignInAgain: () -> Unit,
     modifier: Modifier = Modifier,
@@ -83,7 +118,9 @@ fun LibraryArtifactViewerScreen(
     val browser = LocalExternalUriHandler.current ?: uriHandler
     val clipboard = rememberClipboardWriter()
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val currentOnBack by rememberUpdatedState(onBack)
+    val currentOnOpen by rememberUpdatedState(onOpen)
 
     DisposableEffect(viewModel) {
         viewModel.setVisible(true)
@@ -94,12 +131,15 @@ fun LibraryArtifactViewerScreen(
         onStopOrDispose { viewModel.live.setSeen(false) }
     }
     LaunchedEffect(state.deleted) { if (state.deleted) currentOnBack() }
-    LaunchedEffect(state.actionError) {
-        val error = state.actionError ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(error.message()))
-        // After the snackbar: consuming restarts this effect, which would take it down.
-        viewModel.consumeError()
-    }
+    LaunchedEffect(viewModel) { viewModel.opened.collect { currentOnOpen(it) } }
+    LibraryNotices(
+        snackbar = snackbar,
+        error = state.actionError,
+        onErrorEnd = viewModel::endError,
+        archived = state.archiveNotice,
+        onArchivedEnd = viewModel::endNotice,
+        onUndo = { viewModel.setArchived(!it.archived, announced = false) },
+    )
 
     val actions = remember(viewModel, onBack, uriHandler, browser) {
         LibraryArtifactViewerActions(
@@ -111,11 +151,16 @@ fun LibraryArtifactViewerScreen(
             onCloseVersions = viewModel::closeVersions,
             onRename = viewModel::rename,
             onDelete = viewModel::delete,
-            sharing = sharingActions(viewModel, onCopy = { url -> clipboard.copy(url, "") }),
+            sharing = sharingActions(viewModel.sharing, onOpen = viewModel::openSharing, onCopy = { url -> clipboard.copy(url, "") }),
             links = LibraryPageLinkActions(
                 onOpen = { url -> runCatching { uriHandler.openUri(url) } },
                 onDismiss = viewModel::dismissLink,
                 onOpenWeb = { url -> runCatching { browser.openUri(url) } },
+            ),
+            manage = LibraryManageActions(
+                onCopyLink = { scope.launch { copyLink(clipboard, snackbar, viewModel.link) } },
+                onMakeCopy = { viewModel.copy(::copyTitle) },
+                onSetArchived = { viewModel.setArchived(it) },
             ),
         )
     }
@@ -129,7 +174,7 @@ fun LibraryArtifactViewerScreen(
             live = live,
             liveActions = rememberLiveDataActions(viewModel, onSignInAgain),
             sharing = sharing,
-            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+            snackbarHost = { LibraryPageSnackbarHost(snackbar) },
             frame = { url, frameModifier ->
                 LibraryArtifactPageFrame(
                     url = url,
@@ -168,7 +213,7 @@ fun SharedArtifactScreen(
             onOpenLink = { url -> runCatching { uriHandler.openUri(url) } },
             onDismissLink = viewModel::dismissLink,
             modifier = modifier,
-            snackbarHost = { AdaptiveSnackbarHost(snackbar) },
+            snackbarHost = { LibraryPageSnackbarHost(snackbar) },
             frame = { url, frameModifier ->
                 LibraryArtifactPageFrame(url = url, round = state.round, onMessage = viewModel::onFrameMessage, modifier = frameModifier)
             },
@@ -207,11 +252,14 @@ private fun LibraryArtifactPageFrame(
     }
 }
 
-private fun sharingActions(viewModel: LibraryArtifactViewerViewModel, onCopy: (String) -> Unit): LibrarySharingActions {
-    val sharing = viewModel.sharing
+private fun sharingActions(
+    sharing: LibraryArtifactSharing,
+    onCopy: (String) -> Unit,
+    onOpen: () -> Unit = {},
+): LibrarySharingActions {
     val access = sharing.access
     return LibrarySharingActions(
-        onOpen = viewModel::openSharing,
+        onOpen = onOpen,
         onClose = sharing::close,
         onPage = sharing::showPage,
         onCopy = onCopy,
@@ -285,14 +333,4 @@ private fun LiveConnectionHost(
         val url = connection?.signInUrl ?: return@LaunchedEffect
         if (!signIn.signIn(connection?.server.orEmpty(), url)) connector.end()
     }
-}
-
-private fun LibraryActionError.message() = when (this) {
-    LibraryActionError.RENAME -> Res.string.library_error_rename
-    LibraryActionError.DELETE -> Res.string.library_error_delete
-    LibraryActionError.RESTORE -> Res.string.library_error_restore
-    LibraryActionError.VERSIONS -> Res.string.library_error_versions
-    LibraryActionError.LINK_REFUSED -> Res.string.library_error_link_refused
-    LibraryActionError.OUTDATED -> Res.string.library_error_outdated
-    LibraryActionError.CONNECT -> Res.string.library_error_connect
 }

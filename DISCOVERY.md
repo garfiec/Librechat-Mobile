@@ -2689,9 +2689,13 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 exhibit/link-refused shows a notice. isLive marks a
                                                 library row while config exhibitsLive is set, and the
                                                 link sheet lists version.live's tools; <server>/a/<id>
-                                                ?v=N links open in the viewer. Not built: archive and
-                                                the Archived tab, copy and create, editing, ACL
-                                                sharing, draft previews, the 8 s silence timeout
+                                                ?v=N links open in the viewer. A row's menu and the
+                                                viewer's copy the /a/<id> address, make a copy,
+                                                rename, archive (scope=all&archived=true lists the
+                                                archive; undo by unarchive) and delete by the
+                                                caller's bits, archive and delete also for who
+                                                manages artifacts. Not built: create, editing,
+                                                draft previews, the 8 s silence timeout
                                                 report, and live auto-open of a version a run saves)
 POST /api/artifacts/embeds {ticket}             artifacts inside artifacts (0.9.0-rc1, BUILT): what a
                                                 place in a page shows, {isShown, title, url, scope,

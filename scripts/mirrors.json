@@ -8643,6 +8643,20 @@
       },
       "why": "How long a hands-free chat listens before giving up, and (`END_SILENCE_MS` in VoiceInputDelegate) how long a pause ends a recorded take.",
       "failure_mode": "The microphone stays open longer, or gives up sooner, than on web."
+    },
+    {
+      "id": "artifact-title-length",
+      "upstream": {
+        "file": "packages/data-schemas/src/schema/exhibit.ts",
+        "symbol": "ARTIFACT_TITLE_MAX_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactActions.kt",
+        "symbol": "MAX_TITLE_CHARS"
+      },
+      "why": "The longest title a copy of a library artifact may be given; a longer \"Copy of …\" keeps the original's title.",
+      "failure_mode": "With a lower limit upstream, copying an artifact with a long title is refused as if the copy itself had failed."
     }
   ]
 }

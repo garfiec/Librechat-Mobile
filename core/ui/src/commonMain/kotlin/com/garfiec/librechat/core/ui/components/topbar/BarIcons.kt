@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.Unarchive
 import com.garfiec.librechat.core.model.pullrequest.PullRequestIcon
 import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestGlyphs
 
@@ -89,6 +90,7 @@ object BarIcons {
     val Duplicate = BarIcon(Icons.Outlined.ContentCopy, "doc.on.doc")
     val Handoff = BarIcon(Icons.Outlined.ForkRight, "arrow.triangle.branch")
     val Archive = BarIcon(Icons.Outlined.Archive, "archivebox")
+    val Unarchive = BarIcon(Icons.Outlined.Unarchive, "tray.and.arrow.up")
     val Delete = BarIcon(Icons.Outlined.DeleteOutline, "trash")
 
     // A conversation's pull request: open, draft and closed share the pull glyph; merged has its own.
@@ -143,7 +145,7 @@ object BarIcons {
 
     val all: List<BarIcon> = listOf(
         Back, Menu, Close, More, Add, Search, Visible, Hidden, Media, LoadPreset, SavePreset, Prompts,
-        Compare, Trace, ContextUsage, Compact, Share, Edit, Duplicate, Archive, Delete,
+        Compare, Trace, ContextUsage, Compact, Share, Edit, Duplicate, Archive, Unarchive, Delete,
         EditFilled, DuplicateFilled, DeleteFilled, ShareFilled, History, Sort, NewFolder, Tools, Import,
         SelectAll, GridView, ListView, Filter, Source, Rendered, Link, Star, StarFilled, OpenInBrowser,
         Bookmark, BookmarkFilled, Confirm, Attach, ClearAll, PullRequest, PullRequestMerged,

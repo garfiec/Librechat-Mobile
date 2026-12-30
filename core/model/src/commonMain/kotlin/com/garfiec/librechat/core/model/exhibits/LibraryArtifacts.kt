@@ -144,6 +144,17 @@ data class RestoreLibraryArtifactRequest(
     val from: Int,
 )
 
+/**
+ * `POST /api/artifacts/:id/copy`: a new artifact of the caller's with [version]'s files. A null [title]
+ * keeps the original's. A request repeated with its [key] answers with the copy the first one made.
+ */
+@Serializable
+data class CopyLibraryArtifactRequest(
+    val version: Int,
+    val title: String? = null,
+    val key: String,
+)
+
 /** The detail a change answers with. */
 @Serializable
 data class LibraryArtifactDetail(
@@ -224,6 +235,8 @@ data class LibraryArtifactError(
     val maxDays: Int? = null,
     /** With `live_changed`: what there is to allow now. */
     val question: LiveQuestion? = null,
+    /** With `revision_conflict` and `version_conflict`: the artifact as the other change left it. */
+    val current: LibraryArtifactDetail? = null,
 )
 
 /** The body of a refused artifact request. */
