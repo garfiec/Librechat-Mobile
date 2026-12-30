@@ -13,7 +13,6 @@ import com.garfiec.librechat.core.model.PromptGroup
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
-import com.garfiec.librechat.core.model.permissions.shareScopes
 import com.garfiec.librechat.feature.chat.prompts.components.PromptSortOrder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +47,8 @@ class PromptsViewModel(
     }
 
     /**
-     * Bumped when any prompt is created, edited or deleted — the signal this list is stale.
+     * Bumped when any prompt is created, edited or deleted, or the viewer's own access to one
+     * changes — the signal this list is stale.
      * Read from the screen's composition and paired with [refreshIfStale].
      */
     val promptLibraryRevision: StateFlow<Long> = promptRepository.revision
@@ -68,13 +68,12 @@ class PromptsViewModel(
         launchReload(current, surfaceErrors = false, fullSpinner = false)
     }
 
-    /** Continuous collector mirroring CREATE/SHARE sub-action flags into UiState. */
+    /** Continuous collector mirroring the CREATE sub-action flag into UiState. */
     private fun observePermissionFlags() {
         viewModelScope.launch {
             roleRepository.userPermissions.collect { role ->
                 _uiState.value = _uiState.value.copy(
                     promptsCreateEnabled = role.hasAccessOrPermissive(PermissionType.PROMPTS, Permission.CREATE),
-                    promptsShareEnabled = role == null || role.shareScopes(PermissionType.PROMPTS).canShare,
                 )
             }
         }
@@ -129,6 +128,8 @@ class PromptsViewModel(
 
                 _uiState.value = _uiState.value.copy(
                     groups = groups.map { it.toDisplayData() },
+                    // The open prompt closes when the viewer can no longer reach it.
+                    selectedGroup = _uiState.value.selectedGroup?.takeIf { open -> groups.any { (it.id ?: it.name) == open.id } },
                     isLoading = false,
                     isRefreshing = false,
                     availableCategories = categories,
@@ -326,22 +327,6 @@ class PromptsViewModel(
         _uiState.value = _uiState.value.copy(error = null)
     }
 
-    // Share
-
-    override fun showShareDialog(groupId: String) {
-        _uiState.value = _uiState.value.copy(
-            showShareDialog = true,
-            shareGroupId = groupId,
-        )
-    }
-
-    override fun dismissShareDialog() {
-        _uiState.value = _uiState.value.copy(
-            showShareDialog = false,
-            shareGroupId = null,
-        )
-    }
-
     // Variable dialog
 
     override fun showVariableDialog(promptTemplate: String) {
@@ -370,6 +355,7 @@ private fun PromptGroup.toDisplayData(): PromptGroupDisplayData {
         name = name,
         oneliner = oneliner,
         category = category,
+        authorId = author,
         authorName = authorName,
         command = command,
         promptText = promptText,
@@ -384,6 +370,7 @@ private fun PromptGroup.toDetailDisplayData(): PromptGroupDetailDisplayData {
         name = name,
         oneliner = oneliner,
         category = category,
+        authorId = author,
         authorName = authorName,
         command = command,
         productionId = productionId,

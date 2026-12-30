@@ -13,7 +13,6 @@
     <string name="action_search">Cerca</string>
     <string name="action_archive">Archivia</string>
     <string name="action_duplicate">Duplica</string>
-    <string name="action_copy_link">Copia link</string>
     <string name="new_chat">Nuova chat</string>
     <string name="load_preset">Carica preimpostazione</string>
     <string name="save_as_preset">Salva come preimpostazione</string>
@@ -516,7 +515,6 @@
     <string name="label_all">Tutte</string>
     <string name="label_sort_by">Ordina per</string>
     <string name="dialog_title_share_prompt">Condividi prompt</string>
-    <string name="label_permission">Autorizzazione</string>
     <string name="dialog_title_fill_variables">Compila le variabili</string>
     <string name="keep_this_answer">Tieni questa risposta</string>
     <string name="reply_stopped">Interrotta</string>
@@ -1032,10 +1030,6 @@
     <string name="prompts_empty">Ancora nessun prompt</string>
     <string name="prompts_empty_category_hint">Prova un'altra categoria o rimuovi il filtro</string>
     <string name="prompts_empty_hint">Tocca + per crearne uno</string>
-    <string name="prompt_shared">Condiviso</string>
-    <string name="prompt_private">Privato</string>
-    <string name="prompt_permission_view_only">Sola lettura</string>
-    <string name="prompt_permission_can_edit">Può modificare</string>
     <string name="prompt_preview_placeholder">Inserisci i valori delle variabili per vedere l'anteprima</string>
     <string name="cd_sync_scroll_on">I riquadri scorrono insieme. Scollega</string>
     <string name="cd_sync_scroll_off">I riquadri scorrono separatamente. Collega</string>

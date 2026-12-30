@@ -35,6 +35,7 @@ import com.garfiec.librechat.core.data.repository.McpOAuthLauncher
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.MemoryRepository
 import com.garfiec.librechat.core.data.repository.MessageRepository
+import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.PresetRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.PromptRepository
@@ -59,6 +60,7 @@ import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
 import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
+import com.garfiec.librechat.feature.chat.prompts.PromptShareViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SessionHandoffViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.SharedChatViewModel
@@ -103,6 +105,7 @@ class ChatModuleVerificationTest {
                 FavoritesRepository::class,
                 FileRepository::class,
                 KeyRepository::class,
+                PermissionsRepository::class,
                 PresetRepository::class,
                 ResumePinStore::class,
                 ProjectRepository::class,
@@ -170,6 +173,8 @@ class ChatModuleVerificationTest {
                     single<TraceRepository> { mockk(relaxed = true) }
                     single<AppUpdateRepository> { mockk(relaxed = true) }
                     single<ShareRepository> { mockk(relaxed = true) }
+                    single<PermissionsRepository> { mockk(relaxed = true) }
+                    single<UserRepository> { mockk(relaxed = true) }
                     single<ConversationRepository> { mockk(relaxed = true) }
                     single<ActiveAccountProvider> { mockk(relaxed = true) }
                     single<ServerUrlProvider> { mockk(relaxed = true) }
@@ -178,6 +183,7 @@ class ChatModuleVerificationTest {
         }.koin
 
         assertTrue(koin.hasDefinitionFor { koin.get<PromptsViewModel>() }, "PromptsViewModel")
+        assertTrue(koin.hasDefinitionFor { koin.get<PromptShareViewModel>() }, "PromptShareViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<SubagentThreadsViewModel>() }, "SubagentThreadsViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<SessionHandoffViewModel>() }, "SessionHandoffViewModel")
         assertTrue(koin.hasDefinitionFor { koin.get<TraceViewerViewModel>() }, "TraceViewerViewModel")

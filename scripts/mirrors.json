@@ -3216,6 +3216,19 @@
       "failure_mode": "The agent sharing section offers a public switch, grants and revokes that 403 for a stock USER role, or hides them from a role upstream newly lets share."
     },
     {
+      "id": "prompt-share-resource-gate",
+      "upstream": {
+        "file": "client/src/components/Prompts/dialogs/SharePrompt.tsx",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/prompts/PromptShareUiState.kt",
+        "symbol": "canShare"
+      },
+      "why": "Web offers a prompt's share dialog only when `(group.author === user.id || role === ADMIN || hasPermission(SHARE)) && hasAccessToSharePrompts`, with no ADMIN exception on the role half. The prompt library copies that, except that the author counts only while the SHARE bits are unknown, since GET and PUT /api/permissions/promptGroup/:id check the bit and not the author.",
+      "failure_mode": "Share is offered on a prompt whose access can't be read or changed (403), or hidden from someone who may share it. Nothing errors in the client."
+    },
+    {
       "id": "agent-share-resource-gate",
       "upstream": {
         "file": "client/src/components/SidePanel/Agents/AgentFooter.tsx",

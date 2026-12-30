@@ -20,6 +20,8 @@ class PromptRepositoryImpl(
     private val _revision = MutableStateFlow(0L)
     override val revision: StateFlow<Long> = _revision.asStateFlow()
 
+    override fun invalidatePrompts() = bumpRevision()
+
     /** Inside `safeApiCall` and after the call, so a rejected mutation never announces a change. */
     private fun bumpRevision() {
         _revision.value += 1

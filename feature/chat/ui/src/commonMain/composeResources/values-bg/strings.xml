@@ -13,7 +13,6 @@
     <string name="action_search">Търсене</string>
     <string name="action_archive">Архивиране</string>
     <string name="action_duplicate">Дублиране</string>
-    <string name="action_copy_link">Копиране на връзката</string>
     <string name="new_chat">Нов чат</string>
     <string name="load_preset">Зареждане на пресет</string>
     <string name="save_as_preset">Запазване като пресет</string>
@@ -510,7 +509,6 @@
     <string name="label_all">Всички</string>
     <string name="label_sort_by">Сортиране по</string>
     <string name="dialog_title_share_prompt">Споделяне на подканата</string>
-    <string name="label_permission">Разрешение</string>
     <string name="dialog_title_fill_variables">Попълване на променливите</string>
     <string name="keep_this_answer">Запазване на този отговор</string>
     <string name="reply_stopped">Спряно</string>
@@ -1014,10 +1012,6 @@
     <string name="prompts_empty">Все още няма подкани</string>
     <string name="prompts_empty_category_hint">Опитайте друга категория или изчистете филтъра</string>
     <string name="prompts_empty_hint">Докоснете +, за да създадете подкана</string>
-    <string name="prompt_shared">Споделена</string>
-    <string name="prompt_private">Лична</string>
-    <string name="prompt_permission_view_only">Само преглед</string>
-    <string name="prompt_permission_can_edit">Може да редактира</string>
     <string name="prompt_preview_placeholder">Въведете стойности на променливите, за да видите визуализация</string>
     <string name="cd_sync_scroll_on">Панелите се превъртат заедно. Разделяне</string>
     <string name="cd_sync_scroll_off">Панелите се превъртат поотделно. Свързване</string>

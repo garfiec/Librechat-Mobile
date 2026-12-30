@@ -14,7 +14,6 @@
     <string name="action_search">Поиск</string>
     <string name="action_archive">В архив</string>
     <string name="action_duplicate">Дублировать</string>
-    <string name="action_copy_link">Скопировать ссылку</string>
 
     <!-- Chat screen -->
     <string name="new_chat">Новый чат</string>
@@ -595,7 +594,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">Поделиться промптом</string>
-    <string name="label_permission">Разрешение</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">Заполнить переменные</string>
@@ -1138,10 +1136,6 @@
     <string name="prompts_empty">Промптов пока нет</string>
     <string name="prompts_empty_category_hint">Выберите другую категорию или сбросьте фильтр</string>
     <string name="prompts_empty_hint">Нажмите +, чтобы создать</string>
-    <string name="prompt_shared">Общий доступ</string>
-    <string name="prompt_private">Личный</string>
-    <string name="prompt_permission_view_only">Только просмотр</string>
-    <string name="prompt_permission_can_edit">Может редактировать</string>
     <string name="prompt_preview_placeholder">Введите значения переменных, чтобы увидеть предпросмотр</string>
     <string name="cd_sync_scroll_on">Панели прокручиваются вместе. Отвязать</string>
     <string name="cd_sync_scroll_off">Панели прокручиваются по отдельности. Связать</string>

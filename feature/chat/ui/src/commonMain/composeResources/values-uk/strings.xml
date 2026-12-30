@@ -13,7 +13,6 @@
     <string name="action_search">Пошук</string>
     <string name="action_archive">Архівувати</string>
     <string name="action_duplicate">Дублювати</string>
-    <string name="action_copy_link">Копіювати посилання</string>
     <string name="new_chat">Новий чат</string>
     <string name="load_preset">Застосувати пресет</string>
     <string name="save_as_preset">Зберегти як пресет</string>
@@ -522,7 +521,6 @@
     <string name="label_all">Усі</string>
     <string name="label_sort_by">Сортувати за</string>
     <string name="dialog_title_share_prompt">Поділитися промптом</string>
-    <string name="label_permission">Дозвіл</string>
     <string name="dialog_title_fill_variables">Заповніть змінні</string>
     <string name="keep_this_answer">Залишити цю відповідь</string>
     <string name="reply_stopped">Зупинено</string>
@@ -1050,10 +1048,6 @@
     <string name="prompts_empty">Промптів поки немає</string>
     <string name="prompts_empty_category_hint">Спробуйте іншу категорію або скиньте фільтр</string>
     <string name="prompts_empty_hint">Торкніться +, щоб створити</string>
-    <string name="prompt_shared">Спільний</string>
-    <string name="prompt_private">Приватний</string>
-    <string name="prompt_permission_view_only">Лише перегляд</string>
-    <string name="prompt_permission_can_edit">Може редагувати</string>
     <string name="prompt_preview_placeholder">Введіть значення змінних, щоб побачити попередній перегляд</string>
     <string name="cd_sync_scroll_on">Панелі прокручуються разом. Від'єднати</string>
     <string name="cd_sync_scroll_off">Панелі прокручуються окремо. Зв'язати</string>

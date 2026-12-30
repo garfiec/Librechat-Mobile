@@ -49,7 +49,6 @@ import com.garfiec.librechat.core.ui.components.PrimaryAction
 import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.feature.chat.prompts.components.PromptFilterSheet
-import com.garfiec.librechat.feature.chat.prompts.components.PromptShareDialog
 import com.garfiec.librechat.feature.chat.prompts.components.PromptSortOrder
 import com.garfiec.librechat.feature.chat.prompts.components.VariableInputDialog
 import com.garfiec.librechat.feature.chat.resources.*
@@ -61,6 +60,8 @@ import org.jetbrains.compose.resources.stringResource
 fun PromptsLibraryContent(
     uiState: PromptsUiState,
     actions: PromptsLibraryActions,
+    share: PromptShareUiState,
+    onShare: (groupId: String) -> Unit,
     onNavigateBack: () -> Unit,
     onUseInChat: (text: String, groupId: String?) -> Unit,
     onNavigateToEditor: (groupId: String?) -> Unit,
@@ -100,9 +101,7 @@ fun PromptsLibraryContent(
                 actions.clearSelectedGroup()
                 onNavigateToEditor(groupId)
             },
-            onShare = {
-                actions.showShareDialog(selectedGroup.id)
-            },
+            onShare = { onShare(selectedGroup.id) }.takeIf { share.canShare(selectedGroup.id, selectedGroup.authorId) },
             isDeleting = uiState.isDeleting,
         )
 
@@ -127,16 +126,6 @@ fun PromptsLibraryContent(
                     onUseInChat(interpolated, selectedGroup.id)
                 },
                 onDismiss = actions::dismissVariableDialog,
-            )
-        }
-
-        // Share dialog
-        if (uiState.showShareDialog) {
-            PromptShareDialog(
-                promptName = selectedGroup.name,
-                isCurrentlyShared = false,
-                onShareToggle = { _, _ -> actions.dismissShareDialog() },
-                onDismiss = actions::dismissShareDialog,
             )
         }
 
@@ -257,8 +246,7 @@ fun PromptsLibraryContent(
                             PromptGroupItem(
                                 group = group,
                                 onClick = { actions.selectGroup(group.id) },
-                                onShare = { actions.showShareDialog(group.id) },
-                                showShareButton = uiState.promptsShareEnabled,
+                                onShare = { onShare(group.id) }.takeIf { share.canShare(group.id, group.authorId) },
                             )
                         }
                     }
@@ -266,26 +254,14 @@ fun PromptsLibraryContent(
             }
         }
     }
-
-    // Share dialog on list view
-    if (uiState.showShareDialog && uiState.selectedGroup == null) {
-        val shareGroup = uiState.groups.firstOrNull { it.id == uiState.shareGroupId }
-        PromptShareDialog(
-            promptName = shareGroup?.name ?: "",
-            isCurrentlyShared = false,
-            onShareToggle = { _, _ -> actions.dismissShareDialog() },
-            onDismiss = actions::dismissShareDialog,
-        )
-    }
 }
 
 @Composable
 private fun PromptGroupItem(
     group: PromptGroupDisplayData,
     onClick: () -> Unit,
-    onShare: () -> Unit,
+    onShare: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    showShareButton: Boolean = true,
 ) {
     Card(
         modifier = modifier
@@ -326,7 +302,7 @@ private fun PromptGroupItem(
                         )
                     }
                 }
-                if (showShareButton) {
+                if (onShare != null) {
                     AdaptiveIconButton(onClick = onShare) {
                         Icon(
                             imageVector = Icons.Default.Share,

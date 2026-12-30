@@ -13,7 +13,6 @@
     <string name="action_search">Szukaj</string>
     <string name="action_archive">Zarchiwizuj</string>
     <string name="action_duplicate">Duplikuj</string>
-    <string name="action_copy_link">Kopiuj link</string>
     <string name="new_chat">Nowy czat</string>
     <string name="load_preset">Wczytaj preset</string>
     <string name="save_as_preset">Zapisz jako preset</string>
@@ -522,7 +521,6 @@
     <string name="label_all">Wszystkie</string>
     <string name="label_sort_by">Sortuj według</string>
     <string name="dialog_title_share_prompt">Udostępnij prompt</string>
-    <string name="label_permission">Uprawnienie</string>
     <string name="dialog_title_fill_variables">Uzupełnij zmienne</string>
     <string name="keep_this_answer">Zachowaj tę odpowiedź</string>
     <string name="reply_stopped">Zatrzymano</string>
@@ -1050,10 +1048,6 @@
     <string name="prompts_empty">Brak promptów</string>
     <string name="prompts_empty_category_hint">Wybierz inną kategorię lub wyczyść filtr</string>
     <string name="prompts_empty_hint">Dotknij +, aby utworzyć prompt</string>
-    <string name="prompt_shared">Udostępniony</string>
-    <string name="prompt_private">Prywatny</string>
-    <string name="prompt_permission_view_only">Tylko podgląd</string>
-    <string name="prompt_permission_can_edit">Może edytować</string>
     <string name="prompt_preview_placeholder">Wpisz wartości zmiennych, aby zobaczyć podgląd</string>
     <string name="cd_sync_scroll_on">Panele przewijają się razem. Rozłącz</string>
     <string name="cd_sync_scroll_off">Panele przewijają się osobno. Połącz</string>

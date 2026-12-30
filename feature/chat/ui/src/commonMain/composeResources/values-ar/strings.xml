@@ -14,7 +14,6 @@
     <string name="action_search">بحث</string>
     <string name="action_archive">أرشفة</string>
     <string name="action_duplicate">تكرار</string>
-    <string name="action_copy_link">نسخ الرابط</string>
 
     <!-- Chat screen -->
     <string name="new_chat">محادثة جديدة</string>
@@ -607,7 +606,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">مشاركة المطالبة</string>
-    <string name="label_permission">الإذن</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">تعبئة المتغيرات</string>
@@ -1174,10 +1172,6 @@
     <string name="prompts_empty">لا توجد موجهات بعد</string>
     <string name="prompts_empty_category_hint">جرّب فئة أخرى أو امسح عامل التصفية</string>
     <string name="prompts_empty_hint">انقر على + لإنشاء واحد</string>
-    <string name="prompt_shared">مُشارك</string>
-    <string name="prompt_private">خاص</string>
-    <string name="prompt_permission_view_only">عرض فقط</string>
-    <string name="prompt_permission_can_edit">يمكنه التعديل</string>
     <string name="prompt_preview_placeholder">أدخل قيم المتغيرات لرؤية المعاينة</string>
     <string name="cd_sync_scroll_on">تتمرّر اللوحتان معًا. إلغاء الربط</string>
     <string name="cd_sync_scroll_off">تتمرّر اللوحتان كلٌّ على حدة. ربط</string>

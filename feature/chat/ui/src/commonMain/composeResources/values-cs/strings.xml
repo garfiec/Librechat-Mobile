@@ -13,7 +13,6 @@
     <string name="action_search">Hledat</string>
     <string name="action_archive">Archivovat</string>
     <string name="action_duplicate">Duplikovat</string>
-    <string name="action_copy_link">Kopírovat odkaz</string>
     <string name="new_chat">Nový chat</string>
     <string name="load_preset">Načíst předvolbu</string>
     <string name="save_as_preset">Uložit jako předvolbu</string>
@@ -522,7 +521,6 @@
     <string name="label_all">Vše</string>
     <string name="label_sort_by">Řadit podle</string>
     <string name="dialog_title_share_prompt">Sdílet výzvu</string>
-    <string name="label_permission">Oprávnění</string>
     <string name="dialog_title_fill_variables">Vyplnit proměnné</string>
     <string name="keep_this_answer">Ponechat tuto odpověď</string>
     <string name="reply_stopped">Zastaveno</string>
@@ -1050,10 +1048,6 @@
     <string name="prompts_empty">Zatím žádné výzvy</string>
     <string name="prompts_empty_category_hint">Zkuste jinou kategorii nebo zrušte filtr</string>
     <string name="prompts_empty_hint">Klepnutím na + ji vytvoříte</string>
-    <string name="prompt_shared">Sdílená</string>
-    <string name="prompt_private">Soukromá</string>
-    <string name="prompt_permission_view_only">Jen k zobrazení</string>
-    <string name="prompt_permission_can_edit">Může upravovat</string>
     <string name="prompt_preview_placeholder">Zadejte hodnoty proměnných a zobrazí se náhled</string>
     <string name="cd_sync_scroll_on">Panely se posouvají společně. Odpojit</string>
     <string name="cd_sync_scroll_off">Panely se posouvají samostatně. Propojit</string>

@@ -13,7 +13,6 @@
     <string name="action_search">Ara</string>
     <string name="action_archive">Arşivle</string>
     <string name="action_duplicate">Çoğalt</string>
-    <string name="action_copy_link">Bağlantıyı kopyala</string>
     <string name="new_chat">Yeni sohbet</string>
     <string name="load_preset">Hazır ayar yükle</string>
     <string name="save_as_preset">Hazır ayar olarak kaydet</string>
@@ -510,7 +509,6 @@
     <string name="label_all">Tümü</string>
     <string name="label_sort_by">Sıralama ölçütü</string>
     <string name="dialog_title_share_prompt">İstemi paylaş</string>
-    <string name="label_permission">İzin</string>
     <string name="dialog_title_fill_variables">Değişkenleri doldurun</string>
     <string name="keep_this_answer">Bu yanıtı tut</string>
     <string name="reply_stopped">Durduruldu</string>
@@ -1014,10 +1012,6 @@
     <string name="prompts_empty">Henüz istem yok</string>
     <string name="prompts_empty_category_hint">Başka bir kategori deneyin veya filtreyi temizleyin</string>
     <string name="prompts_empty_hint">Oluşturmak için + simgesine dokunun</string>
-    <string name="prompt_shared">Paylaşılan</string>
-    <string name="prompt_private">Özel</string>
-    <string name="prompt_permission_view_only">Yalnızca görüntüleme</string>
-    <string name="prompt_permission_can_edit">Düzenleyebilir</string>
     <string name="prompt_preview_placeholder">Önizlemeyi görmek için değişken değerlerini girin</string>
     <string name="cd_sync_scroll_on">Bölmeler birlikte kayıyor. Bağlantıyı kes</string>
     <string name="cd_sync_scroll_off">Bölmeler ayrı kayıyor. Bağla</string>

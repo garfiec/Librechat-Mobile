@@ -14,7 +14,6 @@
     <string name="action_search">Rechercher</string>
     <string name="action_archive">Archiver</string>
     <string name="action_duplicate">Dupliquer</string>
-    <string name="action_copy_link">Copier le lien</string>
 
     <!-- Chat screen -->
     <string name="new_chat">Nouvelle discussion</string>
@@ -586,7 +585,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">Partager l'invite</string>
-    <string name="label_permission">Autorisation</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">Renseigner les variables</string>
@@ -1116,10 +1114,6 @@
     <string name="prompts_empty">Aucun prompt pour l’instant</string>
     <string name="prompts_empty_category_hint">Essayez une autre catégorie ou effacez le filtre</string>
     <string name="prompts_empty_hint">Touchez + pour en créer un</string>
-    <string name="prompt_shared">Partagé</string>
-    <string name="prompt_private">Privé</string>
-    <string name="prompt_permission_view_only">Lecture seule</string>
-    <string name="prompt_permission_can_edit">Peut modifier</string>
     <string name="prompt_preview_placeholder">Saisissez les valeurs des variables pour voir l’aperçu</string>
     <string name="cd_sync_scroll_on">Les volets défilent ensemble. Dissocier</string>
     <string name="cd_sync_scroll_off">Les volets défilent séparément. Associer</string>

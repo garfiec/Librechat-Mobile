@@ -14,7 +14,6 @@
     <string name="action_search">検索</string>
     <string name="action_archive">アーカイブ</string>
     <string name="action_duplicate">複製</string>
-    <string name="action_copy_link">リンクをコピー</string>
 
     <!-- Chat screen -->
     <string name="new_chat">新しいチャット</string>
@@ -577,7 +576,6 @@
 
     <!-- Prompt share dialog -->
     <string name="dialog_title_share_prompt">プロンプトを共有</string>
-    <string name="label_permission">権限</string>
 
     <!-- Variable input dialog -->
     <string name="dialog_title_fill_variables">変数を入力</string>
@@ -1084,10 +1082,6 @@
     <string name="prompts_empty">プロンプトはまだありません</string>
     <string name="prompts_empty_category_hint">別のカテゴリを選ぶか、絞り込みを解除してください</string>
     <string name="prompts_empty_hint">＋ をタップして作成</string>
-    <string name="prompt_shared">共有中</string>
-    <string name="prompt_private">非公開</string>
-    <string name="prompt_permission_view_only">閲覧のみ</string>
-    <string name="prompt_permission_can_edit">編集可能</string>
     <string name="prompt_preview_placeholder">変数の値を入力するとプレビューが表示されます</string>
     <string name="cd_sync_scroll_on">ペインは連動してスクロールします。連動を解除</string>
     <string name="cd_sync_scroll_off">ペインは個別にスクロールします。連動させる</string>
