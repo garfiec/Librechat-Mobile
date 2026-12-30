@@ -1,0 +1,30 @@
+[
+  {
+    "id": "automations",
+    "title": "Automations: the panel, event page, activity and editor for agent events (client/src/components/Automations, SidePanel/Agents/Automations.tsx, /api/agents/events)",
+    "since": "0688779b",
+    "why": "Folded into a \"web-only surfaces\" finding and never built. The app only has the event watches in a chat.",
+    "decidedBy": null
+  },
+  {
+    "id": "channel-links",
+    "title": "Linking a Discord or other channel account to the user (com_ui_channel_links_* strings, /api/channels/links)",
+    "since": "0688779b",
+    "why": "Folded into the same finding; not checked whether the web client's screens reach every user.",
+    "decidedBy": null
+  },
+  {
+    "id": "session-rail",
+    "title": "The session rail beside a chat (client/src/components/Chat/Session, interface.sessionRail)",
+    "since": "0688779b",
+    "why": "Folded into the same finding. Only what it lets a user do matters, not where the web puts it.",
+    "decidedBy": null
+  },
+  {
+    "id": "marketplace-moderation",
+    "title": "Marketplace review queue for moderators (/workspace/marketplace/v2/review)",
+    "since": "64f26ef0",
+    "why": "Left out when marketplace v2 was built with browsing, installing and publishing only.",
+    "decidedBy": null
+  }
+]

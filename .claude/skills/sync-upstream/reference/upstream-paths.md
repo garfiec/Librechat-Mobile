@@ -1,7 +1,7 @@
 # Upstream Paths to Watch
 
 These are the directories and files in the `upstream/` submodule that matter for mobile parity.
-Use these paths when generating focused diffs between the current baseline commit (UPSTREAM_VERSION commit=) and the target ref (tag, rc tag, or untagged commit for partial syncs).
+They are orientation, not coverage: `scripts/sync-coverage.py` lists every changed file, and discovery accounts for all of them, on this list or not.
 
 ## Server: Routes, Controllers, Middleware, Services
 
@@ -20,7 +20,7 @@ Use these paths when generating focused diffs between the current baseline commi
 
 | Path | What It Contains | Why It Matters |
 |------|------------------|----------------|
-| `packages/chat/src/core/` | `types.ts`: typed `ChatTransport` (send/reconnect/abort/status/resume/steer/queue, result variants, refusal codes, `generationProtocolVersion`). `transport/`: SSE frame parser. `reducer.ts` + `steps/`: how stream events fold into messages | Upstream's own spec of the streaming protocol mobile implements. Diffed first, by the coordinator (SKILL Phase 0 step 9). Exists from 2026-10-10 (#16964); message types are re-exported from `librechat-data-provider`, not redefined |
+| `packages/chat/src/core/` | `types.ts`: typed `ChatTransport` (send/reconnect/abort/status/resume/steer/queue, result variants, refusal codes, `generationProtocolVersion`). `transport/`: SSE frame parser. `reducer.ts` + `steps/`: how stream events fold into messages | Upstream's own spec of the streaming protocol mobile implements. Diffed first, by the coordinator (SKILL Phase 0 step 8). Exists from 2026-10-10 (#16964); message types are re-exported from `librechat-data-provider`, not redefined |
 
 ## Data Provider Package (canonical types + API client)
 
@@ -58,6 +58,9 @@ Use these paths when generating focused diffs between the current baseline commi
 | `client/src/hooks/` | Custom React hooks (data fetching, state) | Shows how the web app consumes APIs — informs ViewModel design |
 | `client/src/data-provider/` | Query/mutation modules by domain (Agents, Auth, Endpoints, Files, MCP, Memories, Messages, SSE, Tools, ...) | **Often the most accurate mapping of feature → endpoint** — prefer over guessing from `hooks/` |
 | `client/src/store/` | Recoil/Jotai state atoms | Global state patterns — informs mobile state management |
+| `client/src/routes/` | Every page a user can open | A new route is a new screen |
+| `client/src/utils/` | Logic the web client runs itself (token gauges, artifact handling, ...) | Upstream moves server work here in "refactors"; the app then has to do it too |
+| `client/src/locales/en/translation.json` | Every piece of UI text | A new key is something a user can now see: the closest thing to a feature checklist |
 | `client/src/Providers/` | React Context providers | Feature flags, config-driven UI — informs mobile feature gating |
 
 ## Server Config Schema
