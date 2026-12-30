@@ -18,6 +18,7 @@ internal object LibraryRefusal {
     const val FORBIDDEN = "forbidden"
     const val REVISION_CONFLICT = "revision_conflict"
     const val VERSION_CONFLICT = "version_conflict"
+    const val NOTE_LIMIT = "too_many_labels"
     const val ARTIFACT_LIMIT = "artifact_limit"
 }
 
@@ -36,10 +37,6 @@ internal class LibraryArtifactCopies(private val repository: ArtifactsRepository
         if (result is Result.Success || (result as? Result.Error)?.exception is ApiException) unanswered -= ref
         return result
     }
-
-    private companion object {
-        const val MAX_TITLE_CHARS = 200
-    }
 }
 
 internal fun Result.Error.copyError(): LibraryActionError {
@@ -50,6 +47,17 @@ internal fun Result.Error.copyError(): LibraryActionError {
         ServerErrorCode.from(refusal?.body) in CONTENT_FILTER_CODES -> LibraryActionError.COPY_BLOCKED
         refusal?.statusCode == HTTP_FORBIDDEN -> LibraryActionError.COPY_DENIED
         else -> LibraryActionError.COPY
+    }
+}
+
+internal fun Result.Error.saveProblem(): LibrarySaveProblem {
+    val refusal = exception as? ApiException
+    return when {
+        artifactErrorCode() == LibraryRefusal.NOT_FOUND -> LibrarySaveProblem.GONE
+        artifactErrorCode() == LibraryRefusal.NOTE_LIMIT -> LibrarySaveProblem.NOTE_LIMIT
+        ServerErrorCode.from(refusal?.body) in CONTENT_FILTER_CODES -> LibrarySaveProblem.BLOCKED
+        refusal?.statusCode == HTTP_FORBIDDEN -> LibrarySaveProblem.MAY_NOT_EDIT
+        else -> LibrarySaveProblem.FAILED
     }
 }
 

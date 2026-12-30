@@ -27,10 +27,8 @@ import com.garfiec.librechat.feature.chat.resources.library_error_copy_limit
 import com.garfiec.librechat.feature.chat.resources.library_error_delete
 import com.garfiec.librechat.feature.chat.resources.library_error_link_refused
 import com.garfiec.librechat.feature.chat.resources.library_error_outdated
-import com.garfiec.librechat.feature.chat.resources.library_error_rename
 import com.garfiec.librechat.feature.chat.resources.library_error_restore
 import com.garfiec.librechat.feature.chat.resources.library_error_unarchive
-import com.garfiec.librechat.feature.chat.resources.library_error_versions
 import com.garfiec.librechat.feature.chat.resources.library_unarchived
 import com.garfiec.librechat.feature.chat.resources.shared_artifact_gone
 import com.garfiec.librechat.feature.chat.screen.showNotice
@@ -71,10 +69,8 @@ fun LibraryNotices(
 }
 
 private fun LibraryActionError.message() = when (this) {
-    LibraryActionError.RENAME -> Res.string.library_error_rename
     LibraryActionError.DELETE -> Res.string.library_error_delete
     LibraryActionError.RESTORE -> Res.string.library_error_restore
-    LibraryActionError.VERSIONS -> Res.string.library_error_versions
     LibraryActionError.LINK_REFUSED -> Res.string.library_error_link_refused
     LibraryActionError.OUTDATED -> Res.string.library_error_outdated
     LibraryActionError.CONNECT -> Res.string.library_error_connect

@@ -11,10 +11,12 @@ import com.garfiec.librechat.core.model.exhibits.CopyLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.DeclineArtifactDisplay
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersion
 import com.garfiec.librechat.core.model.exhibits.LibraryBuildError
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
 import com.garfiec.librechat.core.model.exhibits.LiveSettings
 import com.garfiec.librechat.core.model.exhibits.PublishLibraryArtifactRequest
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
@@ -122,7 +124,8 @@ class ArtifactsRepositoryTest {
         coEvery { api.copy("a1", CopyLibraryArtifactRequest(2, "Copy", "k")) } coAnswers {
             answerLater("copy").let { LibraryArtifactDetail(LibraryArtifact(artifactId = "a2")) }
         }
-        coEvery { api.update("a1", any()) } coAnswers { answerLater("rename").let { LibraryArtifact(artifactId = "a1") } }
+        coEvery { api.update("a1", any()) } coAnswers { answerLater("details").let { LibraryArtifact(artifactId = "a1") } }
+        coEvery { api.label("a1", 2, "Note") } coAnswers { answerLater("note").let { LibraryArtifactVersion(2) } }
         coEvery { api.delete("a1") } coAnswers { answerLater("delete") }
         coEvery { api.publish("a1", any()) } coAnswers {
             answerLater("publish").let { LibraryArtifactDetail(LibraryArtifact(artifactId = "a1")) }
@@ -133,16 +136,17 @@ class ArtifactsRepositoryTest {
             launch { repository.setArchived("a1", true) }
             launch { repository.setArchived("a1", false) }
             launch { repository.copy(ArtifactVersionRef("a1", 2), "Copy", "k") }
-            launch { repository.rename(LibraryArtifact(artifactId = "a1"), "New") }
+            launch { repository.update("a1", UpdateLibraryArtifactRequest(1, title = "New")) }
+            launch { repository.setNote(ArtifactVersionRef("a1", 2), "Note") }
             launch { repository.delete("a1") }
             launch { repository.publish("a1", PublishLibraryArtifactRequest(1, emptyList())) }
         }
-        repeat(6) { asked.receive() }
+        repeat(7) { asked.receive() }
         screen.cancelAndJoin()
         answer.complete(Unit)
 
-        assertThat(List(6) { finished.receive() })
-            .containsExactly("archive", "unarchive", "copy", "rename", "delete", "publish")
+        assertThat(List(7) { finished.receive() })
+            .containsExactly("archive", "unarchive", "copy", "details", "note", "delete", "publish")
     }
 
     @Test
@@ -183,6 +187,17 @@ class ArtifactsRepositoryTest {
 
         val found = (result as Result.Error).artifactError()?.errors?.single()
         assertThat(found).isEqualTo(LibraryBuildError("near secretPlan", "App.tsx", 4))
+        assertThat(logged.filter { "secretPlan" in it }).isEmpty()
+    }
+
+    @Test
+    fun `details that lost to another change stay out of the log`() = runTest {
+        val body = """{"error":{"code":"revision_conflict","current":{"artifact":{"artifactId":"a1","description":"secretPlan"}}}}"""
+        coEvery { api.update("a1", any()) } throws ApiException(409, body, body = body)
+
+        val (result, logged) = logging { repository().update("a1", UpdateLibraryArtifactRequest(1, title = "New")) }
+
+        assertThat((result as Result.Error).artifactError()?.current?.artifact?.description).isEqualTo("secretPlan")
         assertThat(logged.filter { "secretPlan" in it }).isEmpty()
     }
 

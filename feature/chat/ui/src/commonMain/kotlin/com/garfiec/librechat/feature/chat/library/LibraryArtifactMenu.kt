@@ -23,12 +23,12 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
 import com.garfiec.librechat.feature.chat.resources.delete
 import com.garfiec.librechat.feature.chat.resources.library_copy_link
+import com.garfiec.librechat.feature.chat.resources.library_details
 import com.garfiec.librechat.feature.chat.resources.library_make_copy
 import com.garfiec.librechat.feature.chat.resources.library_row_options
 import com.garfiec.librechat.feature.chat.resources.library_share_title
 import com.garfiec.librechat.feature.chat.resources.library_unarchive
 import com.garfiec.librechat.feature.chat.resources.library_view_code
-import com.garfiec.librechat.feature.chat.resources.library_viewer_rename
 import org.jetbrains.compose.resources.stringResource
 
 internal val LibraryMenuItem.icon: BarIcon
@@ -36,7 +36,7 @@ internal val LibraryMenuItem.icon: BarIcon
         LibraryMenuItem.COPY_LINK -> BarIcons.Link
         LibraryMenuItem.SHARE -> BarIcons.Share
         LibraryMenuItem.MAKE_COPY -> BarIcons.Duplicate
-        LibraryMenuItem.RENAME -> BarIcons.Edit
+        LibraryMenuItem.EDIT_DETAILS -> BarIcons.Edit
         LibraryMenuItem.VIEW_CODE -> BarIcons.Source
         LibraryMenuItem.ARCHIVE -> BarIcons.Archive
         LibraryMenuItem.UNARCHIVE -> BarIcons.Unarchive
@@ -49,7 +49,7 @@ internal fun LibraryMenuItem.label(): String = stringResource(
         LibraryMenuItem.COPY_LINK -> Res.string.library_copy_link
         LibraryMenuItem.SHARE -> Res.string.library_share_title
         LibraryMenuItem.MAKE_COPY -> Res.string.library_make_copy
-        LibraryMenuItem.RENAME -> Res.string.library_viewer_rename
+        LibraryMenuItem.EDIT_DETAILS -> Res.string.library_details
         LibraryMenuItem.VIEW_CODE -> Res.string.library_view_code
         LibraryMenuItem.ARCHIVE -> Res.string.action_archive
         LibraryMenuItem.UNARCHIVE -> Res.string.library_unarchive

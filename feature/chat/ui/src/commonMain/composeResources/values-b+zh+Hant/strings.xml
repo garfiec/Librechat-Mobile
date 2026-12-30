@@ -1386,14 +1386,11 @@
     <string name="library_viewer_load_failed">無法開啟此成品</string>
     <string name="library_viewer_frame_failed">無法顯示此成品</string>
     <string name="library_viewer_more">更多</string>
-    <string name="library_viewer_rename">重新命名</string>
-    <string name="library_viewer_rename_title">重新命名成品</string>
     <string name="library_viewer_save">儲存</string>
     <string name="library_viewer_delete_title">要刪除此成品嗎？</string>
     <string name="library_viewer_delete_named">要刪除「%1$s」嗎？</string>
     <string name="library_viewer_delete_body">所有獲得分享的人都將無法再看到它，其公開連結也會失效。</string>
     <string name="library_viewer_versions">版本</string>
-    <string name="library_viewer_version_files">版本 %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d 個檔案</item>
     </plurals>
@@ -1405,7 +1402,6 @@
     <string name="library_viewer_open_link_title">要開啟此連結嗎？</string>
     <string name="library_viewer_open_link_body">此成品想要開啟 %1$s</string>
     <string name="library_viewer_open">開啟</string>
-    <string name="library_error_rename">無法重新命名此成品</string>
     <string name="library_error_delete">無法刪除此成品</string>
     <string name="library_error_restore">無法還原此版本</string>
     <string name="library_error_versions">無法載入版本</string>
@@ -1489,6 +1485,17 @@
     <string name="library_error_copy_limit">您的成品數量已達此伺服器的上限。請刪除一個以騰出空間。</string>
     <string name="library_error_copy_denied">您的帳號無法建立成品。</string>
     <string name="library_error_copy_blocked">此伺服器的內容規則不允許建立此副本。</string>
+    <string name="library_details">編輯詳細資料</string>
+    <string name="library_details_title">標題</string>
+    <string name="library_details_description">描述（選填）</string>
+    <string name="library_details_conflict">期間有其他人變更了詳細資料。再次儲存即可保留你的變更。</string>
+    <string name="library_version_shown">目前顯示</string>
+    <string name="library_note">備註</string>
+    <string name="library_note_title">版本 %1$d 的備註</string>
+    <string name="library_note_limit">此成品不能再有更多附備註的版本。請先移除其他版本的備註。</string>
+    <string name="library_notes_kept">清理舊版本時，附備註的版本會保留。</string>
+    <string name="library_save_blocked">此伺服器的內容規則不允許此文字。</string>
+    <string name="library_save_failed">無法儲存。你的文字仍在這裡，請再試一次。</string>
     <string name="library_view_code">檢視程式碼</string>
     <string name="library_code_choose">選擇檔案</string>
     <string name="library_code_not_text">%1$s 不是文字檔</string>

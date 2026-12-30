@@ -1386,14 +1386,11 @@
     <string name="library_viewer_load_failed">Không thể mở artifact này</string>
     <string name="library_viewer_frame_failed">Không thể hiển thị artifact này</string>
     <string name="library_viewer_more">Thêm</string>
-    <string name="library_viewer_rename">Đổi tên</string>
-    <string name="library_viewer_rename_title">Đổi tên artifact</string>
     <string name="library_viewer_save">Lưu</string>
     <string name="library_viewer_delete_title">Xóa artifact này?</string>
     <string name="library_viewer_delete_named">Xóa "%1$s"?</string>
     <string name="library_viewer_delete_body">Artifact sẽ bị xóa với mọi người được chia sẻ, và liên kết công khai sẽ ngừng hoạt động.</string>
     <string name="library_viewer_versions">Phiên bản</string>
-    <string name="library_viewer_version_files">Phiên bản %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d tệp</item>
     </plurals>
@@ -1405,7 +1402,6 @@
     <string name="library_viewer_open_link_title">Mở liên kết này?</string>
     <string name="library_viewer_open_link_body">Artifact muốn mở %1$s</string>
     <string name="library_viewer_open">Mở</string>
-    <string name="library_error_rename">Không thể đổi tên artifact</string>
     <string name="library_error_delete">Không thể xóa artifact</string>
     <string name="library_error_restore">Không thể khôi phục phiên bản này</string>
     <string name="library_error_versions">Không thể tải các phiên bản</string>
@@ -1489,6 +1485,17 @@
     <string name="library_error_copy_limit">Bạn đã có số artifact tối đa mà máy chủ này cho phép. Hãy xóa một artifact để có chỗ.</string>
     <string name="library_error_copy_denied">Tài khoản của bạn không thể tạo artifact.</string>
     <string name="library_error_copy_blocked">Quy tắc nội dung của máy chủ này không cho phép bản sao này.</string>
+    <string name="library_details">Sửa chi tiết</string>
+    <string name="library_details_title">Tiêu đề</string>
+    <string name="library_details_description">Mô tả (không bắt buộc)</string>
+    <string name="library_details_conflict">Trong lúc đó, người khác đã thay đổi chi tiết. Hãy lưu lại lần nữa để giữ thay đổi của bạn.</string>
+    <string name="library_version_shown">Đang hiển thị</string>
+    <string name="library_note">Ghi chú</string>
+    <string name="library_note_title">Ghi chú cho phiên bản %1$d</string>
+    <string name="library_note_limit">Artifact này không thể có thêm phiên bản kèm ghi chú. Trước tiên hãy xóa ghi chú của một phiên bản khác.</string>
+    <string name="library_notes_kept">Phiên bản có ghi chú được giữ lại khi các phiên bản cũ bị dọn dẹp.</string>
+    <string name="library_save_blocked">Quy tắc nội dung của máy chủ này không cho phép văn bản này.</string>
+    <string name="library_save_failed">Không thể lưu. Văn bản của bạn vẫn còn đây; hãy thử lại.</string>
     <string name="library_view_code">Xem mã</string>
     <string name="library_code_choose">Chọn tệp</string>
     <string name="library_code_not_text">%1$s không phải là văn bản</string>

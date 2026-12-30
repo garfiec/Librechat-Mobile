@@ -9,6 +9,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersion
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
@@ -113,6 +114,14 @@ class ArtifactsApi(private val client: HttpClient) {
     /** Version [number] with the list of its files. */
     suspend fun version(artifactId: String, number: Int): LibraryArtifactDetail =
         client.get { url { artifact(artifactId, "versions", number.toString()) } }.body()
+
+    /** Sets the note of version [number], or removes it when [label] is null; the server refuses a blank one. */
+    suspend fun label(artifactId: String, number: Int, label: String?): LibraryArtifactVersion =
+        client.patch {
+            url { artifact(artifactId, "versions", number.toString()) }
+            // The key must be there, and the shared `Json` would drop a null one.
+            setBody(buildJsonObject { put("label", label) })
+        }.body()
 
     /** A source file of [version] as it was saved. */
     suspend fun file(artifactId: String, version: Int, path: String): ByteArray {
