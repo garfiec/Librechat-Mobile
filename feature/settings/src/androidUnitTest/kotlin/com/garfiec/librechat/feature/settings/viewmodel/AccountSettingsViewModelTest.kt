@@ -73,6 +73,7 @@ class AccountSettingsViewModelTest {
     private val serverDataStore = mockk<ServerDataStore> {
         every { currentUrlFlow } returns MutableStateFlow("https://chat.example.com")
     }
+    private val hasArtifactDraft = MutableStateFlow(false)
     private var preparedImage: PreparedImage? = null
 
     private val testUser = User(
@@ -111,6 +112,7 @@ class AccountSettingsViewModelTest {
         roleRepository = roleRepository,
         passkeyRepository = passkeyRepository,
         insightsRepository = mockk(relaxed = true),
+        artifactDrafts = mockk { every { hasDraft } returns hasArtifactDraft },
         ioDispatcher = testDispatcher,
         clock = clock,
     )
@@ -300,9 +302,13 @@ class AccountSettingsViewModelTest {
     }
 
     @Test
-    fun `logout sets isLoggedOut flag without calling authRepository`() = runTest {
+    fun `logout is known to lose stored artifact edits, and sets isLoggedOut without calling authRepository`() = runTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasUnpublishedArtifactEdits).isFalse()
+        hasArtifactDraft.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasUnpublishedArtifactEdits).isTrue()
 
         viewModel.logout()
         advanceUntilIdle()

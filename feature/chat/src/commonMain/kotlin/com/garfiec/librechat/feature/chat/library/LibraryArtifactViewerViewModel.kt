@@ -125,6 +125,13 @@ class LibraryArtifactViewerViewModel internal constructor(
                 _state.update { it.copy(canCopy = mayCreate) }
             }
         }
+        viewModelScope.launch {
+            // An older version that is on screen stays there, with its way to the newest.
+            repository.published.collect {
+                val state = _state.value
+                if (it.artifactId == artifactId && !state.outdated && it.version > (state.version ?: 0)) show(null)
+            }
+        }
         show(version)
     }
 

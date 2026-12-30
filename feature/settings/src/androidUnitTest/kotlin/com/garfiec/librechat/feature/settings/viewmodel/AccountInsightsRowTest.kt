@@ -72,6 +72,7 @@ class AccountInsightsRowTest {
         },
         passkeyRepository = mockk(relaxed = true),
         insightsRepository = insightsRepository,
+        artifactDrafts = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

@@ -40,6 +40,7 @@
     <string name="discard_changes_message">Незапазените ви промени ще бъдат загубени.</string>
     <string name="discard_changes_confirm">Отхвърляне</string>
     <string name="discard_changes_cancel">Отказ</string>
+    <string name="artifact_edits_lost">Непубликуваните промени в артефакти ще бъдат загубени.</string>
     <string name="context_compact">Компресиране на чата</string>
     <string name="context_compacting">Компресиране…</string>
     <string name="context_compact_info">Обобщава всичко досега в по-кратка бележка, която моделът продължава да чете, и така освобождава контекст за следващото. Нищо не се изтрива.</string>

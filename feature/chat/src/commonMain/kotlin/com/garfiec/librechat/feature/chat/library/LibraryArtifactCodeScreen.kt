@@ -21,9 +21,12 @@ fun LibraryArtifactCodeScreen(
     artifactId: String,
     version: Int,
     onBack: () -> Unit,
+    /** Opens the editor on a file. Null offers none. */
+    onEdit: ((path: String) -> Unit)?,
     modifier: Modifier = Modifier,
+    path: String? = null,
     viewModel: LibraryArtifactCodeViewModel = koinViewModel(key = "libraryCode:$artifactId:$version") {
-        parametersOf(artifactId, version)
+        parametersOf(artifactId, version, path)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -31,11 +34,13 @@ fun LibraryArtifactCodeScreen(
     val files = rememberAttachmentFileActions()
     val notice by rememberUpdatedState(LocalFileNotice.current)
     val copyFailed by rememberUpdatedState(stringResource(Res.string.library_code_copy_failed))
+    val currentOnEdit by rememberUpdatedState(onEdit)
     val actions = remember(viewModel, onBack, clipboard, files) {
         LibraryArtifactCodeActions(
             onBack = onBack,
             onRetry = viewModel::retry,
             onChoose = viewModel::choose,
+            onEdit = { viewModel.state.value.file?.let { currentOnEdit?.invoke(it.path) } },
             onCopy = {
                 // Android's clipboard refuses a text over about half a million characters by throwing.
                 val isCopied = runCatching { clipboard.copy(viewModel.text.orEmpty(), "Code") }.isSuccess
@@ -52,5 +57,10 @@ fun LibraryArtifactCodeScreen(
             },
         )
     }
-    LibraryArtifactCodeContent(state, actions, modifier, busy = state.file?.let { files.busyAction(it.path) })
+    LibraryArtifactCodeContent(
+        state = state.copy(canEdit = state.canEdit && onEdit != null),
+        actions = actions,
+        modifier = modifier,
+        busy = state.file?.let { files.busyAction(it.path) },
+    )
 }

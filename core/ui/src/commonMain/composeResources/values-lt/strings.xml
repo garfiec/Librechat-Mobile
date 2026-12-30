@@ -40,6 +40,7 @@
     <string name="discard_changes_message">Neišsaugoti pakeitimai bus prarasti.</string>
     <string name="discard_changes_confirm">Atmesti</string>
     <string name="discard_changes_cancel">Atšaukti</string>
+    <string name="artifact_edits_lost">Nepaskelbti artefaktų pakeitimai bus prarasti.</string>
     <string name="context_compact">Sutrumpinti pokalbio kontekstą</string>
     <string name="context_compacting">Trumpinama…</string>
     <string name="context_compact_info">Iš ligšiolinio pokalbio sukuriama trumpa santrauka, kuria modelis toliau remiasi. Taip atlaisvinama vietos tolesniam pokalbiui. Nieko neištrinama.</string>

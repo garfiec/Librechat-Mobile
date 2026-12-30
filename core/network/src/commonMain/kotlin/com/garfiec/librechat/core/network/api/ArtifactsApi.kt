@@ -17,6 +17,7 @@ import com.garfiec.librechat.core.model.exhibits.LiveConsentRequest
 import com.garfiec.librechat.core.model.exhibits.LiveQuestion
 import com.garfiec.librechat.core.model.exhibits.LiveWithdrawal
 import com.garfiec.librechat.core.model.exhibits.OpenArtifactPlaceRequest
+import com.garfiec.librechat.core.model.exhibits.PublishLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.RestoreLibraryArtifactRequest
 import com.garfiec.librechat.core.model.exhibits.SaveLibraryArtifactLinkRequest
 import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
@@ -94,6 +95,14 @@ class ArtifactsApi(private val client: HttpClient) {
     suspend fun restore(artifactId: String, request: RestoreLibraryArtifactRequest): LibraryArtifactDetail =
         client.post {
             url { artifact(artifactId, "versions") }
+            setBody(request)
+        }.body()
+
+    /** Answers once the version is built, which the server gives 30 seconds unless its admin changed that. */
+    suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest): LibraryArtifactDetail =
+        client.post {
+            url { artifact(artifactId, "versions") }
+            timeout { requestTimeoutMillis = PUBLISH_TIMEOUT_MS }
             setBody(request)
         }.body()
 
@@ -194,6 +203,10 @@ class ArtifactsApi(private val client: HttpClient) {
 
     private fun URLBuilder.artifact(artifactId: String, vararg rest: String) {
         appendPathSegments("api", "artifacts", artifactId, *rest)
+    }
+
+    private companion object {
+        const val PUBLISH_TIMEOUT_MS = 90_000L
     }
 }
 

@@ -4,6 +4,7 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
+import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactFile
@@ -14,11 +15,13 @@ import com.garfiec.librechat.feature.chat.components.codeRows
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -34,15 +37,20 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryArtifactCodeViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val repository = mockk<ArtifactsRepository>()
-    private val ref = ArtifactVersionRef("a1", 2)
+    private val published = MutableSharedFlow<ArtifactVersionRef>(extraBufferCapacity = 2)
+    private val repository =
+        mockk<ArtifactsRepository> { every { published } returns this@LibraryArtifactCodeViewModelTest.published }
+    private var ref = ArtifactVersionRef("a1", 2)
+
+    private var permissions = PermissionBits.VIEW
+    private var newest = 5
 
     private fun serves(vararg files: Pair<String, ByteArray>, entry: String = "") {
         val listed = files.map { (path, bytes) -> LibraryArtifactFile(path, bytes.size.toLong()) }
         coEvery { repository.version(ref) } returns Result.Success(
             LibraryArtifactDetail(
-                LibraryArtifact(artifactId = "a1", title = "Plan", currentVersion = 5),
-                LibraryArtifactVersion(number = 2, entry = entry, files = listed),
+                LibraryArtifact(artifactId = "a1", title = "Plan", currentVersion = newest, permissions = permissions),
+                LibraryArtifactVersion(number = ref.version, entry = entry, files = listed),
             ),
         )
         files.forEach { (path, bytes) -> coEvery { repository.file(ref, path) } returns Result.Success(bytes) }
@@ -75,6 +83,106 @@ class LibraryArtifactCodeViewModelTest {
         assertThat(viewModel.text).isEqualTo("<p>")
         assertThat((viewModel.content as LibraryCodeContent.Text).language).isEqualTo("html")
         coVerify(exactly = 0) { repository.file(any(), "a.css") }
+    }
+
+    @Test
+    fun `editing is offered for text of the newest version, to those who may`() = runTest(testDispatcher) {
+        val page = "index.html" to "<p>\r\n".encodeToByteArray()
+        fun offered(bits: Int, current: Int): Boolean {
+            permissions = bits
+            newest = current
+            serves(page)
+            return opened().state.value.canEdit
+        }
+
+        assertThat(offered(PermissionBits.VIEW or PermissionBits.EDIT, current = 2)).isTrue()
+        assertThat(offered(PermissionBits.VIEW, current = 2)).isFalse()
+        assertThat(offered(PermissionBits.VIEW or PermissionBits.EDIT, current = 3)).isFalse()
+
+        permissions = PermissionBits.VIEW or PermissionBits.EDIT
+        newest = 2
+        serves(page, "mixed.txt" to "a\r\nb\n".encodeToByteArray(), "photo.png" to byteArrayOf(0, 1))
+        val viewModel = opened()
+        for (path in listOf("mixed.txt", "photo.png")) {
+            viewModel.choose(viewModel.file(path))
+            advanceUntilIdle()
+            assertThat(viewModel.state.value.canEdit).isFalse()
+        }
+    }
+
+    @Test
+    fun `the newest version gives way to one the user publishes, at the same file, and an older one stays`() = runTest(testDispatcher) {
+        permissions = PermissionBits.VIEW or PermissionBits.EDIT
+        fun offer(version: Int, text: String) {
+            ref = ArtifactVersionRef("a1", version)
+            serves("index.html" to "<p>".encodeToByteArray(), "b.css" to text.encodeToByteArray())
+        }
+        newest = 2
+        offer(2, "old{}")
+        val shown = opened()
+        shown.choose(shown.file("b.css"))
+        advanceUntilIdle()
+        newest = 5
+        offer(2, "old{}")
+        val older = opened()
+        offer(5, "new{}")
+
+        published.tryEmit(ArtifactVersionRef("a2", 7))
+        published.tryEmit(ArtifactVersionRef("a1", 5))
+        advanceUntilIdle()
+
+        assertThat(shown.state.value.version).isEqualTo(5)
+        assertThat(shown.state.value.file?.path).isEqualTo("b.css")
+        assertThat(shown.text).isEqualTo("new{}")
+        assertThat(shown.state.value.canEdit).isTrue()
+        assertThat((shown.download(shown.file("index.html")) as AttachmentDownload.Bytes).bytes?.decodeToString()).isEqualTo("<p>")
+        coVerify { repository.file(ArtifactVersionRef("a1", 5), "index.html") }
+        assertThat(older.state.value.version).isEqualTo(2)
+
+        coEvery { repository.version(ArtifactVersionRef("a1", 6)) } returns refused(500, "server_error")
+        published.tryEmit(ArtifactVersionRef("a1", 6))
+        advanceUntilIdle()
+        assertThat(shown.content).isEqualTo(LibraryCodeContent.Failed)
+        newest = 6
+        offer(6, "newer{}")
+        shown.retry()
+        advanceUntilIdle()
+        assertThat(shown.text).isEqualTo("newer{}")
+        assertThat(shown.state.value.canEdit).isTrue()
+    }
+
+    @Test
+    fun `an announced version leaves a newer one on screen, and one behind the newest gives way to that`() = runTest(testDispatcher) {
+        permissions = PermissionBits.VIEW or PermissionBits.EDIT
+        fun offer(version: Int) {
+            newest = maxOf(newest, version)
+            ref = ArtifactVersionRef("a1", version)
+            serves("a.css" to "v$version".encodeToByteArray())
+        }
+        newest = 3
+        offer(3)
+        val behind = LibraryArtifactCodeViewModel(repository, "a1", 3, testDispatcher).also { advanceUntilIdle() }
+        offer(5)
+        offer(4)
+        val ahead = LibraryArtifactCodeViewModel(repository, "a1", 5, testDispatcher).also { advanceUntilIdle() }
+
+        published.tryEmit(ArtifactVersionRef("a1", 4))
+        advanceUntilIdle()
+
+        for (viewModel in listOf(ahead, behind)) {
+            assertThat(viewModel.state.value.version).isEqualTo(5)
+            assertThat(viewModel.text).isEqualTo("v5")
+            assertThat(viewModel.state.value.canEdit).isTrue()
+        }
+    }
+
+    @Test
+    fun `a file asked for by name opens first`() = runTest(testDispatcher) {
+        serves("a.css" to "a{}".encodeToByteArray(), "b.css" to "b{}".encodeToByteArray(), entry = "a.css")
+
+        val viewModel = LibraryArtifactCodeViewModel(repository, "a1", 2, testDispatcher, path = "b.css").also { advanceUntilIdle() }
+
+        assertThat(viewModel.state.value.file?.path).isEqualTo("b.css")
     }
 
     @Test

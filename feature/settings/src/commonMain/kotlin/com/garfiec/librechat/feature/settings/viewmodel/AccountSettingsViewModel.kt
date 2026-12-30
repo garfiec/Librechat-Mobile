@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.ServerDataStore
+import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
@@ -55,6 +56,7 @@ class AccountSettingsViewModel(
     roleRepository: RoleRepository,
     private val passkeyRepository: PasskeyRepository,
     insightsRepository: InsightsRepository,
+    artifactDrafts: ArtifactDraftRepository,
     ioDispatcher: CoroutineDispatcher,
     clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -113,6 +115,9 @@ class AccountSettingsViewModel(
 
     init {
         accountDelegate.loadUser()
+        viewModelScope.launch {
+            artifactDrafts.hasDraft.collect { hasDraft -> _uiState.update { it.copy(hasUnpublishedArtifactEdits = hasDraft) } }
+        }
         viewModelScope.launch { insightsOffered.filter { it }.collect { insightsRepository.loadScopes() } }
         viewModelScope.launch {
             combine(insightsOffered, insightsRepository.scopes) { offered, scopes -> offered && scopes.isNotEmpty() }

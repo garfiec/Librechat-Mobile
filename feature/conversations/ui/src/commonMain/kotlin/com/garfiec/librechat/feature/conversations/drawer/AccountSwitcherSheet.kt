@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,6 +72,7 @@ import com.garfiec.librechat.core.ui.components.dragSelectRowIcon
 import com.garfiec.librechat.core.ui.components.listDragSelection
 import com.garfiec.librechat.core.ui.components.rememberListDragSelection
 import com.garfiec.librechat.core.ui.components.testTagsAsResourceIdSubtree
+import com.garfiec.librechat.core.ui.resources.artifact_edits_lost
 import com.garfiec.librechat.feature.conversations.resources.Res
 import com.garfiec.librechat.feature.conversations.resources.account_signed_out
 import com.garfiec.librechat.feature.conversations.resources.account_two_factor_setup_required
@@ -87,6 +89,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+import com.garfiec.librechat.core.ui.resources.Res as UiRes
 
 /** Vertical drag past this distance (up or down) on the chip commits a round-robin switch. */
 private val SwipeSwitchThreshold = 40.dp
@@ -398,7 +401,12 @@ fun RemoveAccountDialog(
         cancelLabel = stringResource(Res.string.cancel),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
-        text = { Text(stringResource(Res.string.remove_account_message, account.displayLabel)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(Res.string.remove_account_message, account.displayLabel))
+                if (account.hasUnpublishedArtifactEdits) Text(stringResource(UiRes.string.artifact_edits_lost))
+            }
+        },
     )
 }
 

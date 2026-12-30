@@ -37,6 +37,7 @@
     <string name="discard_changes_message">Несохранённые изменения будут потеряны.</string>
     <string name="discard_changes_confirm">Сбросить</string>
     <string name="discard_changes_cancel">Отмена</string>
+    <string name="artifact_edits_lost">Неопубликованные изменения артефактов будут потеряны.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">Сжать беседу</string>
     <string name="context_compacting">Сжатие…</string>

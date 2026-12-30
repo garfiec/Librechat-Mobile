@@ -37,6 +37,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.rememberAddArtifac
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryScreen
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactCodeScreen
+import com.garfiec.librechat.feature.chat.library.LibraryArtifactEditorScreen
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerScreen
 import com.garfiec.librechat.feature.chat.library.SharedArtifactScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorScreen
@@ -142,8 +143,17 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 /** One library artifact at [version], or its newest when null. */
 @Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
 
-/** The source files of [version] of a library artifact. */
-@Serializable data class LibraryArtifactCode(val artifactId: String, val version: Int) : ChatRoute
+/** The source files of [version] of a library artifact, starting with [path], or with its main one when null. */
+@Serializable data class LibraryArtifactCode(
+    val artifactId: String,
+    val version: Int,
+    val path: String? = null,
+    /** Looked at from the editor, so it offers no other one. */
+    val fromEditor: Boolean = false,
+) : ChatRoute
+
+/** The editor of the newest version of the artifact in [code], where it was opened, starting with [path]. */
+@Serializable data class LibraryArtifactEditor(val code: LibraryArtifactCode, val path: String) : ChatRoute
 
 /**
  * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
@@ -330,8 +340,28 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
     }
     entry<LibraryArtifactCode> { key ->
         ProvideFileNotice {
-            LibraryArtifactCodeScreen(artifactId = key.artifactId, version = key.version, onBack = { onRemove(key) })
+            LibraryArtifactCodeScreen(
+                artifactId = key.artifactId,
+                version = key.version,
+                path = key.path,
+                onBack = { onRemove(key) },
+                onEdit = if (key.fromEditor) null else { path -> onNavigate(LibraryArtifactEditor(key, path)) },
+            )
         }
+    }
+    entry<LibraryArtifactEditor> { key ->
+        val artifactId = key.code.artifactId
+        LibraryArtifactEditorScreen(
+            artifactId = artifactId,
+            path = key.path,
+            onBack = { onRemove(key) },
+            onPublish = { version, path ->
+                onRemove(key)
+                onRemove(key.code)
+                onNavigate(LibraryArtifactCode(artifactId, version, path))
+            },
+            onSeeVersion = { version, path -> onNavigate(LibraryArtifactCode(artifactId, version, path, fromEditor = true)) },
+        )
     }
 }
 
@@ -513,5 +543,6 @@ val chatSerializersModule = SerializersModule {
         subclass(ArtifactArchive::class, ArtifactArchive.serializer())
         subclass(LibraryArtifactViewer::class, LibraryArtifactViewer.serializer())
         subclass(LibraryArtifactCode::class, LibraryArtifactCode.serializer())
+        subclass(LibraryArtifactEditor::class, LibraryArtifactEditor.serializer())
     }
 }

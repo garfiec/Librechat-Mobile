@@ -90,6 +90,8 @@ data class AccountUiModel(
      * in to it again returns the setup flow.
      */
     val needsTwoFactorSetup: Boolean = false,
+    /** Edits to artifacts are stored that removing the account erases. */
+    val hasUnpublishedArtifactEdits: Boolean = false,
 )
 
 /**

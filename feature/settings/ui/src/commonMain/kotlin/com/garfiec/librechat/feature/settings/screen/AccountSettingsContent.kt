@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -28,6 +29,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.OtpVerificationDialog
 import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.mcp.McpOAuthSignInDialog
+import com.garfiec.librechat.core.ui.resources.artifact_edits_lost
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.screen.sections.BackupCodesDialog
@@ -39,6 +41,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountUiStat
 import com.garfiec.librechat.feature.settings.viewmodel.TwoFactorCodeError
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.garfiec.librechat.core.ui.resources.Res as UiRes
 
 @Suppress("LongParameterList")
 @Immutable
@@ -389,6 +392,11 @@ fun AccountSettingsContent(
                 destructive = false,
                 onConfirm = actions.logout,
                 onDismiss = { showLogoutDialog = false },
+                option = if (uiState.hasUnpublishedArtifactEdits) {
+                    { Text(stringResource(UiRes.string.artifact_edits_lost), Modifier.padding(top = 16.dp)) }
+                } else {
+                    null
+                },
             )
         }
 

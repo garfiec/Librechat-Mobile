@@ -62,3 +62,7 @@ private fun TooLargePreview() = Code(severalFiles.copy(file = photo.copy(size = 
 @PreviewNarrowScreens
 @Composable
 private fun FailedLoadPreview() = Code(severalFiles.copy(content = LibraryCodeContent.Failed))
+
+@PreviewNarrowScreens
+@Composable
+private fun EditablePreview() = Code(severalFiles.copy(canEdit = true))

@@ -1,6 +1,8 @@
 package com.garfiec.librechat.feature.chat.library
 
+import com.garfiec.librechat.core.common.identity.sha256Hex
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.ArtifactDraftFile
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
@@ -44,6 +46,28 @@ private fun textOf(bytes: ByteArray): LibraryFileText {
     }
 }
 
+/**
+ * The text of the file at [path] ready to edit, or null when its line endings are mixed: an editor keeps one
+ * kind, so publishing would change lines nobody touched. Port of upstream `toEditable`.
+ */
+internal fun LibraryFileText.Text.editable(path: String): ArtifactDraftFile? {
+    val plain = text.replace("\r\n", "\n")
+    val isCrlf = plain.length != text.length
+    if ('\r' in plain || (isCrlf && text.length - plain.length != plain.count { it == '\n' })) return null
+    val marked = bytes.size >= MARK_BYTES.size && MARK_BYTES.indices.all { bytes[it] == MARK_BYTES[it] }
+    val file = ArtifactDraftFile(path, plain, crlf = isCrlf, byteOrderMark = marked)
+    return file.copy(baseSha = file.sha())
+}
+
+/** The file as it is saved, in the line endings and with the byte order mark it had. */
+internal fun ArtifactDraftFile.stored(): String {
+    // Pasted text can bring line endings of its own.
+    val plain = text.replace("\r\n", "\n").replace('\r', '\n')
+    return (if (byteOrderMark) BYTE_ORDER_MARK else "") + if (crlf) plain.replace("\n", "\r\n") else plain
+}
+
+internal fun ArtifactDraftFile.sha(): String = sha256Hex(stored())
+
 /** The name a file of an artifact is saved, opened and shared under: the last part of [path], as one plain file name. */
 internal fun libraryFileName(path: String): String = artifactDownloadName(path.substringAfterLast('/'), mime = null)
 
@@ -72,6 +96,7 @@ private val GONE_CODES = setOf(LibraryRefusal.NOT_FOUND, LibraryRefusal.VERSION_
 /** Upstream `SHOWN_SIZE` (`client/src/components/Exhibit/Code.tsx`). */
 private const val MAX_SHOWN_BYTES = 1_048_576
 private const val BYTE_ORDER_MARK = "\uFEFF"
+private val MARK_BYTES = BYTE_ORDER_MARK.encodeToByteArray()
 
 /** Text that [fileKindOf] counts among data, tables or images, which are not all text. */
 private val TEXT_DATA =

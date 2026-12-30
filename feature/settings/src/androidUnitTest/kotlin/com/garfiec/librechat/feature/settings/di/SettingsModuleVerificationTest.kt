@@ -19,6 +19,7 @@ import com.garfiec.librechat.core.data.prefetch.PrefetchController
 import com.garfiec.librechat.core.data.prefetch.PrefetchStatusReporter
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ApiKeyRepository
+import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
@@ -68,6 +69,7 @@ class SettingsModuleVerificationTest {
             extraTypes = listOf(
                 MarketplacePublishControllerFactory::class,
                 InsightsRepository::class,
+                ArtifactDraftRepository::class,
                 IntegrationsRepository::class,
                 Context::class,
                 Application::class,

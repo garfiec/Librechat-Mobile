@@ -15,6 +15,8 @@ import org.jetbrains.compose.resources.StringResource
 
 @Immutable
 data class AccountSettingsUiState(
+    /** Edits to artifacts are stored that signing out erases. */
+    val hasUnpublishedArtifactEdits: Boolean = false,
     val user: UserDisplayData? = null,
     /**
      * Sticky inline error for profile-fetch failures. Rendered as an `ErrorBanner` inside

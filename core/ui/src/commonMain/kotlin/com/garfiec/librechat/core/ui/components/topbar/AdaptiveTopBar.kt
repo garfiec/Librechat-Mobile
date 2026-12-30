@@ -51,8 +51,10 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -282,9 +284,21 @@ internal class BarActionColors(val default: Color, val accent: Color, val glass:
 @Composable
 internal fun BarActionButton(action: BarAction, colors: BarActionColors) {
     when (action) {
-        is BarAction.Icon -> AdaptiveIconButton(onClick = action.onClick, enabled = action.enabled && !action.busy) {
+        is BarAction.Icon -> AdaptiveIconButton(
+            onClick = action.onClick,
+            enabled = action.enabled && !action.busy,
+            // The button speaks for its spinner, which would otherwise be read apart from it, without a name.
+            modifier = if (action.busy) {
+                Modifier.semantics {
+                    contentDescription = action.label
+                    progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                }
+            } else {
+                Modifier
+            },
+        ) {
             if (action.busy) {
-                AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp))
+                AdaptiveCircularProgressIndicator(modifier = Modifier.clearAndSetSemantics {}.size(20.dp))
             } else {
                 val icon = @Composable {
                     Icon(

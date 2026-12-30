@@ -40,6 +40,7 @@
     <string name="discard_changes_message">Niezapisane zmiany zostaną utracone.</string>
     <string name="discard_changes_confirm">Odrzuć</string>
     <string name="discard_changes_cancel">Anuluj</string>
+    <string name="artifact_edits_lost">Nieopublikowane zmiany w artefaktach zostaną utracone.</string>
     <string name="context_compact">Streść czat</string>
     <string name="context_compacting">Streszczanie…</string>
     <string name="context_compact_info">Streszcza dotychczasowy czat w krótszą notatkę, którą model nadal czyta, i zwalnia kontekst na dalszą część. Nic nie jest usuwane.</string>

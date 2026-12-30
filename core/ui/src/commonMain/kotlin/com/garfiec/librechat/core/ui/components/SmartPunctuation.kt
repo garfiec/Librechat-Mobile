@@ -21,6 +21,9 @@ internal fun KeyboardOptions.undoesSmartPunctuation(): Boolean =
         keyboardType != KeyboardType.Password &&
         keyboardType != KeyboardType.NumberPassword
 
+/** What a bare `BasicTextField` with these options needs to take keys as typed. Pasted text stays as it is. */
+fun KeyboardOptions.asTypedTransformation(): InputTransformation? = TypedPunctuationTransformation.takeIf { undoesSmartPunctuation() }
+
 /**
  * The typed characters back, with the selection moved past each em dash's extra character. Only the
  * span that changed since [previous] is touched: text already in the field (loaded, or a JSON string
@@ -58,6 +61,26 @@ internal object SmartPunctuationTransformation : InputTransformation {
                 replace(index, index + 1, straight)
             }
         }
+    }
+}
+
+/**
+ * [SmartPunctuationTransformation] for what a key brings, which is one character. More at once was pasted
+ * or dictated, and its punctuation is the user's own.
+ */
+internal object TypedPunctuationTransformation : InputTransformation {
+    @OptIn(ExperimentalFoundationApi::class)
+    override fun TextFieldBuffer.transformInput() {
+        if (changes.changeCount != 1) return
+        val new = changes.getRange(0)
+        val old = changes.getOriginalRange(0)
+        // The change reported can be wider than the difference.
+        var start = 0
+        while (start < minOf(new.length, old.length) && charAt(new.min + start) == originalText[old.min + start]) start++
+        var end = 0
+        while (end < minOf(new.length, old.length) - start && charAt(new.max - 1 - end) == originalText[old.max - 1 - end]) end++
+        val index = new.min + start
+        if (new.max - end - index == 1) SMART_PUNCTUATION[charAt(index)]?.let { replace(index, index + 1, it) }
     }
 }
 

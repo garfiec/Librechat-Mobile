@@ -66,6 +66,7 @@ class AccountDisplayNameTest {
         },
         passkeyRepository = mockk(relaxed = true),
         insightsRepository = mockk(relaxed = true),
+        artifactDrafts = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

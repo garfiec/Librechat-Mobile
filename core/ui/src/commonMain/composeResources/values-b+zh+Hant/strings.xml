@@ -40,6 +40,7 @@
     <string name="discard_changes_message">未儲存的變更將會遺失。</string>
     <string name="discard_changes_confirm">捨棄</string>
     <string name="discard_changes_cancel">取消</string>
+    <string name="artifact_edits_lost">未發布的成品變更將會遺失。</string>
     <string name="context_compact">壓縮對話</string>
     <string name="context_compacting">壓縮中…</string>
     <string name="context_compact_info">將目前為止的所有內容摘要成一份較短的筆記，讓模型繼續參考，並為接下來的內容騰出前後文空間。不會刪除任何內容。</string>
