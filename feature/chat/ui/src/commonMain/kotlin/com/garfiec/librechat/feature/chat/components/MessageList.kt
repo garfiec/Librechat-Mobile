@@ -88,6 +88,8 @@ fun MessageList(
     modifier: Modifier = Modifier,
     /** The live reply's reasoning, shown in the live activity group above its text. */
     streamingThinking: () -> String = { "" },
+    /** True when thinking arrived last, so the live header follows stream order. */
+    thinkingLatest: Boolean = false,
     /** The compaction summary the live run is writing; see [StreamingMessageBubble]. */
     streamingSummary: String = "",
     activeToolCalls: List<ActiveToolCall> = emptyList(),
@@ -926,6 +928,7 @@ fun MessageList(
                                                 calls = renderedToolCalls,
                                                 stateKey = "live:$streamingSlotKey",
                                                 thinking = thinking,
+                                                thinkingLatest = thinkingLatest,
                                                 fontSizeMultiplier = fontSizeMultiplier,
                                                 useKatex = useKatex,
                                                 baseUrl = baseUrl,

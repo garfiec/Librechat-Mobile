@@ -20,6 +20,7 @@ import com.garfiec.librechat.feature.chat.util.interrupted
 import com.garfiec.librechat.feature.chat.util.withoutLivePartial
 import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ContextUsageSource
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.RetryInfo
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
@@ -325,6 +326,7 @@ internal fun MessagesState.resetLiveReply(
     attachedRun = null,
     streamingContent = text,
     streamingThinking = thinking,
+    liveActivity = LiveActivityKind.NONE,
     streamingSummary = "",
     activeToolCalls = emptyList(),
     sandboxStartingToolCallIds = emptySet(),

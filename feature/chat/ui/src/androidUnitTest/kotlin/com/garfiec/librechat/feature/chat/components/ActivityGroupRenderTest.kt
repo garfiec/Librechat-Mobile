@@ -5,7 +5,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.garfiec.librechat.core.model.ContentType
@@ -145,6 +147,7 @@ class ActivityGroupRenderTest {
             LibreChatTheme {
                 Column {
                     Text(liveActivityHeader(emptyList(), thinking = "Planning the change").orEmpty())
+                    Text(liveActivityHeader(runningAfterDone, thinking = "After tool", thinkingLatest = true).orEmpty())
                     Text(liveActivityHeader(runningAfterDone).orEmpty())
                     Text(liveActivityHeader(withIntent).orEmpty())
                     Text(liveActivityHeader(failed).orEmpty())
@@ -152,7 +155,7 @@ class ActivityGroupRenderTest {
             }
         }
 
-        composeRule.onNodeWithText("Thinking").assertExists()
+        composeRule.onAllNodesWithText("Thinking").assertCountEquals(2)
         composeRule.onNodeWithText("Running Code").assertExists()
         composeRule.onNodeWithText("Checking the release notes").assertExists()
         composeRule.onNodeWithText("Failed: Code").assertExists()
@@ -160,21 +163,7 @@ class ActivityGroupRenderTest {
 
     @Test
     fun aLiveGroupCarriesTheThinkingBeforeItsActions() {
-        val calls = listOf(ActiveToolCall(id = "c1", name = "execute_code", isComplete = true, output = "ok"))
-        composeRule.setContent {
-            CompositionLocalProvider(
-                LocalParsedMarkdownCache provides remember { ParsedMarkdownCache() },
-                LocalImmediateMarkdown provides true,
-            ) {
-                LibreChatTheme {
-                    LiveActivityGroup(
-                        calls = calls,
-                        stateKey = "live",
-                        thinking = "Planning the change",
-                    )
-                }
-            }
-        }
+        composeRule.setContent { ShowLiveGroup() }
 
         composeRule.onNodeWithText("Ran Code").assertExists()
         composeRule.onNodeWithText("Planning the change").assertDoesNotExist()
@@ -187,22 +176,7 @@ class ActivityGroupRenderTest {
 
     @Test
     fun thinkingOpenByDefaultExpandsTheThinkingRowOnlyAfterOpeningTheGroup() {
-        val calls = listOf(ActiveToolCall(id = "c1", name = "execute_code", isComplete = true, output = "ok"))
-        composeRule.setContent {
-            CompositionLocalProvider(
-                LocalParsedMarkdownCache provides remember { ParsedMarkdownCache() },
-                LocalImmediateMarkdown provides true,
-                LocalThinkingOpenByDefault provides true,
-            ) {
-                LibreChatTheme {
-                    LiveActivityGroup(
-                        calls = calls,
-                        stateKey = "live-thinking-open",
-                        thinking = "Planning the change",
-                    )
-                }
-            }
-        }
+        composeRule.setContent { ShowLiveGroup(thinkingOpen = true) }
 
         composeRule.onNodeWithText("Ran Code").assertExists()
         composeRule.onNodeWithText("Thinking").assertDoesNotExist()
@@ -225,6 +199,24 @@ class ActivityGroupRenderTest {
         assertEquals(1, outcome.failed)
         assertEquals(1, outcome.cancelled)
         assertEquals(3, outcome.total)
+    }
+
+    @Composable
+    private fun ShowLiveGroup(thinkingOpen: Boolean = false) {
+        val calls = listOf(ActiveToolCall(id = "c1", name = "execute_code", isComplete = true, output = "ok"))
+        CompositionLocalProvider(
+            LocalParsedMarkdownCache provides remember { ParsedMarkdownCache() },
+            LocalImmediateMarkdown provides true,
+            LocalThinkingOpenByDefault provides thinkingOpen,
+        ) {
+            LibreChatTheme {
+                LiveActivityGroup(
+                    calls = calls,
+                    stateKey = "live-thinking",
+                    thinking = "Planning the change",
+                )
+            }
+        }
     }
 
     @Composable

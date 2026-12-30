@@ -19,6 +19,9 @@ import com.garfiec.librechat.feature.chat.util.ToolDecisionDraft
 
 enum class ChatScreenState { LANDING, LOADING, ACTIVE }
 
+/** Which live reply part arrived most recently, so the live header follows stream order. */
+enum class LiveActivityKind { NONE, THINKING, TOOL }
+
 /**
  * The message tree + live streaming surface: persisted messages, the active display path,
  * branch selection, and everything the SSE stream mutates (streaming text, tool calls,
@@ -106,6 +109,8 @@ data class MessagesState(
      * in the atomic finalize, where the persisted message's THINK part takes over.
      */
     val streamingThinking: String = "",
+    /** Which live reply part arrived most recently, so the live header follows stream order. */
+    val liveActivity: LiveActivityKind = LiveActivityKind.NONE,
     /**
      * The compaction summary the live run is writing (`on_summarize_delta`, then its completion),
      * shown in the streaming bubble until the saved message's SUMMARY part takes over. Cleared with

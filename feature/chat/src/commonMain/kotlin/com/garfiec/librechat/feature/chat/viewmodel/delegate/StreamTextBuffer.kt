@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.viewmodel.delegate
 
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.content.MessageContentPart
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,6 +23,7 @@ internal class StreamTextBuffer(
 ) {
     private val text = StringBuilder()
     private val thinking = StringBuilder()
+    private var latest = LiveActivityKind.NONE
     private var dirty = false
     private var updateJob: Job? = null
 
@@ -35,6 +37,13 @@ internal class StreamTextBuffer(
 
     fun appendThinking(chunk: String) {
         thinking.append(chunk)
+        if (chunk.isNotBlank()) latest = LiveActivityKind.THINKING
+        dirty = true
+    }
+
+    /** A tool-call event makes the action the newest live activity. */
+    fun markToolActivity() {
+        latest = LiveActivityKind.TOOL
         dirty = true
     }
 
@@ -52,12 +61,18 @@ internal class StreamTextBuffer(
         aggregatedContent.filter { it.type == ContentType.THINK }
             .mapNotNull { it.think ?: it.text }
             .joinTo(thinking, separator = "")
+        latest = when (aggregatedContent.lastOrNull { it.type == ContentType.THINK || it.type == ContentType.TOOL_CALL }?.type) {
+            ContentType.THINK -> LiveActivityKind.THINKING
+            ContentType.TOOL_CALL -> LiveActivityKind.TOOL
+            else -> LiveActivityKind.NONE
+        }
         dirty = true
     }
 
     fun clear() {
         text.clear()
         thinking.clear()
+        latest = LiveActivityKind.NONE
         dirty = false
     }
 
@@ -91,6 +106,7 @@ internal class StreamTextBuffer(
             content = content.copy(
                 streamingContent = text.toString(),
                 streamingThinking = thinking.toString(),
+                liveActivity = latest,
             )
         }
     }

@@ -26,6 +26,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ChatNotice
 import com.garfiec.librechat.feature.chat.viewmodel.ChatRequestBuilder
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.ModelChoice
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.SendDispatchHandle
@@ -572,6 +573,7 @@ class SendDispatchDelegate(
                 attachedRun = null,
                 streamingContent = "",
                 streamingThinking = "",
+                liveActivity = LiveActivityKind.NONE,
                 streamingSummary = "",
                 activeToolCalls = emptyList(),
                 sandboxStartingToolCallIds = emptySet(),

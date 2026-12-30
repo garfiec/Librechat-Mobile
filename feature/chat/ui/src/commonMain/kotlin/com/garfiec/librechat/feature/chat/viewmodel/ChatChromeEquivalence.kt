@@ -11,6 +11,7 @@ fun ChatUiState.neutralizeStreamingChurn(): ChatUiState = copy(
     content = content.copy(
         streamingContent = "",
         streamingThinking = "",
+        liveActivity = LiveActivityKind.NONE,
         streamingSummary = "",
         activeToolCalls = emptyList(),
         sandboxStartingToolCallIds = emptySet(),

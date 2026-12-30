@@ -34,6 +34,7 @@ import com.garfiec.librechat.feature.chat.util.keyEndpointOf
 import com.garfiec.librechat.feature.chat.util.resolvedResponseMessage
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.QueuedMessage
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
@@ -446,14 +447,15 @@ class StreamingManagerDelegate(
             is StreamEvent.PendingSteersSynced -> {
                 steeringDelegate.onPendingSteersSynced(event.pendingSteers)
             }
-            // ArtifactVersion is answered by the chat repository, below every screen that follows the run.
-            is StreamEvent.ArtifactVersion, is StreamEvent.Retrying,
             is StreamEvent.ToolCallStart,
             is StreamEvent.ToolCallComplete,
             is StreamEvent.ToolCallClosed,
-            is StreamEvent.ToolCallAuthRequired,
             is StreamEvent.ToolCallPreparation,
             is StreamEvent.ToolCallArgs,
+            -> liveReply.apply(event).also { buffer.markToolActivity() }
+            // ArtifactVersion is answered by the chat repository, below every screen that follows the run.
+            is StreamEvent.ArtifactVersion, is StreamEvent.Retrying,
+            is StreamEvent.ToolCallAuthRequired,
             is StreamEvent.SandboxStarting,
             is StreamEvent.PtcToolCall,
             is StreamEvent.AttachmentCreated,
@@ -1404,7 +1406,12 @@ private fun StreamingHandle.clearExpiredRun(
     val userMessageIds = setOfNotNull(optimisticUserMessageId, serverId, run?.requestId)
     val failed = reason.failed(userMessageIds, run?.responseId)
     update {
-        content = content.copy(isStreaming = false, streamingContent = "", streamingThinking = "")
+        content = content.copy(
+            isStreaming = false,
+            streamingContent = "",
+            streamingThinking = "",
+            liveActivity = LiveActivityKind.NONE,
+        )
         if (failed) error = StreamErrorType.UNRECOGNIZED_MARKER
     }
 }

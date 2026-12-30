@@ -487,6 +487,7 @@ data class ChatUiState(
     val isCompacting: Boolean get() = content.isCompacting
     val streamingContent: String get() = content.streamingContent
     val streamingThinking: String get() = content.streamingThinking
+    val liveActivity: LiveActivityKind get() = content.liveActivity
     val streamingSummary: String get() = content.streamingSummary
     val activeToolCalls: List<ActiveToolCall> get() = content.activeToolCalls
     val sandboxStartingToolCallIds: Set<String> get() = content.sandboxStartingToolCallIds

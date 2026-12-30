@@ -8,6 +8,7 @@ import com.garfiec.librechat.feature.chat.util.mergeFinalMessagesInMemory
 import com.garfiec.librechat.feature.chat.util.resolvedResponseMessage
 import com.garfiec.librechat.feature.chat.util.treeParentKeyOf
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.MessageTreeHandle
 import com.garfiec.librechat.feature.chat.viewmodel.PendingUnpin
 
@@ -149,6 +150,7 @@ class MessageTreeDelegate(
                 isStreaming = false,
                 streamingContent = "",
                 streamingThinking = "",
+                liveActivity = LiveActivityKind.NONE,
                 streamingSummary = "",
                 // The stream is over, so no retry can be pending. Matters for a Final that
                 // lands while a reconnect banner is up (e.g. a stop during a retry window):
@@ -231,6 +233,7 @@ class MessageTreeDelegate(
                 isStreaming = false,
                 streamingContent = "",
                 streamingThinking = "",
+                liveActivity = LiveActivityKind.NONE,
                 streamingSummary = "",
                 retryInfo = null,
                 activeToolCalls = emptyList(),

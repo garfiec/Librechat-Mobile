@@ -48,6 +48,12 @@ class ChatChromeEquivalenceTest {
     }
 
     @Test
+    fun `live activity order updates are equivalent`() {
+        val next = streaming.withContent { copy(liveActivity = LiveActivityKind.TOOL) }
+        assertTrue(streaming.chromeEquivalentTo(next))
+    }
+
+    @Test
     fun `streaming summary updates are equivalent`() {
         val next = streaming.withContent { copy(streamingSummary = "Earlier, the user") }
         assertTrue(streaming.chromeEquivalentTo(next))

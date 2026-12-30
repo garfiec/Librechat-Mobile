@@ -53,6 +53,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.ActiveToolCall
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.ChatScreenState
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingText
 import com.garfiec.librechat.feature.chat.viewmodel.canDeleteMessages
 import com.garfiec.librechat.feature.chat.viewmodel.canInsertInHistory
@@ -385,6 +386,7 @@ private fun ChatMessageListPane(
         streamingContent = { streamingText().content },
         // Single-stream only: comparison panes fold reasoning into their own buffers.
         streamingThinking = { streamingText().thinking },
+        thinkingLatest = uiState.liveActivity == LiveActivityKind.THINKING,
         streamingSummary = uiState.streamingSummary,
         activeToolCalls = activeToolCalls,
         sandboxStartingToolCallIds = uiState.sandboxStartingToolCallIds,

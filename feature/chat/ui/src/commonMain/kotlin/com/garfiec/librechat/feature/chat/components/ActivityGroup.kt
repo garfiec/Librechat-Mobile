@@ -297,8 +297,8 @@ internal fun ActivityGroup(
 
 /**
  * The live reply's reasoning and tool calls as one activity group (upstream `getLiveActivity`).
- * Its header starts as Thinking, then names the newest running action. Both live in the streaming
- * bubble until Final swaps in the saved message's activity groups.
+ * Its header reads Thinking when thinking is newest, otherwise the newest running action. Both
+ * live in the streaming bubble until Final swaps in the saved message's activity groups.
  */
 @Composable
 internal fun LiveActivityGroup(
@@ -306,6 +306,7 @@ internal fun LiveActivityGroup(
     stateKey: String,
     modifier: Modifier = Modifier,
     thinking: String = "",
+    thinkingLatest: Boolean = false,
     fontSizeMultiplier: Float = 1f,
     useKatex: Boolean = false,
     baseUrl: String = "",
@@ -315,6 +316,7 @@ internal fun LiveActivityGroup(
     replyLength: () -> Int = { 0 },
 ) {
     val outcome = remember(calls) { liveActivityOutcome(calls) }
+    val liveHeader = liveActivityHeader(calls, thinking, thinkingLatest)
     val group = ContentGroup.Activity(
         key = "live",
         entries = emptyList(),
@@ -332,7 +334,7 @@ internal fun LiveActivityGroup(
         stateKey = stateKey,
         settled = false,
         live = true,
-        liveHeader = liveActivityHeader(calls, thinking),
+        liveHeader = liveHeader,
         modifier = modifier,
     ) {
         if (thinking.isNotBlank()) {
@@ -362,16 +364,20 @@ internal fun LiveActivityGroup(
     }
 }
 
-/** The live header's line: the newest running action, the last finished call, or Thinking. */
+/** The live header's line: the newest thought, running action, or last finished call. */
 @Composable
-internal fun liveActivityHeader(calls: List<ActiveToolCall>, thinking: String = ""): String? {
+internal fun liveActivityHeader(
+    calls: List<ActiveToolCall>,
+    thinking: String = "",
+    thinkingLatest: Boolean = false,
+): String? {
     val active = calls.lastOrNull {
         toolCallVerdict(it.closedStatus, it.isComplete) == ToolCallVerdict.RUNNING
-    } ?: calls.lastOrNull() ?: return if (thinking.isNotBlank()) {
-        stringResource(Res.string.label_thinking)
-    } else {
-        null
+    } ?: calls.lastOrNull()
+    if (thinking.isNotBlank() && (thinkingLatest || active == null)) {
+        return stringResource(Res.string.label_thinking)
     }
+    if (active == null) return null
     val call = active.displayed()
     val label = toolDisplayLabel(call.name)
     val intent = parseToolIntent(call.input)

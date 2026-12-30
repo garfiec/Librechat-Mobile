@@ -5,10 +5,12 @@ import com.garfiec.librechat.core.data.repository.ChatRepository
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.StreamEvent
+import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.feature.chat.viewmodel.ChatStateHandle
 import com.garfiec.librechat.feature.chat.viewmodel.ChatUiState
 import com.garfiec.librechat.feature.chat.viewmodel.ConversationMetaState
+import com.garfiec.librechat.feature.chat.viewmodel.LiveActivityKind
 import com.garfiec.librechat.feature.chat.viewmodel.MessagesState
 import com.garfiec.librechat.feature.chat.viewmodel.StreamingHandle
 import com.google.common.truth.Truth.assertThat
@@ -76,12 +78,67 @@ class StreamingManagerThinkingTest {
 
         events.send(StreamEvent.ThinkingDelta(chunk = "Weighing the options. "))
         events.send(StreamEvent.ContentDelta(chunk = "Alpine meadows"))
-        runCurrent()
-        advanceTimeBy(FLUSH_MS)
-        runCurrent()
+        flush()
 
         assertThat(state.value.streamingThinking).isEqualTo("Weighing the options. ")
         assertThat(state.value.streamingContent).isEqualTo("Alpine meadows")
+        delegate.reset()
+    }
+
+    @Test
+    fun `live activity follows stream order across thinking and tools`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, state) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.ThinkingDelta(chunk = "First. "))
+        flush()
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.THINKING)
+
+        events.send(StreamEvent.ToolCallStart(toolCallId = "t1", toolName = "web_search", input = ""))
+        flush()
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.TOOL)
+
+        events.send(StreamEvent.ThinkingDelta(chunk = "Second. "))
+        flush()
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.THINKING)
+        delegate.reset()
+    }
+
+    @Test
+    fun `a tool-only start marks the live activity as tool`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, state) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false)
+        delegate.launchStream(events.receiveAsFlow())
+
+        events.send(StreamEvent.ToolCallStart(toolCallId = "t1", toolName = "web_search", input = ""))
+        flush()
+
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.TOOL)
+        delegate.reset()
+    }
+
+    @Test
+    fun `a sync frame restores the live activity from the snapshot order`() = runTest(StandardTestDispatcher()) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        val (delegate, state) = delegateWith(this)
+        delegate.beginStreaming(isEdit = false)
+        delegate.launchStream(events.receiveAsFlow())
+        val think = MessageContentPart(type = ContentType.THINK, think = "Thinking. ")
+        val tool = MessageContentPart(
+            type = ContentType.TOOL_CALL,
+            toolCall = AgentToolCall(id = "t1", name = "web_search"),
+        )
+
+        events.send(StreamEvent.Sync(aggregatedContent = listOf(think, tool), responseMessageId = "r1"))
+        flush()
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.TOOL)
+
+        events.send(StreamEvent.Sync(aggregatedContent = listOf(tool, think), responseMessageId = "r1"))
+        flush()
+        assertThat(state.value.liveActivity).isEqualTo(LiveActivityKind.THINKING)
         delegate.reset()
     }
 
@@ -101,13 +158,17 @@ class StreamingManagerThinkingTest {
                 ),
             ),
         )
-        runCurrent()
-        advanceTimeBy(FLUSH_MS)
-        runCurrent()
+        flush()
 
         assertThat(state.value.streamingThinking).isEqualTo("Weighing the options. ")
         assertThat(state.value.streamingContent).isEqualTo("Alpine meadows")
         delegate.reset()
+    }
+
+    private fun TestScope.flush() {
+        runCurrent()
+        advanceTimeBy(FLUSH_MS)
+        runCurrent()
     }
 
     private companion object {

@@ -970,11 +970,11 @@ boundary and put the user's words inside a tool block.
   family uses `Ran Code` / `Running Code` / `Failed: Code` / `Cancelled`. `Open thinking by
   default` expands the thinking row inside a group, not the group itself.
 - The live reply's reasoning and tool calls share one live group from the first thinking token while
-  streaming (when the setting is on). Its header reads `Thinking`, then the newest running action
-  (`Running <label>`, `Preparing <label>`, its intent, or the last call's finished line), and its
-  body holds the thinking row and tool cards. They render inside the live bubble above the answer
-  text, where the saved message draws its activity groups. The comparison pane keeps its live cards
-  ungrouped in that same slot.
+  streaming (when the setting is on). Its header follows stream order: `Thinking` when thinking
+  arrived last, otherwise the newest running action (`Running <label>`, `Preparing <label>`, its
+  intent, or the last call's finished line). Its body holds the thinking row and tool cards. They
+  render inside the live bubble above the answer text, where the saved message draws its activity
+  groups. The comparison pane keeps its live cards ungrouped in that same slot.
 - The header turns red only when **every** call failed or the label says `failed`
   (`activityGroupOutcome`, each call judged by `toolCallOutcome` as its card judges it); mixed outcomes
   stay neutral. A backgrounded call's `background_task_status` error attachment is not counted.
