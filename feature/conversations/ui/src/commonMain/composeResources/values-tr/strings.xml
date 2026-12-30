@@ -267,6 +267,8 @@
     <string name="workspace_hint_skills">Ajan talimatları</string>
     <string name="workspace_hint_prompts">Kayıtlı istemler</string>
     <string name="workspace_hint_mcp_servers">Araç ve hizmetler</string>
+    <string name="workspace_automations">Otomasyonlar</string>
+    <string name="workspace_hint_automations">Kendi başına çalışan ajanlar</string>
     <string name="workspace_hint_schedules">Zamanlı sohbetler</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d zamanlama ilgi bekliyor</item>

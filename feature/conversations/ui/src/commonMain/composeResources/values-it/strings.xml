@@ -272,6 +272,8 @@
     <string name="workspace_hint_skills">Istruzioni riusabili per agenti</string>
     <string name="workspace_hint_prompts">Prompt salvati e template</string>
     <string name="workspace_hint_mcp_servers">Collega strumenti e servizi</string>
+    <string name="workspace_automations">Automazioni</string>
+    <string name="workspace_hint_automations">Agenti che lavorano da soli</string>
     <string name="workspace_hint_schedules">Chat avviate a orario</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d pianificazione richiede attenzione</item>

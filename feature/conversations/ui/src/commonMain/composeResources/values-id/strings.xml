@@ -262,6 +262,8 @@
     <string name="workspace_hint_skills">Instruksi siap pakai</string>
     <string name="workspace_hint_prompts">Prompt &amp; template tersimpan</string>
     <string name="workspace_hint_mcp_servers">Hubungkan alat &amp; layanan</string>
+    <string name="workspace_automations">Otomatisasi</string>
+    <string name="workspace_hint_automations">Agen yang bekerja sendiri</string>
     <string name="workspace_hint_schedules">Berjalan sesuai jadwal</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="other">%1$d jadwal perlu perhatian</item>

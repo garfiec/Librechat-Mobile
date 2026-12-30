@@ -267,6 +267,8 @@
     <string name="workspace_hint_skills">Готови инструкции</string>
     <string name="workspace_hint_prompts">Подкани и шаблони</string>
     <string name="workspace_hint_mcp_servers">Външни услуги</string>
+    <string name="workspace_automations">Автоматизации</string>
+    <string name="workspace_hint_automations">Агенти, които работят самостоятелно</string>
     <string name="workspace_hint_schedules">Чатове по график</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">Графици, които изискват внимание: %1$d</item>

@@ -95,9 +95,9 @@ class SchedulesConsentTest {
         val vm = viewModel(version = "0.8.9-rc1")
         coEvery { scheduleRepository.confirmMcpConsent(any(), any(), any(), any()) } returns Result.Success(missing)
         vm.openConsent(schedule)
-        vm.onConsentHoursChanged("24")
+        vm.consentActions.onHoursChange("24")
 
-        vm.confirmConsent()
+        vm.consentActions.onConfirm()
 
         coVerify { scheduleRepository.confirmMcpConsent("s1", "d".repeat(64), null, 24) }
         coVerify(exactly = 2) { scheduleRepository.getMcpConsent("s1") }
@@ -130,8 +130,8 @@ class SchedulesConsentTest {
         val byTool = sheet.choice!!.withEverything(false)
             .withTool(offer, "github", "merge", ticked = false)
             .withAsking("github", "list_prs", asks = true)
-        vm.onConsentChoiceChanged(byTool)
-        vm.confirmConsent()
+        vm.consentActions.onChoiceChange(byTool)
+        vm.consentActions.onConfirm()
 
         assertThat(sent.captured.allow).containsExactly("github", listOf("list_prs"))
         assertThat(sent.captured.ask).containsExactly("github", listOf("list_prs"))
@@ -145,17 +145,17 @@ class SchedulesConsentTest {
         val vm = viewModel(version = "0.8.9-rc1")
         vm.openConsent(schedule)
 
-        vm.onConsentHoursChanged("169")
+        vm.consentActions.onHoursChange("169")
         assertThat(vm.uiState.value.consent?.canSubmitConfirm).isFalse()
-        vm.onConsentHoursChanged("0")
+        vm.consentActions.onHoursChange("0")
         assertThat(vm.uiState.value.consent?.canSubmitConfirm).isFalse()
-        vm.onConsentHoursChanged("1.5")
+        vm.consentActions.onHoursChange("1.5")
         assertThat(vm.uiState.value.consent?.canSubmitConfirm).isFalse()
-        vm.onConsentHoursChanged("168")
+        vm.consentActions.onHoursChange("168")
         assertThat(vm.uiState.value.consent?.canSubmitConfirm).isTrue()
 
-        vm.onConsentHoursChanged("0")
-        vm.confirmConsent()
+        vm.consentActions.onHoursChange("0")
+        vm.consentActions.onConfirm()
         coVerify(exactly = 0) { scheduleRepository.confirmMcpConsent(any(), any(), any(), any()) }
     }
 
@@ -166,7 +166,7 @@ class SchedulesConsentTest {
             ApiException(statusCode = 409, message = "consent_conflict").toSafeError()
         vm.openConsent(schedule)
 
-        vm.confirmConsent()
+        vm.consentActions.onConfirm()
 
         assertThat(vm.uiState.value.consent?.message).isEqualTo(ConsentMessage.FAILED)
         coVerify(exactly = 2) { scheduleRepository.getMcpConsent("s1") }
@@ -181,7 +181,7 @@ class SchedulesConsentTest {
         vm.openConsent(schedule)
         assertThat(vm.uiState.value.consent?.showsRevoke).isTrue()
 
-        vm.revokeConsent()
+        vm.consentActions.onRevoke()
 
         coVerify { scheduleRepository.revokeMcpConsent("s1", "rev-1") }
         assertThat(vm.uiState.value.consent?.message).isEqualTo(ConsentMessage.REVOKED)
@@ -196,7 +196,7 @@ class SchedulesConsentTest {
 
         assertThat(vm.uiState.value.consent?.loadFailed).isTrue()
         coEvery { scheduleRepository.getMcpConsent("s1") } returns Result.Success(missing)
-        vm.reloadConsent()
+        vm.consentActions.onReload()
         assertThat(vm.uiState.value.consent?.view).isEqualTo(missing)
     }
 

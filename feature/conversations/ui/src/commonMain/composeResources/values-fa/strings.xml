@@ -267,6 +267,8 @@
     <string name="workspace_hint_skills">دستورالعمل‌های قابل استفاده دوباره برای ایجنت‌ها</string>
     <string name="workspace_hint_prompts">پرامپت‌ها و الگوهای ذخیره‌شده</string>
     <string name="workspace_hint_mcp_servers">اتصال ابزارها و سرویس‌ها</string>
+    <string name="workspace_automations">خودکارسازی‌ها</string>
+    <string name="workspace_hint_automations">ایجنت‌هایی که خودشان کار می‌کنند</string>
     <string name="workspace_hint_schedules">چت‌هایی که طبق زمان‌بندی اجرا می‌شوند</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d زمان‌بندی نیاز به توجه دارد</item>

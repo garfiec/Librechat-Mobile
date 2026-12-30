@@ -44,7 +44,19 @@ data class ScheduleMcpConsentView(
     val required: Boolean = false,
     /** With no grant and not yet [required]: when the operator's deadline makes it so (epoch ms). */
     val requireAfterMs: Long? = null,
-)
+) {
+    /**
+     * [state], except that an agent with nothing to allow is missing no grant. The server's own list of
+     * states says so already (upstream `shownState`); this one automation's view doesn't.
+     */
+    val shownState: String
+        get() {
+            val hasNothing = targets.isEmpty() && tools.offered.isEmpty() && tools.servers.isEmpty()
+            val lacksGrant = state == ScheduleMcpConsentState.MISSING || state == ScheduleMcpConsentState.EXPIRED ||
+                state == ScheduleMcpConsentState.REVOKED
+            return if (hasNothing && lacksGrant) ScheduleMcpConsentState.UNSUPPORTED else state
+        }
+}
 
 @Serializable
 data class RunGrantTools(

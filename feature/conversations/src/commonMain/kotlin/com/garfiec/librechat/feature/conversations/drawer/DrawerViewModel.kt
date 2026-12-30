@@ -36,6 +36,7 @@ import com.garfiec.librechat.core.model.config.ChatProjectLimits
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.events.EventWatch
+import com.garfiec.librechat.core.model.events.offersEventAutomations
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
@@ -397,6 +398,7 @@ class DrawerViewModel(
             memoriesEnabled = perms.memoriesEnabled,
             // BOTH halves, in upstream's order: the permission, then the server flag.
             schedulesEnabled = perms.schedulesPermitted && actionMenu.schedulesEnabled,
+            eventAutomationsEnabled = actionMenu.eventAutomationsEnabled,
             sharedLinksEnabled = actionMenu.sharedLinksEnabled,
             pinEnabled = actionMenu.pinEnabled,
             canTrashFiles = actionMenu.canTrashFiles,
@@ -989,6 +991,7 @@ private data class DrawerActionMenuState(
     val projectsEnabled: Boolean = false,
     val canCreateProjects: Boolean = false,
     val schedulesEnabled: Boolean = false,
+    val eventAutomationsEnabled: Boolean = false,
     val readStateEnabled: Boolean = false,
     val conversationIcons: Boolean = true,
     val marketplaceV2: Boolean = false,
@@ -1025,6 +1028,7 @@ private fun drawerActionMenuStateOf(
         projectsEnabled = projectsSupported && permissions.canUseProjects(),
         canCreateProjects = projectsSupported && permissions.canCreateProjects(),
         schedulesEnabled = schedulesEnabled,
+        eventAutomationsEnabled = config.offersEventAutomations(permissions),
         readStateEnabled = readStateSupported,
         conversationIcons = config?.interfaceConfig?.conversationIcons ?: true,
         marketplaceV2 = config?.marketplaceV2 == true,
@@ -1041,11 +1045,12 @@ private fun drawerWorkspace(
     scope: CoroutineScope,
 ): StateFlow<WorkspaceUiState> =
     combine(
-        drawer.map { it.visibleWorkspace }.distinctUntilChanged(),
+        drawer.map { it.visibleWorkspace to it.eventAutomationsEnabled }.distinctUntilChanged(),
         pinned,
         schedulesAttention.onStart { emit(0) },
-        ::workspaceUiState,
-    ).stateIn(scope, SharingStarted.Eagerly, WorkspaceUiState())
+    ) { (visible, automations), storedIds, attention ->
+        workspaceUiState(visible, storedIds, attention, automations)
+    }.stateIn(scope, SharingStarted.Eagerly, WorkspaceUiState())
 
 /** What every row is mapped against besides its conversation. */
 private fun drawerModelConfig(

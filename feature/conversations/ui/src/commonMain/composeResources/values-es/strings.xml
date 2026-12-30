@@ -287,6 +287,8 @@
     <string name="workspace_hint_skills">Instrucciones reutilizables para agentes</string>
     <string name="workspace_hint_prompts">Prompts y plantillas guardados</string>
     <string name="workspace_hint_mcp_servers">Conecta herramientas y servicios</string>
+    <string name="workspace_automations">Automatizaciones</string>
+    <string name="workspace_hint_automations">Agentes que trabajan por su cuenta</string>
     <string name="workspace_hint_schedules">Chats que se ejecutan con horario</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d programación necesita atención</item>

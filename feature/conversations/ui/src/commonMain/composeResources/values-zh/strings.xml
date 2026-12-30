@@ -278,6 +278,8 @@
     <string name="workspace_hint_skills">可复用的智能体指令</string>
     <string name="workspace_hint_prompts">已保存的提示词和模板</string>
     <string name="workspace_hint_mcp_servers">连接工具和服务</string>
+    <string name="workspace_automations">自动化</string>
+    <string name="workspace_hint_automations">自主工作的智能体</string>
     <string name="workspace_hint_schedules">按计划运行的对话</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="other">%1$d 个定时任务需要关注</item>

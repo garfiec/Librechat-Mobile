@@ -338,6 +338,8 @@ data class RunGrantSheetState(
      * runs for as long as it exists, like a schedule. Otherwise it starts at one hour.
      */
     val startsAtLongest: Boolean = true,
+    /** A new or revoked grant starts with nothing ticked, not the whole agent. */
+    val startsEmpty: Boolean = false,
     val view: ScheduleMcpConsentView? = null,
     /** The owner's ticks, from [view]'s offer; set with every view read under [grantChoices]. */
     val choice: GrantChoice? = null,

@@ -277,6 +277,8 @@
     <string name="workspace_hint_skills">Готові інструкції</string>
     <string name="workspace_hint_prompts">Промпти й шаблони</string>
     <string name="workspace_hint_mcp_servers">Зовнішні сервіси</string>
+    <string name="workspace_automations">Автоматизації</string>
+    <string name="workspace_hint_automations">Агенти, що працюють самостійно</string>
     <string name="workspace_hint_schedules">Запуск за часом</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">Розкладів, що потребують уваги: %1$d</item>

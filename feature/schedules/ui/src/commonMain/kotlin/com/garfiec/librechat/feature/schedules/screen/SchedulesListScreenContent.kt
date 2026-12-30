@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +51,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
+import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
 import com.garfiec.librechat.core.ui.components.AdaptiveSwitch
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -61,13 +65,16 @@ import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.rememberAbsoluteDate
-import com.garfiec.librechat.core.ui.grant.GrantChoice
 import com.garfiec.librechat.core.ui.grant.RunGrantActions
 import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.blockedRunLabel
 import com.garfiec.librechat.feature.schedules.components.disabledReasonLabel
 import com.garfiec.librechat.feature.schedules.components.skippedServerLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.automations
+import com.garfiec.librechat.feature.schedules.resources.automations_empty_body
+import com.garfiec.librechat.feature.schedules.resources.automations_empty_title
+import com.garfiec.librechat.feature.schedules.resources.automations_none_match
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete
@@ -92,6 +99,7 @@ import com.garfiec.librechat.feature.schedules.resources.schedules_disabled_on_s
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_body
 import com.garfiec.librechat.feature.schedules.resources.schedules_empty_title
 import com.garfiec.librechat.feature.schedules.resources.schedules_unavailable_clustered
+import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInNeed
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleSignInUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
@@ -107,12 +115,7 @@ class SchedulesListActions(
     val onRunNow: (Schedule) -> Unit = {},
     val onDelete: (Schedule) -> Unit = {},
     val onOpenConsent: (Schedule) -> Unit = {},
-    val onCloseConsent: () -> Unit = {},
-    val onConsentHoursChange: (String) -> Unit = {},
-    val onConsentChoiceChange: (GrantChoice) -> Unit = {},
-    val onConfirmConsent: () -> Unit = {},
-    val onRevokeConsent: () -> Unit = {},
-    val onReloadConsent: () -> Unit = {},
+    val consent: RunGrantActions = RunGrantActions(),
     val onOpenRuns: () -> Unit = {},
     /** A new chat with the agent, to reconnect an MCP server a run went without. */
     val onOpenAgent: (agentId: String) -> Unit = {},
@@ -129,9 +132,29 @@ fun SchedulesListScreenContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     signIn: ScheduleSignInUiState = ScheduleSignInUiState(),
+    events: EventAutomationsUiState = EventAutomationsUiState(),
+    eventActions: EventAutomationActions = EventAutomationActions(),
 ) {
     val signInEndsFirst = remember(signIn, uiState.schedules) { signIn.endsBeforeNextRunOf(uiState.schedules) }
     var pendingDelete by remember { mutableStateOf<Schedule?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var agentId by rememberSaveable { mutableStateOf<String?>(null) }
+    val schedules = if (uiState.isDisabledOnServer) emptyList() else uiState.schedules
+    val entries = automationEntries(schedules, events)
+    val agents = remember(entries, events.agentNames) {
+        entries.map { it.agentId }.distinct().mapNotNull { id -> events.agentNames[id]?.let { id to it } }.sortedBy { it.second }
+    }
+    // A filter whose control is gone (one automation left, or no agent to pick) must not hide anything.
+    val shown = remember(entries, events.agentNames, events.usable, query, agentId, agents) {
+        val filtered = events.usable && entries.size > 1
+        val matching = entries.matching(
+            query = if (filtered) query else "",
+            agentId = agentId.takeIf { id -> filtered && agents.size > 1 && agents.any { it.first == id } },
+            agentNames = events.agentNames,
+        )
+        // Schedules alone keep the server's order, under no headers.
+        if (events.usable) matching.sections() else listOf(AutomationSection.SCHEDULES to matching)
+    }
 
     AdaptiveScaffold(
         modifier = modifier,
@@ -139,7 +162,7 @@ fun SchedulesListScreenContent(
             AdaptiveTopBar(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
-                    title = BarTitle(stringResource(Res.string.schedules)),
+                    title = BarTitle(stringResource(if (events.usable) Res.string.automations else Res.string.schedules)),
                     actions = if (uiState.runHistory && !uiState.isDisabledOnServer) {
                         listOf(
                             BarAction.Icon(
@@ -165,78 +188,66 @@ fun SchedulesListScreenContent(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                uiState.isDisabledOnServer -> CenteredMessage(
+                uiState.isDisabledOnServer && !events.usable -> CenteredMessage(
                     stringResource(Res.string.schedules_disabled_on_server),
                 )
-                uiState.isLoading -> LoadingIndicator()
-                uiState.schedules.isEmpty() -> EmptyState(readOnly = uiState.readOnly)
+                entries.isEmpty() && (uiState.isLoading || (events.usable && !events.isLoaded && !events.loadFailed)) ->
+                    LoadingIndicator()
+                entries.isEmpty() && events.usable && !events.loadFailed -> EmptyState(
+                    title = stringResource(Res.string.automations_empty_title),
+                    body = stringResource(Res.string.automations_empty_body),
+                )
+                entries.isEmpty() && !events.usable -> EmptyState(
+                    title = stringResource(Res.string.schedules_empty_title),
+                    // A clustered server offers no create button, so the invitation would point at nothing.
+                    body = stringResource(
+                        if (uiState.readOnly) Res.string.schedules_unavailable_clustered else Res.string.schedules_empty_body,
+                    ),
+                )
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                    // The last card scrolls clear of the floating button.
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (uiState.readOnly) {
-                        item {
-                            Text(
-                                text = stringResource(Res.string.schedules_unavailable_clustered),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else if (uiState.isAtLimit) {
-                        item {
-                            Text(
-                                text = stringResource(Res.string.schedules_at_limit, uiState.limits.maxPerUser),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    if (events.usable && entries.size > 1) {
+                        item(key = "find") { FindAutomation(query, { query = it }, agents, agentId, { agentId = it }) }
                     }
-                    if (uiState.canWrite && signIn.need == ScheduleSignInNeed.MISSING && uiState.schedules.any { it.enabled }) {
-                        item { ScheduleSignInBanner(busy = signIn.busy, onSignIn = { actions.signIn.signIn(null) }) }
+                    if (events.notRecorded) item(key = "not_recorded") { NotRecordedNote() }
+                    if (events.loadFailed) item(key = "events_failed") { LoadFailed(eventActions.onRetry) }
+                    if (!uiState.isDisabledOnServer) schedulesNotes(uiState, signIn, actions)
+                    if (shown.isEmpty() && entries.isNotEmpty()) {
+                        item(key = "none_match") { CenteredMessage(stringResource(Res.string.automations_none_match), Modifier) }
                     }
-                    items(uiState.schedules, key = { it.id }) { schedule ->
-                        ScheduleCard(
-                            schedule = schedule,
-                            canManage = uiState.canWrite,
-                            canDelete = uiState.canCreate,
-                            offersConsent = uiState.offersConsent(schedule),
-                            isBusy = uiState.busyScheduleId == schedule.id,
-                            onClick = { actions.onEdit(schedule.id) },
-                            onToggle = { on ->
-                                // Turned on without the sign-in, it would only pause again at its next run.
-                                if (on && schedule.pausedForSignIn && signIn.need == ScheduleSignInNeed.MISSING) {
-                                    if (!signIn.busy) actions.signIn.signIn(schedule)
-                                } else {
-                                    actions.onSetEnabled(schedule, on)
-                                }
-                            },
-                            onRunNow = { actions.onRunNow(schedule) },
-                            onDelete = { pendingDelete = schedule },
-                            onAuthorize = { actions.onOpenConsent(schedule) },
-                            onOpenConversation = actions.onOpenConversation,
-                            onOpenAgent = actions.onOpenAgent,
-                            signIn = signIn,
-                            signInEndsFirst = signInEndsFirst,
-                            onSignIn = { actions.signIn.signIn(schedule) },
-                        )
+                    shown.forEach { (section, sectionEntries) ->
+                        if (events.usable) {
+                            item(key = section) { AdaptiveSectionHeader(stringResource(section.title), horizontalInset = 0.dp) }
+                        }
+                        items(sectionEntries, key = { it.key }) { entry ->
+                            when (entry) {
+                                is AutomationEntry.OfEvent -> EventAutomationCard(
+                                    row = entry.row,
+                                    canWrite = events.canWrite,
+                                    isBusy = entry.row.automation.id in events.busyIds,
+                                    actions = eventActions,
+                                )
+                                is AutomationEntry.OfSchedule ->
+                                    ListedSchedule(entry.schedule, uiState, signIn, signInEndsFirst, actions) {
+                                        pendingDelete = entry.schedule
+                                    }
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
+    events.consent?.let { EventGrantSheet(it, eventActions.grant) }
     uiState.consent?.let { consent ->
         ScheduleConsentSheet(
             state = consent,
-            actions = RunGrantActions(
-                onDismiss = actions.onCloseConsent,
-                onHoursChange = actions.onConsentHoursChange,
-                onChoiceChange = actions.onConsentChoiceChange,
-                onConfirm = actions.onConfirmConsent,
-                onRevoke = actions.onRevokeConsent,
-                onReload = actions.onReloadConsent,
-            ),
+            actions = actions.consent,
         )
     }
 
@@ -261,20 +272,16 @@ fun SchedulesListScreenContent(
 }
 
 @Composable
-private fun EmptyState(readOnly: Boolean) {
+private fun EmptyState(title: String, body: String) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(Res.string.schedules_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            // A clustered server offers no create button, so the invitation would point at nothing.
-            text = stringResource(if (readOnly) Res.string.schedules_unavailable_clustered else Res.string.schedules_empty_body),
+            text = body,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -283,9 +290,9 @@ private fun EmptyState(readOnly: Boolean) {
 }
 
 @Composable
-private fun CenteredMessage(message: String) {
+internal fun CenteredMessage(message: String, modifier: Modifier = Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = modifier.fillMaxWidth().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -296,6 +303,66 @@ private fun CenteredMessage(message: String) {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+/** What applies to every schedule: read-only on a clustered server, the cap, a missing sign-in. */
+private fun LazyListScope.schedulesNotes(
+    uiState: SchedulesListUiState,
+    signIn: ScheduleSignInUiState,
+    actions: SchedulesListActions,
+) {
+    val note = when {
+        uiState.readOnly -> Res.string.schedules_unavailable_clustered
+        uiState.isAtLimit -> Res.string.schedules_at_limit
+        else -> null
+    }
+    if (note != null) {
+        item(key = "note") {
+            Text(
+                text = if (uiState.readOnly) stringResource(note) else stringResource(note, uiState.limits.maxPerUser),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (uiState.canWrite && signIn.need == ScheduleSignInNeed.MISSING && uiState.schedules.any { it.enabled }) {
+        item(key = "sign_in") { ScheduleSignInBanner(busy = signIn.busy, onSignIn = { actions.signIn.signIn(null) }) }
+    }
+}
+
+@Composable
+private fun ListedSchedule(
+    schedule: Schedule,
+    uiState: SchedulesListUiState,
+    signIn: ScheduleSignInUiState,
+    signInEndsFirst: Boolean,
+    actions: SchedulesListActions,
+    onDelete: () -> Unit,
+) {
+    ScheduleCard(
+        schedule = schedule,
+        canManage = uiState.canWrite,
+        canDelete = uiState.canCreate,
+        offersConsent = uiState.offersConsent(schedule),
+        isBusy = uiState.busyScheduleId == schedule.id,
+        onClick = { actions.onEdit(schedule.id) },
+        onToggle = { on ->
+            // Turned on without the sign-in, it would only pause again at its next run.
+            if (on && schedule.pausedForSignIn && signIn.need == ScheduleSignInNeed.MISSING) {
+                if (!signIn.busy) actions.signIn.signIn(schedule)
+            } else {
+                actions.onSetEnabled(schedule, on)
+            }
+        },
+        onRunNow = { actions.onRunNow(schedule) },
+        onDelete = onDelete,
+        onAuthorize = { actions.onOpenConsent(schedule) },
+        onOpenConversation = actions.onOpenConversation,
+        onOpenAgent = actions.onOpenAgent,
+        signIn = signIn,
+        signInEndsFirst = signInEndsFirst,
+        onSignIn = { actions.signIn.signIn(schedule) },
+    )
 }
 
 @Composable

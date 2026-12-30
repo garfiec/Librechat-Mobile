@@ -303,6 +303,8 @@
     <string name="workspace_hint_skills">تعليمات قابلة لإعادة الاستخدام للوكلاء</string>
     <string name="workspace_hint_prompts">المطالبات والقوالب المحفوظة</string>
     <string name="workspace_hint_mcp_servers">اربط الأدوات والخدمات</string>
+    <string name="workspace_automations">الأتمتة</string>
+    <string name="workspace_hint_automations">وكلاء يعملون من تلقاء أنفسهم</string>
     <string name="workspace_hint_schedules">محادثات تعمل وفق جدول</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="zero">جداول تحتاج إلى انتباهك: %1$d</item>

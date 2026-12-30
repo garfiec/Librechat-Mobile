@@ -104,7 +104,10 @@ data class FeatureGatesState(
     val queuedCompactionEnabled: Boolean = false,
     /** `interface.playground` (0.9.0-rc1): the owner may write turns into the history. */
     val playgroundEnabled: Boolean = false,
-    /** `agentEventsEnabled` and AGENT_EVENTS USE: the chat lists the pull requests it follows. */
+    /**
+     * `agentEventsEnabled` on a server that isn't clustered, and AGENT_EVENTS USE: the chat lists the
+     * pull requests it follows and links an event to its automation.
+     */
     val eventWatchesEnabled: Boolean = false,
     /** `/api/config.sessionHandoff` (served only without `modelSpecs.enforce`) and AGENTS USE. */
     val sessionHandoffEnabled: Boolean = false,

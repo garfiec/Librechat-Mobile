@@ -42,6 +42,20 @@ class GrantChoiceTest {
     }
 
     @Test
+    fun a_new_or_revoked_grant_can_start_empty_but_a_stored_one_starts_from_what_it_allows() {
+        val choice = GrantChoice.from(offer, startsEmpty = true)
+        assertThat(choice.allowsSomething).isFalse()
+        assertThat(choice.withEverything(true).applyTo(base).everything).isTrue()
+
+        val stored = offer.copy(revision = "r1", allowed = mapOf("github" to listOf("merge")))
+        assertThat(GrantChoice.from(stored, startsEmpty = true).allow["github"]).containsExactly("merge")
+        assertThat(GrantChoice.from(stored.copy(everything = true), startsEmpty = true).everything).isTrue()
+
+        val revoked = stored.copy(everything = true, state = "revoked")
+        assertThat(GrantChoice.from(revoked, startsEmpty = true).allowsSomething).isFalse()
+    }
+
+    @Test
     fun a_stored_tool_by_tool_grant_starts_from_what_it_allows_and_a_changed_tool_starts_unticked() {
         val stored = offer.copy(
             revision = "r1",

@@ -753,6 +753,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s di beberapa item</string>
     <string name="event_origin_open">Buka %1$s</string>
+    <string name="event_origin_automation">Buka pemicu peristiwa</string>
     <string name="event_origin_instructions">Instruksi yang diberikan kepada agen</string>
     <plurals name="event_origin_batch">
         <item quantity="other">%1$d peristiwa</item>

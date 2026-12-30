@@ -277,6 +277,8 @@
     <string name="workspace_hint_skills">Instrukcje wielokrotnego użytku dla agentów</string>
     <string name="workspace_hint_prompts">Prompty i szablony</string>
     <string name="workspace_hint_mcp_servers">Narzędzia i usługi</string>
+    <string name="workspace_automations">Automatyzacje</string>
+    <string name="workspace_hint_automations">Agenci, którzy pracują samodzielnie</string>
     <string name="workspace_hint_schedules">Czaty uruchamiane według harmonogramu</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">Harmonogramy wymagające uwagi: %1$d</item>

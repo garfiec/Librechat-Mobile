@@ -133,6 +133,8 @@ data class DrawerUiState(
     /** Scheduled chats: the SCHEDULES permission AND the server's `interface.schedules` flag,
      *  which is absent-means-OFF. Default false — the feature is opt-in. */
     val schedulesEnabled: Boolean = false,
+    /** Event automations are usable here: the Scheduled chats entry is then Automations, with both. */
+    val eventAutomationsEnabled: Boolean = false,
     // Config-driven: whether server-side shared links are enabled (gates the menu's Share action).
     val sharedLinksEnabled: Boolean = false,
     // Version-gated (v0.8.7+): whether the pin/unpin action is offered. Older servers lack
@@ -177,7 +179,7 @@ data class DrawerUiState(
             WorkspaceDestination.SKILLS -> skillsEnabled
             WorkspaceDestination.PROMPTS -> promptsEnabled
             WorkspaceDestination.MCP_SERVERS -> mcpServersEnabled
-            WorkspaceDestination.SCHEDULES -> schedulesEnabled
+            WorkspaceDestination.SCHEDULES -> schedulesEnabled || eventAutomationsEnabled
             WorkspaceDestination.MEMORIES -> memoriesEnabled
             WorkspaceDestination.BOOKMARKS -> bookmarksEnabled
             WorkspaceDestination.ARTIFACTS -> artifactsEnabled

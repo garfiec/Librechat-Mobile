@@ -853,6 +853,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s в нескольких элементах</string>
     <string name="event_origin_open">Открыть %1$s</string>
+    <string name="event_origin_automation">Открыть триггер события</string>
     <string name="event_origin_instructions">Инструкции, полученные агентом</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d событие</item>

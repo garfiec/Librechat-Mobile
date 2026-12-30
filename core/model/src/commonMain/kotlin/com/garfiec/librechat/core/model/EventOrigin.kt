@@ -13,6 +13,9 @@ sealed interface EventOrigin {
     /** When the event happened (ISO 8601). */
     val at: String?
 
+    /** The event automation that started the turn. */
+    val automationId: String?
+
     /** An event about an item: a pull request's or issue's `owner/name#123`, or another provider's item. */
     data class Item(
         override val type: String,
@@ -27,6 +30,7 @@ sealed interface EventOrigin {
         val count: Int?,
         /** The turn covers more than the root event's item. */
         val mixed: Boolean,
+        override val automationId: String? = null,
     ) : EventOrigin
 
     /** An event about no item, such as a webhook delivery; [kind] is the sender's name for it. */
@@ -34,6 +38,7 @@ sealed interface EventOrigin {
         override val type: String,
         override val at: String?,
         val kind: String?,
+        override val automationId: String? = null,
     ) : EventOrigin
 
     companion object {
@@ -44,10 +49,11 @@ sealed interface EventOrigin {
             if (trigger.subject?.kind != SUBSCRIPTION) return null
             val type = trigger.event?.type ?: return null
             val at = trigger.event.occurredAt
+            val automationId = trigger.subject.id?.takeIf { it.isNotEmpty() }
             val detail = trigger.detail
             if (detail == null) {
                 trigger.notice ?: return null
-                return Posted(type, at, trigger.notice.kind?.takeIf { it.isNotEmpty() })
+                return Posted(type, at, trigger.notice.kind?.takeIf { it.isNotEmpty() }, automationId)
             }
             val numbered = detail.repo != null && detail.number != null
             val item = if (numbered) "${detail.repo}#${detail.number}" else detail.item ?: return null
@@ -61,6 +67,7 @@ sealed interface EventOrigin {
                 url = detail.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
                 count = if (more.isEmpty()) null else more.size + 1,
                 mixed = more.any { it.number != null || it.item != null },
+                automationId = automationId,
             )
         }
 

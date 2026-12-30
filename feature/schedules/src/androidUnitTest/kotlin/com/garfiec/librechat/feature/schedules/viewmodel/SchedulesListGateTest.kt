@@ -73,6 +73,20 @@ class SchedulesListGateTest {
     }
 
     @Test
+    fun a_role_without_schedules_has_them_off_and_hears_no_error() = runTest(dispatcher) {
+        coEvery { scheduleRepository.listSchedules() } returns Result.Error(message = "Forbidden")
+        val vm = viewModel(
+            schedules = element("{}"),
+            permissions = UserRolePermissions(name = "user", permissions = mapOf("SCHEDULES" to mapOf("USE" to false))),
+        )
+
+        vm.refresh()
+
+        assertThat(vm.uiState.value.isDisabledOnServer).isTrue()
+        assertThat(vm.uiState.value.error).isNull()
+    }
+
+    @Test
     fun a_use_false_block_turns_them_off_again() = runTest(dispatcher) {
         val vm = viewModel(schedules = element("""{"use": false}"""), canCreate = true)
 

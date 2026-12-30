@@ -272,6 +272,8 @@
     <string name="workspace_hint_skills">Daugkartinės instrukcijos agentams</string>
     <string name="workspace_hint_prompts">Išsaugoti raginimai ir šablonai</string>
     <string name="workspace_hint_mcp_servers">Prijunkite įrankius ir paslaugas</string>
+    <string name="workspace_automations">Automatizavimas</string>
+    <string name="workspace_hint_automations">Savarankiškai dirbantys agentai</string>
     <string name="workspace_hint_schedules">Pokalbiai, vykdomi pagal tvarkaraštį</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">Dėmesio reikalaujančių tvarkaraščių: %1$d</item>

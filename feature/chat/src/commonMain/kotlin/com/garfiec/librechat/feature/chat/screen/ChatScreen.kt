@@ -80,6 +80,8 @@ fun ChatScreen(
     onOpenWhatsNew: () -> Unit = {},
     /** Opens the Memories page from a memory card's Manage action. Null hides the action. */
     onOpenMemories: (() -> Unit)? = null,
+    /** Opens an event automation's page from the card of an event. Null hides the link. */
+    onOpenEventAutomation: ((automationId: String) -> Unit)? = null,
     /** Opens the schedule editor preset to post into this chat. Null hides "Schedule in this chat". */
     onScheduleInChat: ((conversationId: String) -> Unit)? = null,
 ) {
@@ -281,6 +283,7 @@ fun ChatScreen(
             onAttachFromServer = onAttachFromServer,
             onOpenWhatsNew = onOpenWhatsNew,
             onOpenMemories = onOpenMemories,
+            onOpenEventAutomation = onOpenEventAutomation,
         )
     }
 }
@@ -309,6 +312,7 @@ fun NewChatScreen(
     onAttachFromServer: () -> Unit = {},
     onOpenWhatsNew: () -> Unit = {},
     onOpenMemories: (() -> Unit)? = null,
+    onOpenEventAutomation: ((automationId: String) -> Unit)? = null,
 ) {
     ChatScreen(
         modifier = modifier,
@@ -326,5 +330,6 @@ fun NewChatScreen(
         onAttachFromServer = onAttachFromServer,
         onOpenWhatsNew = onOpenWhatsNew,
         onOpenMemories = onOpenMemories,
+        onOpenEventAutomation = onOpenEventAutomation,
     )
 }

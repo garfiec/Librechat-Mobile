@@ -267,6 +267,8 @@
     <string name="workspace_hint_skills">Vaste instructies</string>
     <string name="workspace_hint_prompts">Opgeslagen prompts</string>
     <string name="workspace_hint_mcp_servers">Tools koppelen</string>
+    <string name="workspace_automations">Automatiseringen</string>
+    <string name="workspace_hint_automations">Agents die zelfstandig werken</string>
     <string name="workspace_hint_schedules">Chats met een timer</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d planning vraagt aandacht</item>

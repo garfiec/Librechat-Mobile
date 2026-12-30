@@ -835,6 +835,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">여러 항목의 %1$s</string>
     <string name="event_origin_open">%1$s 열기</string>
+    <string name="event_origin_automation">이벤트 트리거 열기</string>
     <string name="event_origin_instructions">에이전트가 받은 지시</string>
     <plurals name="event_origin_batch">
         <item quantity="other">이벤트 %1$d개</item>

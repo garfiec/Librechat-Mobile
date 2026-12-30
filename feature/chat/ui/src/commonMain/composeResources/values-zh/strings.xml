@@ -835,6 +835,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s（多个项目）</string>
     <string name="event_origin_open">打开 %1$s</string>
+    <string name="event_origin_automation">打开事件触发器</string>
     <string name="event_origin_instructions">智能体收到的指示</string>
     <plurals name="event_origin_batch">
         <item quantity="other">%1$d 个事件</item>

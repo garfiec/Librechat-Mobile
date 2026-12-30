@@ -283,6 +283,8 @@
     <string name="workspace_hint_skills">Wiederverwendbare Anweisungen für Agenten</string>
     <string name="workspace_hint_prompts">Gespeicherte Prompts und Vorlagen</string>
     <string name="workspace_hint_mcp_servers">Tools und Dienste verbinden</string>
+    <string name="workspace_automations">Automatisierungen</string>
+    <string name="workspace_hint_automations">Agenten, die selbstständig arbeiten</string>
     <string name="workspace_hint_schedules">Chats, die nach Zeitplan laufen</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">%1$d Zeitplan braucht Aufmerksamkeit</item>

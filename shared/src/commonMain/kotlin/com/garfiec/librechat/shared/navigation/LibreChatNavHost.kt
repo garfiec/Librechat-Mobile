@@ -133,6 +133,7 @@ import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
 import com.garfiec.librechat.feature.insights.navigation.Insights
 import com.garfiec.librechat.feature.insights.navigation.insightsEntries
+import com.garfiec.librechat.feature.schedules.navigation.EventAutomation
 import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
@@ -1000,6 +1001,7 @@ fun MainNavDisplay(
                     navigator.navigate(ScheduleEditor(scheduleId = null, inConversationId = conversationId))
                 },
                 onOpenMemories = { navigator.navigate(Memories) },
+                onOpenEventAutomation = { id -> navigator.navigate(EventAutomation(id)) },
                 onSignInAgain = navHostViewModel::signInAgain,
                 onOpenWhatsNew = { navigator.navigate(WhatsNew) },
             )

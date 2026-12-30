@@ -82,6 +82,8 @@ fun ChatRootContent(
      * defaulted, so neither platform's `ChatScreen` can quietly drop the wiring.
      */
     onOpenMemories: (() -> Unit)?,
+    /** Backs [LocalOpenEventAutomation]; null hides the event card's link. */
+    onOpenEventAutomation: ((automationId: String) -> Unit)?,
     /** Backs [LocalUserKeyErrors]; null where the keys aren't the reader's (the shared-chat viewer). */
     userKeyErrors: UserKeyErrors?,
     /** Backs [LocalAgentNames]; empty where the reader has no agents list (the shared-chat viewer). */
@@ -177,6 +179,7 @@ fun ChatRootContent(
         LocalSubagentThreadsAvailable provides (conversationId != null && subagentThreadsSupported),
         LocalSiteIcons provides siteIconsLocal,
         LocalOpenMemories provides onOpenMemories,
+        LocalOpenEventAutomation provides onOpenEventAutomation,
         LocalUserKeyErrors provides userKeyErrors,
         LocalAgentNames provides agentNames,
         LocalAgentAvatars provides agentAvatars,

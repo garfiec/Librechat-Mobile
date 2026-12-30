@@ -293,6 +293,8 @@
     <string name="workspace_hint_skills">Многоразовые инструкции для агентов</string>
     <string name="workspace_hint_prompts">Сохранённые промпты и шаблоны</string>
     <string name="workspace_hint_mcp_servers">Подключить инструменты и сервисы</string>
+    <string name="workspace_automations">Автоматизации</string>
+    <string name="workspace_hint_automations">Агенты, которые работают сами</string>
     <string name="workspace_hint_schedules">Чаты по расписанию</string>
     <plurals name="workspace_schedules_attention">
         <item quantity="one">Расписаний, требующих внимания: %1$d</item>

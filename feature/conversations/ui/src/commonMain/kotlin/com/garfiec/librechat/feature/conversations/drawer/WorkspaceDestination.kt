@@ -41,12 +41,15 @@ data class WorkspaceUiState(
     val sections: List<List<WorkspaceDestination>> = WorkspaceGroup.entries.map { emptyList() },
     /** A count pill per destination: schedules that need attention the user hasn't seen. */
     val badges: Map<WorkspaceDestination, Int> = emptyMap(),
+    /** [WorkspaceDestination.SCHEDULES] also holds event automations, and is named for both. */
+    val automations: Boolean = false,
 )
 
 fun workspaceUiState(
     visible: List<WorkspaceDestination>,
     storedIds: List<String>?,
     schedulesAttention: Int = 0,
+    automations: Boolean = false,
 ): WorkspaceUiState {
     val pinned = storedIds?.let { pinnedDestinations(it, visible) }
     val unpinned = visible - pinned.orEmpty().toSet()
@@ -59,6 +62,7 @@ fun workspaceUiState(
         } else {
             emptyMap()
         },
+        automations = automations,
     )
 }
 

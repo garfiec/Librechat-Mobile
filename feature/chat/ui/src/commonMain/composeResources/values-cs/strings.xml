@@ -771,6 +771,7 @@
     <string name="event_origin_webhook">Webhook</string>
     <string name="event_origin_mixed">%1$s (více položek)</string>
     <string name="event_origin_open">Otevřít %1$s</string>
+    <string name="event_origin_automation">Otevřít spouštěč událostí</string>
     <string name="event_origin_instructions">Instrukce zadané agentovi</string>
     <plurals name="event_origin_batch">
         <item quantity="one">%1$d událost</item>

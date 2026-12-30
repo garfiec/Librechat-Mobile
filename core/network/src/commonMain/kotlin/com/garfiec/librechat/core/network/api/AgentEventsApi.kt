@@ -1,17 +1,31 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.events.EventConnectionsResponse
+import com.garfiec.librechat.core.model.events.EventGrantStates
+import com.garfiec.librechat.core.model.events.EventRunsResponse
+import com.garfiec.librechat.core.model.events.EventSubscription
+import com.garfiec.librechat.core.model.events.EventSubscriptionsResponse
 import com.garfiec.librechat.core.model.events.EventWatchesResponse
+import com.garfiec.librechat.core.model.events.SetEventEnabledRequest
+import com.garfiec.librechat.core.model.schedule.RevokeScheduleMcpConsentRequest
+import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
 import io.ktor.http.path
+import kotlinx.serialization.json.JsonObject
 
 /**
- * The agent events surface the chat reads (0.9.0-rc1, behind `AGENT_EVENTS` USE): the pull
- * requests a conversation follows. Setting events up is web-only.
+ * Agent events (0.9.0-rc1, behind `AGENT_EVENTS` USE): the pull requests a conversation follows, and
+ * the caller's own event automations. Turning one on or off and allowing it tools also need CREATE;
+ * deleting it and revoking its tools don't.
  */
 class AgentEventsApi(private val client: HttpClient) {
     /** `GET /api/agents/events/watches?conversationId=`: the caller's watches on one conversation. */
@@ -26,5 +40,51 @@ class AgentEventsApi(private val client: HttpClient) {
         client.delete {
             url { appendPathSegments(listOf("api", "agents", "events", "watches", id), encodeSlash = true) }
         }
+    }
+
+    /** `GET /api/agents/events/subscriptions`: every automation of the caller, newest change first. */
+    suspend fun subscriptions(): EventSubscriptionsResponse =
+        client.get { url { path("api/agents/events/subscriptions") } }.body()
+
+    /** `GET /api/agents/events/connections`: the sources shared with the caller. */
+    suspend fun connections(): EventConnectionsResponse =
+        client.get { url { path("api/agents/events/connections") } }.body()
+
+    /** `GET /api/agents/events/subscriptions/grants`: the tool access state of each. */
+    suspend fun grantStates(): EventGrantStates =
+        client.get { url { path("api/agents/events/subscriptions/grants") } }.body()
+
+    /** 409 `subscription_conflict` when it changed since [request]'s revision. */
+    suspend fun setEnabled(id: String, request: SetEventEnabledRequest): EventSubscription =
+        client.patch {
+            url { subscription(id) }
+            setBody(request)
+        }.body()
+
+    suspend fun deleteSubscription(id: String) {
+        client.delete { url { subscription(id) } }
+    }
+
+    /** The latest five, or fewer where the admin allows fewer: a `limit` above that is refused, so none is sent. */
+    suspend fun runs(id: String): EventRunsResponse = client.get { url { subscription(id, "runs") } }.body()
+
+    suspend fun grant(id: String): ScheduleMcpConsentView = client.get { url { subscription(id, "grant") } }.body()
+
+    /** [body] from `confirmRunGrantBody`. */
+    suspend fun confirmGrant(id: String, body: JsonObject): ScheduleMcpConsentView =
+        client.post {
+            url { subscription(id, "grant") }
+            setBody(body)
+        }.body()
+
+    suspend fun revokeGrant(id: String, request: RevokeScheduleMcpConsentRequest) {
+        client.delete {
+            url { subscription(id, "grant") }
+            setBody(request)
+        }
+    }
+
+    private fun URLBuilder.subscription(id: String, vararg rest: String) {
+        appendPathSegments(listOf("api", "agents", "events", "subscriptions", id) + rest, encodeSlash = true)
     }
 }
