@@ -243,6 +243,21 @@ class LogRedactorTest {
     }
 
     @Test
+    fun paths_of_artifact_files_are_hashed_and_route_words_stay() {
+        val expected = mapOf(
+            "/api/artifacts/a1/versions/3/files/plans/2027/merger.md" to "/api/artifacts/a1/versions/3/files/path:[0-9a-f]{8}",
+            "Request timeout [url=https://chat.example.com/api/artifacts/a1/versions/3/files/a.md, request_timeout=1 ms]" to
+                "Request timeout \\[url=url:[0-9a-f]{8}/api/artifacts/a1/versions/3/files/path:[0-9a-f]{8} request_timeout=1 ms\\]",
+        )
+        for ((input, pattern) in expected) {
+            val out = redactor.redactAttrs(mapOf("path" to input)).getValue("path")
+            assertTrue(Regex(pattern).matches(out), "$input -> $out")
+            assertEquals(out, redactor.redact(out))
+        }
+        for (path in listOf("/api/artifacts/a1/versions/3", "/api/files/images")) assertEquals(path, redactor.redact(path))
+    }
+
+    @Test
     fun file_name_is_hashed_stably_and_keeps_a_short_extension() {
         val redacted = LogRedactor.redactFileName("Tax return 2025.pdf")
         assertEquals(redacted, LogRedactor.redactFileName("Tax return 2025.pdf"))

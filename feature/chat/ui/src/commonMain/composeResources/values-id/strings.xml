@@ -1489,6 +1489,12 @@
     <string name="library_error_copy_limit">Jumlah artefak Anda sudah mencapai batas server ini. Hapus satu untuk memberi ruang.</string>
     <string name="library_error_copy_denied">Akun Anda tidak dapat membuat artefak.</string>
     <string name="library_error_copy_blocked">Aturan konten server ini tidak mengizinkan salinan ini.</string>
+    <string name="library_view_code">Lihat kode</string>
+    <string name="library_code_choose">Pilih file</string>
+    <string name="library_code_not_text">%1$s bukan teks</string>
+    <string name="library_code_too_large">%1$s terlalu besar untuk ditampilkan</string>
+    <string name="library_code_load_failed">Tidak dapat memuat file ini</string>
+    <string name="library_code_copy_failed">File ini terlalu panjang untuk disalin. Simpan saja filenya.</string>
     <string name="live_line_off">Data langsung dinonaktifkan.</string>
     <string name="live_line_foreign">Akun lain sedang masuk sekarang. Buka artefak ini lagi.</string>
     <string name="live_line_checking">Memeriksa apakah perangkat ini dapat menampilkan data langsung</string>

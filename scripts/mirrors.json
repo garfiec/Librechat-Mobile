@@ -8657,6 +8657,20 @@
       },
       "why": "The longest title a copy of a library artifact may be given; a longer \"Copy of …\" keeps the original's title.",
       "failure_mode": "With a lower limit upstream, copying an artifact with a long title is refused as if the copy itself had failed."
+    },
+    {
+      "id": "artifact-code-shown-size",
+      "upstream": {
+        "file": "client/src/components/Exhibit/Code.tsx",
+        "symbol": "SHOWN_SIZE",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactFiles.kt",
+        "symbol": "MAX_SHOWN_BYTES"
+      },
+      "why": "Which files of a library artifact are shown as code: the largest size, and how text is told from other bytes. `COLORED_LENGTH`, the longest text shown in colours, is `MAX_COLOURED_CHARS` in CodeRows.kt.",
+      "failure_mode": "A file that opens on the web is only offered to save here, or is shown without colours."
     }
   ]
 }

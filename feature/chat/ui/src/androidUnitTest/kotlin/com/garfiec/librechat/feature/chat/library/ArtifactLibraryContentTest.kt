@@ -143,6 +143,24 @@ class ArtifactLibraryContentTest {
     }
 
     @Test
+    fun whoeverMayOpenAnArtifactSeesItsCodeAboveArchive() {
+        assertThat(LibraryArtifactViewerUiState(version = 3).menu)
+            .containsExactly(LibraryMenuItem.COPY_LINK, LibraryMenuItem.VIEW_CODE).inOrder()
+        assertThat(LibraryArtifactViewerUiState(version = 3, canCopy = true, canRename = true, canDelete = true).menu)
+            .containsExactly(
+                LibraryMenuItem.COPY_LINK,
+                LibraryMenuItem.MAKE_COPY,
+                LibraryMenuItem.RENAME,
+                LibraryMenuItem.VIEW_CODE,
+                LibraryMenuItem.ARCHIVE,
+                LibraryMenuItem.DELETE,
+            ).inOrder()
+        assertThat(LibraryArtifactViewerUiState(version = null).menu).containsExactly(LibraryMenuItem.COPY_LINK)
+        assertThat(libraryMenu(canShare = true, canCopy = true, canRename = true, canRemove = true, archived = false))
+            .doesNotContain(LibraryMenuItem.VIEW_CODE)
+    }
+
+    @Test
     fun aRowIsDeletedOnlyOnceConfirmed() {
         val deleted = mutableListOf<String>()
         val row = rows(1).single().copy(menu = listOf(LibraryMenuItem.DELETE))

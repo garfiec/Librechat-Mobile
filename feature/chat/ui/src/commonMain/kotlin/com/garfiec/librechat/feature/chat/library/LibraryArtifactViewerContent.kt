@@ -92,6 +92,8 @@ class LibraryManageActions(
     /** Copies the version on screen. */
     val onMakeCopy: () -> Unit = {},
     val onSetArchived: (Boolean) -> Unit = {},
+    /** Opens the files of the version on screen. */
+    val onViewCode: () -> Unit = {},
 )
 
 /** Links out of the page. */
@@ -220,12 +222,13 @@ private fun viewerActions(
                 LibraryMenuItem.SHARE -> actions.sharing.onOpen
                 LibraryMenuItem.MAKE_COPY -> actions.manage.onMakeCopy
                 LibraryMenuItem.RENAME -> onRename
+                LibraryMenuItem.VIEW_CODE -> actions.manage.onViewCode
                 LibraryMenuItem.ARCHIVE -> { { actions.manage.onSetArchived(true) } }
                 LibraryMenuItem.UNARCHIVE -> { { actions.manage.onSetArchived(false) } }
                 LibraryMenuItem.DELETE -> onDelete
             },
             destructive = item == LibraryMenuItem.DELETE,
-            enabled = !state.busy || item == LibraryMenuItem.COPY_LINK,
+            enabled = !state.busy || item == LibraryMenuItem.COPY_LINK || item == LibraryMenuItem.VIEW_CODE,
         )
     }
     return buildList {

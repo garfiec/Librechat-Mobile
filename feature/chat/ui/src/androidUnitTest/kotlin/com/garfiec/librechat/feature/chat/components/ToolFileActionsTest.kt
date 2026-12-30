@@ -102,6 +102,27 @@ class ToolFileActionsTest {
         assertThat(notices).isEmpty()
     }
 
+    @Test
+    fun `a file that is no attachment is handed on under its own name and type`() = runTest {
+        val ran = mutableListOf<String>()
+        val fileActions = AttachmentFileActions(
+            download = { { AttachmentDownload.Failed } },
+            openIn = { { _, _, _ -> } },
+            save = { { bytes, name, mime -> ran += "${bytes.size} $name $mime" } },
+            share = { { _, _, _ -> } },
+            view = { { _, _, _ -> } },
+            notice = { { notices += it } },
+            scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
+            fallbackName = "file",
+        )
+
+        fileActions.run(NamedFile("css/a.css", "a.css", "text/css"), FileAction.SAVE) { AttachmentDownload.Bytes(byteArrayOf(1, 2)) }
+
+        assertThat(ran).containsExactly("2 a.css text/css")
+        assertThat(notices).isEmpty()
+        assertThat(fileActions.busyAction("css/a.css")).isNull()
+    }
+
     private val fallback = Attachment(
         filename = "big.csv",
         filepath = "/api/files/code/download/sess/file",

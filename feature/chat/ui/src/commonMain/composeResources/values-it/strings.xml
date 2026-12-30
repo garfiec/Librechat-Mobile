@@ -1559,6 +1559,12 @@
     <string name="library_error_copy_limit">Hai raggiunto il numero di artefatti consentito da questo server. Eliminane uno per fare spazio.</string>
     <string name="library_error_copy_denied">Il tuo account non può creare artefatti.</string>
     <string name="library_error_copy_blocked">Le regole sui contenuti di questo server non consentono questa copia.</string>
+    <string name="library_view_code">Visualizza codice</string>
+    <string name="library_code_choose">Scegli un file</string>
+    <string name="library_code_not_text">%1$s non è testo</string>
+    <string name="library_code_too_large">%1$s è troppo grande per essere mostrato</string>
+    <string name="library_code_load_failed">Impossibile caricare questo file</string>
+    <string name="library_code_copy_failed">Questo file è troppo lungo per essere copiato. Salvalo invece.</string>
     <string name="live_line_off">I dati in tempo reale sono disattivati.</string>
     <string name="live_line_foreign">Ora è connesso un altro account. Riapri questo artefatto.</string>
     <string name="live_line_checking">Verifica che questo dispositivo possa mostrare dati in tempo reale</string>

@@ -1756,6 +1756,12 @@
     <string name="library_error_copy_limit">لديك أقصى عدد من العناصر التفاعلية يسمح به هذا الخادم. احذف واحدًا لإفساح المجال.</string>
     <string name="library_error_copy_denied">لا يمكن لحسابك إنشاء عناصر تفاعلية.</string>
     <string name="library_error_copy_blocked">لا تسمح قواعد المحتوى على هذا الخادم بهذه النسخة.</string>
+    <string name="library_view_code">عرض الكود</string>
+    <string name="library_code_choose">اختيار ملف</string>
+    <string name="library_code_not_text">%1$s ليس نصًا</string>
+    <string name="library_code_too_large">%1$s أكبر من أن يُعرض</string>
+    <string name="library_code_load_failed">تعذّر تحميل هذا الملف</string>
+    <string name="library_code_copy_failed">هذا الملف أطول من أن يُنسخ. احفظه بدلًا من ذلك.</string>
     <string name="live_line_off">البيانات الحية متوقفة.</string>
     <string name="live_line_foreign">هناك حساب آخر مسجّل الدخول الآن. افتح هذا العنصر مرة أخرى.</string>
     <string name="live_line_checking">جارٍ التحقق مما إذا كان هذا الجهاز يستطيع عرض البيانات الحية</string>

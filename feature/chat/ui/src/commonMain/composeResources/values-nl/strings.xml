@@ -1524,6 +1524,12 @@
     <string name="library_error_copy_limit">Je hebt zoveel artefacten als deze server toestaat. Verwijder er een om ruimte te maken.</string>
     <string name="library_error_copy_denied">Je account kan geen artefacten maken.</string>
     <string name="library_error_copy_blocked">De inhoudsregels van deze server staan deze kopie niet toe.</string>
+    <string name="library_view_code">Code weergeven</string>
+    <string name="library_code_choose">Een bestand kiezen</string>
+    <string name="library_code_not_text">%1$s is geen tekst</string>
+    <string name="library_code_too_large">%1$s is te groot om te tonen</string>
+    <string name="library_code_load_failed">Kan dit bestand niet laden</string>
+    <string name="library_code_copy_failed">Dit bestand is te lang om te kopiëren. Sla het in plaats daarvan op.</string>
     <string name="live_line_off">Live gegevens staan uit.</string>
     <string name="live_line_foreign">Er is nu een ander account ingelogd. Open dit artefact opnieuw.</string>
     <string name="live_line_checking">Controleren of dit apparaat live gegevens kan tonen</string>

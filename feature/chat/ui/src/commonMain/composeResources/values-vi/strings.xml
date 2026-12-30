@@ -1489,6 +1489,12 @@
     <string name="library_error_copy_limit">Bạn đã có số artifact tối đa mà máy chủ này cho phép. Hãy xóa một artifact để có chỗ.</string>
     <string name="library_error_copy_denied">Tài khoản của bạn không thể tạo artifact.</string>
     <string name="library_error_copy_blocked">Quy tắc nội dung của máy chủ này không cho phép bản sao này.</string>
+    <string name="library_view_code">Xem mã</string>
+    <string name="library_code_choose">Chọn tệp</string>
+    <string name="library_code_not_text">%1$s không phải là văn bản</string>
+    <string name="library_code_too_large">%1$s quá lớn để hiển thị</string>
+    <string name="library_code_load_failed">Không thể tải tệp này</string>
+    <string name="library_code_copy_failed">Tệp này quá dài để sao chép. Hãy lưu tệp thay vào đó.</string>
     <string name="live_line_off">Dữ liệu trực tiếp đã tắt.</string>
     <string name="live_line_foreign">Hiện đang đăng nhập tài khoản khác. Hãy mở lại artifact này.</string>
     <string name="live_line_checking">Đang kiểm tra xem thiết bị này có thể hiển thị dữ liệu trực tiếp không</string>

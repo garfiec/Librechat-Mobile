@@ -1686,6 +1686,12 @@
     <string name="library_error_copy_limit">У вас столько артефактов, сколько разрешает этот сервер. Удалите один, чтобы освободить место.</string>
     <string name="library_error_copy_denied">Ваш аккаунт не может создавать артефакты.</string>
     <string name="library_error_copy_blocked">Правила содержимого этого сервера не разрешают эту копию.</string>
+    <string name="library_view_code">Посмотреть код</string>
+    <string name="library_code_choose">Выбрать файл</string>
+    <string name="library_code_not_text">%1$s — не текст</string>
+    <string name="library_code_too_large">Файл %1$s слишком большой для показа</string>
+    <string name="library_code_load_failed">Не удалось загрузить этот файл</string>
+    <string name="library_code_copy_failed">Этот файл слишком длинный для копирования. Сохраните его.</string>
     <string name="live_line_off">Актуальные данные отключены.</string>
     <string name="live_line_foreign">Сейчас выполнен вход в другую учётную запись. Откройте этот артефакт снова.</string>
     <string name="live_line_checking">Проверяем, может ли это устройство показывать актуальные данные</string>

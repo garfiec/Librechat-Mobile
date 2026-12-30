@@ -165,7 +165,7 @@ internal fun langFromPath(filePath: String): String {
     return EXTENSION_LANGUAGES[ext] ?: PLAINTEXT
 }
 
-private const val PLAINTEXT = "plaintext"
+internal const val PLAINTEXT = "plaintext"
 
 private val EXTENSION_LANGUAGES = mapOf(
     "py" to "python",

@@ -1561,6 +1561,12 @@
     <string name="library_error_copy_limit">Turite tiek artefaktų, kiek leidžia šis serveris. Ištrinkite vieną, kad atsirastų vietos.</string>
     <string name="library_error_copy_denied">Jūsų paskyra negali kurti artefaktų.</string>
     <string name="library_error_copy_blocked">Šio serverio turinio taisyklės neleidžia šios kopijos.</string>
+    <string name="library_view_code">Peržiūrėti kodą</string>
+    <string name="library_code_choose">Pasirinkti failą</string>
+    <string name="library_code_not_text">%1$s nėra tekstas</string>
+    <string name="library_code_too_large">%1$s per didelis, kad būtų parodytas</string>
+    <string name="library_code_load_failed">Nepavyko įkelti šio failo</string>
+    <string name="library_code_copy_failed">Šis failas per ilgas kopijuoti. Geriau jį įrašykite.</string>
     <string name="live_line_off">Gyvi duomenys išjungti.</string>
     <string name="live_line_foreign">Dabar prisijungusi kita paskyra. Atidarykite šį artefaktą iš naujo.</string>
     <string name="live_line_checking">Tikrinama, ar šis įrenginys gali rodyti gyvus duomenis</string>

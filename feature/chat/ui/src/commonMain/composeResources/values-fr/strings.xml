@@ -1641,6 +1641,12 @@
     <string name="library_error_copy_limit">Vous avez autant d’artefacts que ce serveur le permet. Supprimez-en un pour faire de la place.</string>
     <string name="library_error_copy_denied">Votre compte ne peut pas créer d’artefacts.</string>
     <string name="library_error_copy_blocked">Les règles de contenu de ce serveur n’autorisent pas cette copie.</string>
+    <string name="library_view_code">Voir le code</string>
+    <string name="library_code_choose">Choisir un fichier</string>
+    <string name="library_code_not_text">%1$s n’est pas du texte</string>
+    <string name="library_code_too_large">%1$s est trop volumineux pour être affiché</string>
+    <string name="library_code_load_failed">Impossible de charger ce fichier</string>
+    <string name="library_code_copy_failed">Ce fichier est trop long pour être copié. Enregistrez-le à la place.</string>
     <string name="live_line_off">Les données en direct sont désactivées.</string>
     <string name="live_line_foreign">Un autre compte est connecté maintenant. Rouvrez cet artefact.</string>
     <string name="live_line_checking">Vérification de la capacité de cet appareil à afficher des données en direct</string>

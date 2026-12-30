@@ -44,11 +44,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconToggleButton
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
@@ -190,11 +188,7 @@ fun CodeBlock(
             var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
             Text(
                 text = highlightedCode,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp,
-                ),
+                style = codeTextStyle(),
                 color = syntax.text,
                 onTextLayout = { layoutResult = it },
                 modifier = Modifier.reportFocusedMatchPosition(layoutResult, focusedRange, onFocusedMatchPosition),
@@ -397,10 +391,14 @@ private fun getTokenRules(language: String?): List<TokenRule>? {
 
 // --- Language rule sets ---
 
-// Quoted strings with escapes. The repeat must stay possessive (`*+`): Kotlin/Native's regex engine
-// recurses once per repetition of a greedy group, so a long string overflows the thread stack on iOS.
+// Quoted strings with escapes. A repeated group, here and in every rule, must stay possessive (`*+`):
+// Kotlin/Native's regex engine recurses once per repetition of a greedy group, so a long string
+// overflows the thread stack on iOS.
 private const val DOUBLE_QUOTED = "\"(?:[^\"\\\\]|\\\\.)*+\""
 private const val SINGLE_QUOTED = "'(?:[^'\\\\]|\\\\.)*+'"
+
+// Not `\s`, which crosses line breaks: every line of a run of blank ones would scan the rest of the run.
+private const val INDENTED_KEY = "^[ \\t]*[\\w.-]+"
 
 private fun kotlinRules(): List<TokenRule> {
     val keywords = "val|var|fun|class|object|interface|enum|sealed|data|annotation|companion|" +
@@ -592,7 +590,7 @@ private fun rustRules(): List<TokenRule> {
         TokenRule(Regex("#\\[.*?]"), TokenKind.ANNOTATION, 2),
         TokenRule(Regex("\\b($keywords)\\b"), TokenKind.KEYWORD, 3),
         TokenRule(Regex("\\b[A-Z][A-Za-z0-9_]*\\b"), TokenKind.TYPE, 4),
-        TokenRule(Regex("\\b\\d+\\.?\\d*(_\\d+)*([fui]\\d+)?\\b"), TokenKind.NUMBER, 5),
+        TokenRule(Regex("\\b\\d+\\.?\\d*(_\\d+)*+([fui]\\d+)?\\b"), TokenKind.NUMBER, 5),
         TokenRule(Regex("\\b(\\w+)\\s*[!(]"), TokenKind.FUNCTION, 6, captureGroup = 1),
     )
 }
@@ -658,7 +656,7 @@ private fun yamlRules(): List<TokenRule> {
         TokenRule(Regex(DOUBLE_QUOTED), TokenKind.STRING, 1),
         TokenRule(Regex(SINGLE_QUOTED), TokenKind.STRING, 1),
         TokenRule(Regex("\\b(true|false|yes|no|null|on|off)\\b", RegexOption.IGNORE_CASE), TokenKind.KEYWORD, 3),
-        TokenRule(Regex("^\\s*[\\w.-]+(?=\\s*:)", RegexOption.MULTILINE), TokenKind.CONSTANT, 4),
+        TokenRule(Regex("$INDENTED_KEY(?=[ \\t]*:)", RegexOption.MULTILINE), TokenKind.CONSTANT, 4),
         TokenRule(Regex("\\b\\d+\\.?\\d*\\b"), TokenKind.NUMBER, 5),
     )
 }
@@ -671,7 +669,7 @@ private fun tomlRules(): List<TokenRule> {
         TokenRule(Regex("'[^']*'"), TokenKind.STRING, 1),
         TokenRule(Regex("\\b(true|false)\\b"), TokenKind.KEYWORD, 3),
         TokenRule(Regex("\\[+[\\w.-]+]+"), TokenKind.TYPE, 4),
-        TokenRule(Regex("^\\s*[\\w.-]+(?=\\s*=)", RegexOption.MULTILINE), TokenKind.CONSTANT, 4),
+        TokenRule(Regex("$INDENTED_KEY(?=[ \\t]*=)", RegexOption.MULTILINE), TokenKind.CONSTANT, 4),
         TokenRule(Regex("\\b\\d+\\.?\\d*\\b"), TokenKind.NUMBER, 5),
     )
 }

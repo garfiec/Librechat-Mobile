@@ -59,18 +59,25 @@ class AttachmentFileActions(
 ) {
     private val inFlight = mutableStateMapOf<String, FileAction>()
 
-    fun busyAction(attachment: Attachment): FileAction? = downloadKey(attachment)?.let { inFlight[it] }
+    fun busyAction(attachment: Attachment): FileAction? = downloadKey(attachment)?.let(::busyAction)
+
+    fun busyAction(key: String): FileAction? = inFlight[key]
 
     /** [onFinished] runs once the action is handed off or its download failed, so a sheet that
      *  asked for it can close and leave the failure notice in view. */
     fun run(attachment: Attachment, action: FileAction, onFinished: () -> Unit = {}) {
         val key = downloadKey(attachment) ?: return
+        run(NamedFile(key, fileDisplayName(attachment, fallbackName), attachment.type), action, onFinished) { download()(attachment) }
+    }
+
+    /** The same for a [file] that is no attachment, whose bytes [load] gets. */
+    fun run(file: NamedFile, action: FileAction, onFinished: () -> Unit = {}, load: suspend () -> AttachmentDownload) {
+        val (key, name, mime) = file
         if (key in inFlight) return
         inFlight[key] = action
         scope.launch {
             try {
-                val name = fileDisplayName(attachment, fallbackName)
-                val result = download()(attachment)
+                val result = load()
                 val bytes = result.bytes
                 if (bytes == null) {
                     onFinished()
@@ -78,10 +85,10 @@ class AttachmentFileActions(
                     return@launch
                 }
                 when (action) {
-                    FileAction.OPEN_IN -> openIn()(bytes, name, attachment.type)
-                    FileAction.SAVE -> save()(bytes, name, attachment.type)
-                    FileAction.SHARE -> share()(bytes, name, attachment.type)
-                    FileAction.VIEW -> view()(bytes, name, attachment.type)
+                    FileAction.OPEN_IN -> openIn()(bytes, name, mime)
+                    FileAction.SAVE -> save()(bytes, name, mime)
+                    FileAction.SHARE -> share()(bytes, name, mime)
+                    FileAction.VIEW -> view()(bytes, name, mime)
                 }
                 onFinished()
             } finally {
@@ -90,6 +97,9 @@ class AttachmentFileActions(
         }
     }
 }
+
+/** [name] and [mime] are what another app or a save gets; [key] tells the file from others in flight. */
+data class NamedFile(val key: String, val name: String, val mime: String?)
 
 internal suspend fun downloadFailedNotice(name: String, failure: AttachmentDownload): String =
     if (failure is AttachmentDownload.NeedsArchiveKey) {

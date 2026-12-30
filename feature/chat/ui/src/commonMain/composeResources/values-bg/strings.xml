@@ -1524,6 +1524,12 @@
     <string name="library_error_copy_limit">Имате толкова артефакти, колкото позволява този сървър. Изтрийте един, за да освободите място.</string>
     <string name="library_error_copy_denied">Профилът ви не може да създава артефакти.</string>
     <string name="library_error_copy_blocked">Правилата за съдържание на този сървър не позволяват това копие.</string>
+    <string name="library_view_code">Преглед на кода</string>
+    <string name="library_code_choose">Избор на файл</string>
+    <string name="library_code_not_text">%1$s не е текст</string>
+    <string name="library_code_too_large">%1$s е твърде голям за показване</string>
+    <string name="library_code_load_failed">Неуспешно зареждане на този файл</string>
+    <string name="library_code_copy_failed">Този файл е твърде дълъг за копиране. Вместо това го запазете.</string>
     <string name="live_line_off">Актуалните данни са изключени.</string>
     <string name="live_line_foreign">Сега е влязъл друг профил. Отворете този артефакт отново.</string>
     <string name="live_line_checking">Проверява се дали това устройство може да показва актуални данни</string>

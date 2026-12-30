@@ -1524,6 +1524,12 @@
     <string name="library_error_copy_limit">Bu sunucunun izin verdiği kadar yapıtınız var. Yer açmak için birini silin.</string>
     <string name="library_error_copy_denied">Hesabınız yapıt oluşturamaz.</string>
     <string name="library_error_copy_blocked">Bu sunucunun içerik kuralları bu kopyaya izin vermiyor.</string>
+    <string name="library_view_code">Kodu görüntüle</string>
+    <string name="library_code_choose">Dosya seç</string>
+    <string name="library_code_not_text">%1$s metin değil</string>
+    <string name="library_code_too_large">%1$s gösterilemeyecek kadar büyük</string>
+    <string name="library_code_load_failed">Bu dosya yüklenemedi</string>
+    <string name="library_code_copy_failed">Bu dosya kopyalanamayacak kadar uzun. Bunun yerine kaydedin.</string>
     <string name="live_line_off">Canlı veri kapalı.</string>
     <string name="live_line_foreign">Şu anda başka bir hesapta oturum açık. Bu yapıtı tekrar açın.</string>
     <string name="live_line_checking">Bu cihazın canlı veri gösterip gösteremeyeceği denetleniyor</string>

@@ -1581,6 +1581,12 @@
     <string name="library_error_copy_limit">이 서버에서 허용하는 아티팩트 수에 도달했습니다. 하나를 삭제해 공간을 만드세요.</string>
     <string name="library_error_copy_denied">내 계정으로는 아티팩트를 만들 수 없습니다.</string>
     <string name="library_error_copy_blocked">이 서버의 콘텐츠 규칙에서 이 사본을 허용하지 않습니다.</string>
+    <string name="library_view_code">코드 보기</string>
+    <string name="library_code_choose">파일 선택</string>
+    <string name="library_code_not_text">%1$s은(는) 텍스트가 아닙니다</string>
+    <string name="library_code_too_large">%1$s은(는) 너무 커서 표시할 수 없습니다</string>
+    <string name="library_code_load_failed">이 파일을 불러올 수 없습니다</string>
+    <string name="library_code_copy_failed">이 파일은 너무 길어 복사할 수 없습니다. 대신 저장하세요.</string>
     <string name="live_line_off">실시간 데이터가 꺼져 있습니다.</string>
     <string name="live_line_foreign">지금은 다른 계정으로 로그인되어 있습니다. 이 아티팩트를 다시 여세요.</string>
     <string name="live_line_checking">이 기기에서 실시간 데이터를 표시할 수 있는지 확인하는 중</string>

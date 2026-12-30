@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.chat.di
 import com.garfiec.librechat.core.common.di.KoinQualifiers
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryViewModel
+import com.garfiec.librechat.feature.chat.library.LibraryArtifactCodeViewModel
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerViewModel
 import com.garfiec.librechat.feature.chat.library.LiveEra
 import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
@@ -77,6 +78,14 @@ val chatModule = module {
             era = get(),
             artifactId = params[0],
             version = params.values.getOrNull(1) as? Int,
+        )
+    }
+    viewModel { params ->
+        LibraryArtifactCodeViewModel(
+            repository = get(),
+            artifactId = params[0],
+            version = params[1],
+            defaultDispatcher = get(KoinQualifiers.Default),
         )
     }
     viewModel { params ->

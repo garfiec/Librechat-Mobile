@@ -1763,6 +1763,12 @@
     <string name="library_error_copy_limit">You have as many artifacts as this server allows. Delete one to make room.</string>
     <string name="library_error_copy_denied">Your account can’t create artifacts.</string>
     <string name="library_error_copy_blocked">This server’s content rules don’t allow this copy.</string>
+    <string name="library_view_code">View code</string>
+    <string name="library_code_choose">Choose a file</string>
+    <string name="library_code_not_text">%1$s isn’t text</string>
+    <string name="library_code_too_large">%1$s is too large to show</string>
+    <string name="library_code_load_failed">Couldn’t load this file</string>
+    <string name="library_code_copy_failed">This file is too long to copy. Save it instead.</string>
     <string name="live_line_off">Live data is switched off.</string>
     <string name="live_line_foreign">Another account is signed in now. Open this artifact again.</string>
     <string name="live_line_checking">Checking whether this device can show live data</string>

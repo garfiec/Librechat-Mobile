@@ -1594,6 +1594,12 @@
     <string name="library_error_copy_limit">Máte tolik artefaktů, kolik tento server povoluje. Smazáním některého uvolníte místo.</string>
     <string name="library_error_copy_denied">Váš účet nemůže vytvářet artefakty.</string>
     <string name="library_error_copy_blocked">Pravidla obsahu tohoto serveru tuto kopii nepovolují.</string>
+    <string name="library_view_code">Zobrazit kód</string>
+    <string name="library_code_choose">Vybrat soubor</string>
+    <string name="library_code_not_text">%1$s není text</string>
+    <string name="library_code_too_large">%1$s je na zobrazení příliš velký</string>
+    <string name="library_code_load_failed">Tento soubor se nepodařilo načíst</string>
+    <string name="library_code_copy_failed">Tento soubor je na kopírování příliš dlouhý. Místo toho ho uložte.</string>
     <string name="live_line_off">Živá data jsou vypnuta.</string>
     <string name="live_line_foreign">Nyní je přihlášen jiný účet. Otevřete tento artefakt znovu.</string>
     <string name="live_line_checking">Zjišťuje se, zda toto zařízení umí zobrazit živá data</string>

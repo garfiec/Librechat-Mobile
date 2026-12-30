@@ -3,6 +3,8 @@ package com.garfiec.librechat.core.data.repository
 import com.garfiec.librechat.core.common.identity.cleanServerUrl
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.common.result.apiCallCatching
+import com.garfiec.librechat.core.common.result.failureKind
 import com.garfiec.librechat.core.common.result.safeApiCall
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
@@ -49,6 +51,7 @@ data class ArtifactVersionRef(val artifactId: String, val version: Int)
  * is answered by the viewer's own report, any other one is declined at once, so the agent's call
  * never waits for a display nobody sees.
  */
+@Suppress("TooManyFunctions") // one per route of the library
 interface ArtifactsRepository {
     /** Null while the config or role is unknown. */
     val available: Flow<Boolean?>
@@ -80,6 +83,12 @@ interface ArtifactsRepository {
 
     /** A new live version with [from]'s files, made from live version [base]. */
     suspend fun restore(artifactId: String, base: Int, from: Int): Result<LibraryArtifactDetail>
+
+    /** [ref] with the list of its files. */
+    suspend fun version(ref: ArtifactVersionRef): Result<LibraryArtifactDetail>
+
+    /** The bytes of the file of [ref] at [path]. A failure isn't logged, as its message names the file. */
+    suspend fun file(ref: ArtifactVersionRef, path: String): Result<ByteArray>
 
     /** The signed address of [version], or of the newest when null. */
     suspend fun view(artifactId: String, version: Int?): Result<LibraryArtifactAddress>
@@ -167,6 +176,11 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun restore(artifactId: String, base: Int, from: Int) =
         safeApiCall { api.restore(artifactId, RestoreLibraryArtifactRequest(baseVersion = base, from = from)) }
+
+    override suspend fun version(ref: ArtifactVersionRef) = safeApiCall { api.version(ref.artifactId, ref.version) }
+
+    override suspend fun file(ref: ArtifactVersionRef, path: String): Result<ByteArray> =
+        apiCallCatching({ Result.Success(api.file(ref.artifactId, ref.version, path)) }) { Result.Error(it, kind = it.failureKind()) }
 
     override suspend fun view(artifactId: String, version: Int?) =
         safeApiCall { api.view(artifactId, version?.toString() ?: LIVE) }

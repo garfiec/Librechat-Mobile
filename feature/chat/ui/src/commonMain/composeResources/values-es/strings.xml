@@ -1639,6 +1639,12 @@
     <string name="library_error_copy_limit">Tienes todos los artefactos que permite este servidor. Elimina uno para hacer espacio.</string>
     <string name="library_error_copy_denied">Tu cuenta no puede crear artefactos.</string>
     <string name="library_error_copy_blocked">Las reglas de contenido de este servidor no permiten esta copia.</string>
+    <string name="library_view_code">Ver código</string>
+    <string name="library_code_choose">Elegir un archivo</string>
+    <string name="library_code_not_text">%1$s no es texto</string>
+    <string name="library_code_too_large">%1$s es demasiado grande para mostrarlo</string>
+    <string name="library_code_load_failed">No se pudo cargar este archivo</string>
+    <string name="library_code_copy_failed">Este archivo es demasiado largo para copiarlo. Guárdalo en su lugar.</string>
     <string name="live_line_off">Los datos en vivo están desactivados.</string>
     <string name="live_line_foreign">Ahora hay otra cuenta con sesión iniciada. Vuelve a abrir este artefacto.</string>
     <string name="live_line_checking">Comprobando si este dispositivo puede mostrar datos en vivo</string>
