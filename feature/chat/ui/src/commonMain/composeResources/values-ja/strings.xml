@@ -1481,14 +1481,11 @@
     <string name="library_viewer_load_failed">このアーティファクトを開けませんでした</string>
     <string name="library_viewer_frame_failed">このアーティファクトを表示できませんでした</string>
     <string name="library_viewer_more">その他</string>
-    <string name="library_viewer_rename">名前を変更</string>
-    <string name="library_viewer_rename_title">アーティファクトの名前を変更</string>
     <string name="library_viewer_save">保存</string>
     <string name="library_viewer_delete_title">このアーティファクトを削除しますか？</string>
     <string name="library_viewer_delete_named">「%1$s」を削除しますか？</string>
     <string name="library_viewer_delete_body">共有したすべての人に対して削除され、公開リンクも機能しなくなります。</string>
     <string name="library_viewer_versions">バージョン</string>
-    <string name="library_viewer_version_files">バージョン %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d 件のファイル</item>
     </plurals>
@@ -1500,7 +1497,6 @@
     <string name="library_viewer_open_link_title">このリンクを開きますか？</string>
     <string name="library_viewer_open_link_body">アーティファクトが %1$s を開こうとしています</string>
     <string name="library_viewer_open">開く</string>
-    <string name="library_error_rename">アーティファクトの名前を変更できませんでした</string>
     <string name="library_error_delete">アーティファクトを削除できませんでした</string>
     <string name="library_error_restore">このバージョンを復元できませんでした</string>
     <string name="library_error_versions">バージョンを読み込めませんでした</string>
@@ -1584,6 +1580,17 @@
     <string name="library_error_copy_limit">このサーバーで持てるアーティファクトの上限に達しています。1 つ削除して空きを作ってください。</string>
     <string name="library_error_copy_denied">あなたのアカウントではアーティファクトを作成できません。</string>
     <string name="library_error_copy_blocked">このサーバーのコンテンツルールでは、このコピーは許可されていません。</string>
+    <string name="library_details">詳細を編集</string>
+    <string name="library_details_title">タイトル</string>
+    <string name="library_details_description">説明（任意）</string>
+    <string name="library_details_conflict">その間に他の人が詳細を変更しました。自分の変更を残すには、もう一度保存してください。</string>
+    <string name="library_version_shown">表示中</string>
+    <string name="library_note">メモ</string>
+    <string name="library_note_title">バージョン %1$d のメモ</string>
+    <string name="library_note_limit">このアーティファクトには、メモ付きのバージョンをこれ以上追加できません。先に別のバージョンのメモを削除してください。</string>
+    <string name="library_notes_kept">古いバージョンが整理されても、メモ付きのバージョンは残ります。</string>
+    <string name="library_save_blocked">このサーバーのコンテンツルールでは、このテキストは許可されていません。</string>
+    <string name="library_save_failed">保存できませんでした。テキストは残っています。もう一度お試しください。</string>
     <string name="library_view_code">コードを表示</string>
     <string name="library_code_choose">ファイルを選択</string>
     <string name="library_code_not_text">%1$s はテキストではありません</string>

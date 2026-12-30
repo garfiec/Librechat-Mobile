@@ -2,7 +2,6 @@ package com.garfiec.librechat.feature.chat.library
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -36,12 +32,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactKind
 import com.garfiec.librechat.core.model.exhibits.isolated
-import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
@@ -76,7 +70,6 @@ import com.garfiec.librechat.feature.chat.resources.library_tab_mine
 import com.garfiec.librechat.feature.chat.resources.library_tab_shared
 import com.garfiec.librechat.feature.chat.resources.library_title
 import com.garfiec.librechat.feature.chat.resources.library_unavailable
-import com.garfiec.librechat.feature.chat.resources.retry
 import org.jetbrains.compose.resources.stringResource
 
 class ArtifactLibraryActions(
@@ -96,7 +89,7 @@ class LibraryRowActions(
     val onCopyLink: (String) -> Unit = {},
     val onShare: (String) -> Unit = {},
     val onMakeCopy: (String) -> Unit = {},
-    val onRename: (String, title: String) -> Unit = { _, _ -> },
+    val onEditDetails: (String) -> Unit = {},
     /** Archives it, or takes it out of the archive when it is there. */
     val onArchive: (String) -> Unit = {},
     val onDelete: (String) -> Unit = {},
@@ -199,23 +192,13 @@ private fun LibraryEmpty(state: ArtifactLibraryUiState) {
 @Composable
 private fun LibraryList(state: ArtifactLibraryUiState, actions: ArtifactLibraryActions) {
     val listState = rememberLazyListState()
-    val current by rememberUpdatedState(state)
-    val onLoadMore by rememberUpdatedState(actions.onLoadMore)
-    LaunchedEffect(listState) {
-        // The count and the reload, so that a list replaced while its end stays in view asks again.
-        snapshotFlow {
-            val layout = listState.layoutInfo
-            val last = layout.visibleItemsInfo.lastOrNull()?.index
-            layout.totalItemsCount.takeIf { !current.loading && last != null && last >= it - LOAD_MORE_THRESHOLD }
-        }.collect { countNearEnd -> if (countNearEnd != null && current.hasMore) onLoadMore() }
-    }
+    LoadMoreAtEnd(listState, state.hasMore, state.loading, actions.onLoadMore)
     // A lazy list stays on the row it showed first, so a row that lands above it (an undone archive, a
     // copy) would be out of sight. An effect that runs before the layout, not a LaunchedEffect.
     DisposableEffect(state.rows.firstOrNull()?.artifactId) {
         if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) listState.requestScrollToItem(0)
         onDispose {}
     }
-    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(state.rows, key = { it.artifactId }) { row ->
@@ -227,7 +210,7 @@ private fun LibraryList(state: ArtifactLibraryUiState, actions: ArtifactLibraryA
                         LibraryMenuItem.COPY_LINK -> actions.row.onCopyLink(row.artifactId)
                         LibraryMenuItem.SHARE -> actions.row.onShare(row.artifactId)
                         LibraryMenuItem.MAKE_COPY -> actions.row.onMakeCopy(row.artifactId)
-                        LibraryMenuItem.RENAME -> renaming = row.artifactId
+                        LibraryMenuItem.EDIT_DETAILS -> actions.row.onEditDetails(row.artifactId)
                         LibraryMenuItem.ARCHIVE, LibraryMenuItem.UNARCHIVE -> actions.row.onArchive(row.artifactId)
                         LibraryMenuItem.VIEW_CODE -> Unit // Only in the viewer's menu.
                         LibraryMenuItem.DELETE -> deleting = row.artifactId
@@ -236,30 +219,7 @@ private fun LibraryList(state: ArtifactLibraryUiState, actions: ArtifactLibraryA
             )
             AdaptiveDivider()
         }
-        if (state.loadingMore) {
-            item(key = "loading") {
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    AdaptiveCircularProgressIndicator()
-                }
-            }
-        } else if (state.loadMoreFailed) {
-            item(key = "failed") {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(stringResource(Res.string.library_load_more_failed), style = MaterialTheme.typography.bodyMedium)
-                    AdaptiveTextButton(onClick = actions.onRetryLoadMore) { Text(stringResource(Res.string.retry)) }
-                }
-            }
-        }
-    }
-    state.rows.firstOrNull { it.artifactId == renaming }?.let { row ->
-        RenameDialog(row.title.orEmpty(), onDismiss = { renaming = null }, onSave = {
-            renaming = null
-            actions.row.onRename(row.artifactId, it)
-        })
+        loadMoreFooter(state.loadingMore, state.loadMoreFailed, Res.string.library_load_more_failed, actions.onRetryLoadMore)
     }
     state.rows.firstOrNull { it.artifactId == deleting }?.let { row ->
         DeleteDialog(row.title, onDismiss = { deleting = null }, onDelete = {
@@ -317,5 +277,3 @@ fun libraryKindLabel(kind: String?): String = when (kind) {
     LibraryArtifactKind.DIAGRAM -> stringResource(Res.string.library_kind_diagram)
     else -> stringResource(Res.string.library_kind_html)
 }
-
-private const val LOAD_MORE_THRESHOLD = 3

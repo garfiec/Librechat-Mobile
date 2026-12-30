@@ -18,6 +18,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactErrorBody
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLink
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactLinkState
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersion
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactVersionList
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryHiddenPlaces
@@ -75,8 +76,14 @@ interface ArtifactsRepository {
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
     suspend fun get(artifactId: String): Result<LibraryArtifactView>
 
-    /** Finishes even when the caller is cancelled. */
-    suspend fun rename(artifact: LibraryArtifact, title: String): Result<LibraryArtifact>
+    /**
+     * Changes the title, the description or both. Finishes even when the caller is cancelled. A failure
+     * isn't logged, as a conflict quotes them.
+     */
+    suspend fun update(artifactId: String, request: UpdateLibraryArtifactRequest): Result<LibraryArtifact>
+
+    /** Sets the note of the version, or removes it when null. Finishes even when the caller is cancelled. */
+    suspend fun setNote(ref: ArtifactVersionRef, note: String?): Result<LibraryArtifactVersion>
 
     /** Finishes even when the caller is cancelled. */
     suspend fun delete(artifactId: String): Result<Unit>
@@ -180,11 +187,11 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun get(artifactId: String) = safeApiCall { api.get(artifactId) }
 
-    override suspend fun rename(artifact: LibraryArtifact, title: String) = scope.async {
-        safeApiCall {
-            api.update(artifact.artifactId, UpdateLibraryArtifactRequest(expectedRevision = artifact.revision, title = title))
-        }
-    }.await()
+    override suspend fun update(artifactId: String, request: UpdateLibraryArtifactRequest) =
+        scope.async { unloggedCall { api.update(artifactId, request) } }.await()
+
+    override suspend fun setNote(ref: ArtifactVersionRef, note: String?) =
+        scope.async { safeApiCall { api.label(ref.artifactId, ref.version, note) } }.await()
 
     override suspend fun delete(artifactId: String) = scope.async { safeApiCall { api.delete(artifactId) } }.await()
 
@@ -201,11 +208,8 @@ class ArtifactsRepositoryImpl(
     override suspend fun restore(artifactId: String, base: Int, from: Int) =
         safeApiCall { api.restore(artifactId, RestoreLibraryArtifactRequest(baseVersion = base, from = from)) }
 
-    override suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest) = scope.async {
-        apiCallCatching<Result<LibraryArtifactDetail>>({ Result.Success(api.publish(artifactId, request)) }) {
-            Result.Error(it, kind = it.failureKind())
-        }
-    }.await()
+    override suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest) =
+        scope.async { unloggedCall { api.publish(artifactId, request) } }.await()
 
     override fun announce(ref: ArtifactVersionRef) {
         _published.tryEmit(ref)
@@ -213,8 +217,8 @@ class ArtifactsRepositoryImpl(
 
     override suspend fun version(ref: ArtifactVersionRef) = safeApiCall { api.version(ref.artifactId, ref.version) }
 
-    override suspend fun file(ref: ArtifactVersionRef, path: String): Result<ByteArray> =
-        apiCallCatching({ Result.Success(api.file(ref.artifactId, ref.version, path)) }) { Result.Error(it, kind = it.failureKind()) }
+    override suspend fun file(ref: ArtifactVersionRef, path: String) =
+        unloggedCall { api.file(ref.artifactId, ref.version, path) }
 
     override suspend fun view(artifactId: String, version: Int?) =
         safeApiCall { api.view(artifactId, version?.toString() ?: LIVE) }
@@ -266,6 +270,9 @@ class ArtifactsRepositoryImpl(
             }
         }
     }
+
+    private suspend fun <T> unloggedCall(block: suspend () -> T): Result<T> =
+        apiCallCatching<Result<T>>({ Result.Success(block()) }) { Result.Error(it, kind = it.failureKind()) }
 
     private companion object {
         const val LIVE = "live"

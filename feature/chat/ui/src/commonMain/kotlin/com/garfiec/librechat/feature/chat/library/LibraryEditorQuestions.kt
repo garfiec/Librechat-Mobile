@@ -109,4 +109,4 @@ internal fun LibraryPublishForm(question: LibraryEditorQuestion.Publish, onPubli
 private fun NoteLength(note: TextFieldState) = Text("${note.text.length} / $MAX_NOTE_CHARS")
 
 /** Upstream `ARTIFACT_LABEL_MAX_LENGTH`. */
-private const val MAX_NOTE_CHARS = 100
+internal const val MAX_NOTE_CHARS = 100

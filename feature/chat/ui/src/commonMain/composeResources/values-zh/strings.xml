@@ -1481,14 +1481,11 @@
     <string name="library_viewer_load_failed">无法打开此 Artifact</string>
     <string name="library_viewer_frame_failed">无法显示此 Artifact</string>
     <string name="library_viewer_more">更多</string>
-    <string name="library_viewer_rename">重命名</string>
-    <string name="library_viewer_rename_title">重命名 Artifact</string>
     <string name="library_viewer_save">保存</string>
     <string name="library_viewer_delete_title">删除此 Artifact？</string>
     <string name="library_viewer_delete_named">删除“%1$s”？</string>
     <string name="library_viewer_delete_body">它将对所有被分享的人删除，其公开链接也将失效。</string>
     <string name="library_viewer_versions">版本</string>
-    <string name="library_viewer_version_files">版本 %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d 个文件</item>
     </plurals>
@@ -1500,7 +1497,6 @@
     <string name="library_viewer_open_link_title">打开此链接？</string>
     <string name="library_viewer_open_link_body">此 Artifact 想要打开 %1$s</string>
     <string name="library_viewer_open">打开</string>
-    <string name="library_error_rename">无法重命名此 Artifact</string>
     <string name="library_error_delete">无法删除此 Artifact</string>
     <string name="library_error_restore">无法恢复此版本</string>
     <string name="library_error_versions">无法加载版本</string>
@@ -1584,6 +1580,17 @@
     <string name="library_error_copy_limit">你的 Artifact 数量已达此服务器的上限。请删除一个以腾出空间。</string>
     <string name="library_error_copy_denied">你的账号无法创建 Artifact。</string>
     <string name="library_error_copy_blocked">此服务器的内容规则不允许创建此副本。</string>
+    <string name="library_details">编辑详情</string>
+    <string name="library_details_title">标题</string>
+    <string name="library_details_description">描述（可选）</string>
+    <string name="library_details_conflict">期间有其他人更改了详情。再次保存即可保留你的更改。</string>
+    <string name="library_version_shown">当前显示</string>
+    <string name="library_note">备注</string>
+    <string name="library_note_title">版本 %1$d 的备注</string>
+    <string name="library_note_limit">此 Artifact 不能再有更多带备注的版本。请先移除其他版本的备注。</string>
+    <string name="library_notes_kept">清理旧版本时，带备注的版本会保留。</string>
+    <string name="library_save_blocked">此服务器的内容规则不允许此文本。</string>
+    <string name="library_save_failed">无法保存。你的文本仍在这里，请重试。</string>
     <string name="library_view_code">查看代码</string>
     <string name="library_code_choose">选择文件</string>
     <string name="library_code_not_text">%1$s 不是文本</string>

@@ -1,6 +1,5 @@
 package com.garfiec.librechat.feature.chat.library
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,27 +7,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
-import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
-import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.ErrorBanner
@@ -53,7 +44,6 @@ import com.garfiec.librechat.feature.chat.resources.library_viewer_archived
 import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_body
 import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_named
 import com.garfiec.librechat.feature.chat.resources.library_viewer_delete_title
-import com.garfiec.librechat.feature.chat.resources.library_viewer_files
 import com.garfiec.librechat.feature.chat.resources.library_viewer_frame_failed
 import com.garfiec.librechat.feature.chat.resources.library_viewer_live_off
 import com.garfiec.librechat.feature.chat.resources.library_viewer_load_failed
@@ -63,13 +53,9 @@ import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_bod
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_link_title
 import com.garfiec.librechat.feature.chat.resources.library_viewer_open_web
 import com.garfiec.librechat.feature.chat.resources.library_viewer_outdated
-import com.garfiec.librechat.feature.chat.resources.library_viewer_rename_title
 import com.garfiec.librechat.feature.chat.resources.library_viewer_restore
-import com.garfiec.librechat.feature.chat.resources.library_viewer_save
 import com.garfiec.librechat.feature.chat.resources.library_viewer_show_newest
-import com.garfiec.librechat.feature.chat.resources.library_viewer_version_files
 import com.garfiec.librechat.feature.chat.resources.library_viewer_versions
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 class LibraryArtifactViewerActions(
@@ -78,8 +64,7 @@ class LibraryArtifactViewerActions(
     val onShowVersion: (Int?) -> Unit,
     val onRestore: () -> Unit,
     val onOpenVersions: () -> Unit,
-    val onCloseVersions: () -> Unit,
-    val onRename: (String) -> Unit,
+    val onEditDetails: () -> Unit,
     val onDelete: () -> Unit,
     val sharing: LibrarySharingActions,
     val links: LibraryPageLinkActions,
@@ -120,7 +105,6 @@ fun LibraryArtifactViewerContent(
     sharing: LibrarySharingUi? = null,
     snackbarHost: @Composable () -> Unit = {},
 ) {
-    var renaming by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     AdaptiveScaffold(
         modifier = modifier,
@@ -137,7 +121,7 @@ fun LibraryArtifactViewerContent(
                             state.version?.let { "${stringResource(Res.string.exhibit_version, it)} · $label" } ?: label
                         },
                     ),
-                    actions = viewerActions(state, actions, onRename = { renaming = true }, onDelete = { deleting = true }),
+                    actions = viewerActions(state, actions, onDelete = { deleting = true }),
                 ),
             )
         },
@@ -166,12 +150,6 @@ fun LibraryArtifactViewerContent(
             live?.let { LiveDataBar(it, liveActions) }
         }
     }
-    if (renaming) {
-        RenameDialog(state.title.orEmpty(), onDismiss = { renaming = false }, onSave = {
-            renaming = false
-            actions.onRename(it)
-        })
-    }
     if (deleting) {
         DeleteDialog(state.title, onDismiss = { deleting = false }, onDelete = {
             deleting = false
@@ -189,7 +167,6 @@ fun LibraryArtifactViewerContent(
         )
     }
     live?.consent?.takeIf { state.pendingLink == null }?.let { LiveConsentSheet(it, liveActions) }
-    state.versions?.let { versions -> VersionsSheet(versions, state.version, actions) }
     sharing?.let { LibrarySharingSheet(it, actions.sharing) }
 }
 
@@ -208,7 +185,6 @@ internal fun OpenLinkDialog(link: String, onOpen: () -> Unit, onDismiss: () -> U
 private fun viewerActions(
     state: LibraryArtifactViewerUiState,
     actions: LibraryArtifactViewerActions,
-    onRename: () -> Unit,
     onDelete: () -> Unit,
 ): List<BarAction> {
     if (state.title == null && state.kind == null) return emptyList()
@@ -221,7 +197,7 @@ private fun viewerActions(
                 LibraryMenuItem.COPY_LINK -> actions.manage.onCopyLink
                 LibraryMenuItem.SHARE -> actions.sharing.onOpen
                 LibraryMenuItem.MAKE_COPY -> actions.manage.onMakeCopy
-                LibraryMenuItem.RENAME -> onRename
+                LibraryMenuItem.EDIT_DETAILS -> actions.onEditDetails
                 LibraryMenuItem.VIEW_CODE -> actions.manage.onViewCode
                 LibraryMenuItem.ARCHIVE -> { { actions.manage.onSetArchived(true) } }
                 LibraryMenuItem.UNARCHIVE -> { { actions.manage.onSetArchived(false) } }
@@ -301,24 +277,6 @@ private fun LiveDataNotice(onOpenWeb: () -> Unit) {
     AdaptiveDivider()
 }
 
-@Composable
-internal fun RenameDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var text by remember { mutableStateOf(initial) }
-    AdaptiveAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.library_viewer_rename_title)) },
-        text = {
-            AdaptiveOutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        },
-        confirmButton = {
-            AdaptiveTextButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) {
-                Text(stringResource(Res.string.library_viewer_save))
-            }
-        },
-        dismissButton = { AdaptiveTextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
-
 /** Names the artifact: in Liquid Glass the question may open beside another row. */
 @Composable
 internal fun DeleteDialog(name: String?, onDismiss: () -> Unit, onDelete: () -> Unit) {
@@ -331,44 +289,4 @@ internal fun DeleteDialog(name: String?, onDismiss: () -> Unit, onDelete: () -> 
         onDismiss = onDismiss,
         text = { Text(stringResource(Res.string.library_viewer_delete_body)) },
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun VersionsSheet(versions: List<LibraryVersionRow>, shown: Int?, actions: LibraryArtifactViewerActions) {
-    AdaptiveModalBottomSheet(onDismissRequest = actions.onCloseVersions) {
-        Text(
-            text = stringResource(Res.string.library_viewer_versions),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        LazyColumn {
-            items(versions, key = { it.number }) { version ->
-                val files = pluralStringResource(Res.plurals.library_viewer_files, version.fileCount, version.fileCount)
-                Column(
-                    Modifier.fillMaxWidth()
-                        .clickable {
-                            actions.onCloseVersions()
-                            actions.onShowVersion(version.number)
-                        }
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.library_viewer_version_files, version.number, files),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (version.number == shown) FontWeight.SemiBold else null,
-                    )
-                    version.label?.takeIf(String::isNotBlank)?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }

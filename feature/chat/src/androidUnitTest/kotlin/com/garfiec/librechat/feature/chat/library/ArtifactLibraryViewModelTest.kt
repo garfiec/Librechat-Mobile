@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.library
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
@@ -8,12 +9,13 @@ import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactDetail
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifactList
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.ARCHIVE
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.COPY_LINK
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.DELETE
+import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.EDIT_DETAILS
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.MAKE_COPY
-import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.RENAME
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.SHARE
 import com.garfiec.librechat.feature.chat.library.LibraryMenuItem.UNARCHIVE
 import com.google.common.truth.Truth.assertThat
@@ -235,16 +237,17 @@ class ArtifactLibraryViewModelTest {
     fun `a row's menu has what the user's rights and role allow, and follows the role`() = runTest(dispatcher) {
         val owner = PermissionBits.VIEW or PermissionBits.EDIT or PermissionBits.DELETE or PermissionBits.SHARE
         val own = with(row(owner))
-        assertThat(own.menu()).containsExactly(COPY_LINK, SHARE, MAKE_COPY, RENAME, ARCHIVE, DELETE).inOrder()
-        assertThat(with(row(PermissionBits.VIEW or PermissionBits.EDIT)).menu()).containsExactly(COPY_LINK, MAKE_COPY, RENAME).inOrder()
+        assertThat(own.menu()).containsExactly(COPY_LINK, SHARE, MAKE_COPY, EDIT_DETAILS, ARCHIVE, DELETE).inOrder()
+        assertThat(with(row(PermissionBits.VIEW or PermissionBits.EDIT)).menu())
+            .containsExactly(COPY_LINK, MAKE_COPY, EDIT_DETAILS).inOrder()
         assertThat(with(row(PermissionBits.VIEW)).menu()).containsExactly(COPY_LINK, MAKE_COPY).inOrder()
         assertThat(with(row(PermissionBits.VIEW, managed = true)).menu()).containsExactly(COPY_LINK, MAKE_COPY, ARCHIVE, DELETE).inOrder()
         assertThat(with(row(owner), archive = true).menu())
-            .containsExactly(COPY_LINK, SHARE, MAKE_COPY, RENAME, UNARCHIVE, DELETE).inOrder()
+            .containsExactly(COPY_LINK, SHARE, MAKE_COPY, EDIT_DETAILS, UNARCHIVE, DELETE).inOrder()
 
         role.value = role(create = false, share = false)
         runCurrent()
-        assertThat(own.menu()).containsExactly(COPY_LINK, RENAME, ARCHIVE, DELETE).inOrder()
+        assertThat(own.menu()).containsExactly(COPY_LINK, EDIT_DETAILS, ARCHIVE, DELETE).inOrder()
     }
 
     @Test
@@ -362,24 +365,43 @@ class ArtifactLibraryViewModelTest {
     }
 
     @Test
-    fun `a rename that lost to another edit takes over that edit for the next try`() = runTest(dispatcher) {
+    fun `details that were changed elsewhere first show in the row, and saving again keeps the row's owner`() = runTest(dispatcher) {
         val viewModel = with(row(PermissionBits.EDIT).copy(revision = 7, owner = "Bea"))
-        val sent = mutableListOf<Int>()
-        coEvery { repository.rename(any(), "New") } answers {
-            sent += firstArg<LibraryArtifact>().revision
-            val current = ""","current":{"artifact":{"artifactId":"a1","title":"Theirs","revision":8,"permissions":2},"version":null}"""
-            refusal(409, "revision_conflict", current)
-        }
+        val theirs = row(PermissionBits.EDIT).copy(title = "Theirs", revision = 8)
+        val conflict = ""","current":{"artifact":{"artifactId":"a1","title":"Theirs","revision":8,"permissions":2},"version":null}"""
+        coEvery { repository.update("a1", UpdateLibraryArtifactRequest(7, title = "New")) } returns
+            refusal(409, "revision_conflict", conflict)
+        coEvery { repository.update("a1", UpdateLibraryArtifactRequest(8, title = "New")) } returns
+            Result.Success(theirs.copy(title = "New", revision = 9))
         coEvery { repository.list(any(), any(), any(), any()) } returns Result.Error(ApiException(500, "Down"))
 
-        viewModel.rename("a1", "New")
+        viewModel.editDetails("a1")
+        viewModel.details.ui.value!!.title.setTextAndPlaceCursorAtEnd("New")
+        viewModel.details.save()
         advanceUntilIdle()
         assertThat(viewModel.state.value.rows.single().title).isEqualTo("Theirs")
-        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.OUTDATED)
-        viewModel.rename("a1", " New ")
+        viewModel.details.save()
         advanceUntilIdle()
 
-        assertThat(sent).containsExactly(7, 8).inOrder()
+        assertThat(viewModel.state.value.rows.single().title).isEqualTo("New")
+        assertThat(viewModel.state.value.rows.single().menu).contains(EDIT_DETAILS)
+        assertThat(viewModel.details.ui.value).isNull()
+    }
+
+    @Test
+    fun `an artifact found deleted when its details are saved leaves the list, and the text stays`() = runTest(dispatcher) {
+        val viewModel = with(row(PermissionBits.EDIT))
+        coEvery { repository.update(any(), any()) } returns refusal(404, "not_found")
+        serve()
+
+        viewModel.editDetails("a1")
+        viewModel.details.ui.value!!.title.setTextAndPlaceCursorAtEnd("New")
+        viewModel.details.save()
+        advanceUntilIdle()
+
+        assertThat(viewModel.ids()).isEmpty()
+        assertThat(viewModel.details.ui.value?.title?.trimmed).isEqualTo("New")
+        assertThat(viewModel.details.ui.value?.problem).isEqualTo(LibrarySaveProblem.GONE)
     }
 
     @Test

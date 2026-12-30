@@ -8694,11 +8694,25 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryArtifactActions.kt",
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryDetailsUiState.kt",
         "symbol": "MAX_TITLE_CHARS"
       },
-      "why": "The longest title a copy of a library artifact may be given; a longer \"Copy of …\" keeps the original's title.",
-      "failure_mode": "With a lower limit upstream, copying an artifact with a long title is refused as if the copy itself had failed."
+      "why": "The longest title \"Edit details\" saves, and the longest a copy of a library artifact may be given; a longer \"Copy of …\" keeps the original's title. Counted after trimming, as `parseTitle` does.",
+      "failure_mode": "With a lower limit upstream, saving a long title fails without a word about its length, and copying an artifact with a long title is refused as if the copy itself had failed."
+    },
+    {
+      "id": "artifact-description-length",
+      "upstream": {
+        "file": "packages/data-schemas/src/schema/exhibit.ts",
+        "symbol": "ARTIFACT_DESCRIPTION_MAX_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryDetailsUiState.kt",
+        "symbol": "MAX_DESCRIPTION_CHARS"
+      },
+      "why": "The longest description \"Edit details\" saves, counted after trimming, as `parseDescription` does.",
+      "failure_mode": "With a lower limit upstream, saving a long description fails without a word about its length."
     },
     {
       "id": "artifact-code-shown-size",
@@ -8725,8 +8739,8 @@
         "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryEditorQuestions.kt",
         "symbol": "MAX_NOTE_CHARS"
       },
-      "why": "The longest note a version published from the editor may have.",
-      "failure_mode": "With a lower limit upstream, publishing with a longer note is refused without a word about the note."
+      "why": "The longest note a version may have, from the editor or from the version list.",
+      "failure_mode": "With a lower limit upstream, publishing with a longer note, or saving one, is refused without a word about the note."
     },
     {
       "id": "artifact-publish-request-size",

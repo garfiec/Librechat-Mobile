@@ -13,7 +13,6 @@ import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.McpRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
-import com.garfiec.librechat.core.data.repository.artifactError
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.ArtifactPlace
@@ -56,7 +55,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
- * One library artifact: its page, its versions and restore, rename, copy, archive, delete and its sharing.
+ * One library artifact: its page, its versions and restore, details, copy, archive, delete and its sharing.
  * While the screen is up, the version it shows is the one a run's display question is answered
  * for (by the page's report); every other question is declined by the repository.
  */
@@ -112,6 +111,8 @@ class LibraryArtifactViewerViewModel internal constructor(
         selfId = { liveRepository.userId() },
         onOwnAccessChange = { show(_state.value.version, leaveWhenGone = true) },
     )
+    internal val details = LibraryDetailsEditor(repository, viewModelScope, onChanged = ::adopt)
+    internal val versions = LibraryArtifactVersions(repository, artifactId, viewModelScope)
     private val holdsShare = MutableStateFlow(false)
 
     init {
@@ -172,7 +173,7 @@ class LibraryArtifactViewerViewModel internal constructor(
                 currentVersion = next.artifact.currentVersion,
                 url = next.url,
                 loading = false,
-                canRename = PermissionBits.has(bits, PermissionBits.EDIT),
+                canEdit = PermissionBits.has(bits, PermissionBits.EDIT),
                 canRestore = PermissionBits.has(bits, PermissionBits.EDIT),
                 canDelete = managed == true || PermissionBits.has(bits, PermissionBits.DELETE),
                 archived = next.artifact.isArchived,
@@ -287,17 +288,8 @@ class LibraryArtifactViewerViewModel internal constructor(
         _state.update { it.copy(pendingLink = null) }
     }
 
-    fun rename(title: String) {
-        val current = artifact ?: return
-        val trimmed = title.trim()
-        if (trimmed.isEmpty() || trimmed == current.title) return
-        act {
-            when (val result = repository.rename(current, trimmed)) {
-                is Result.Success -> adopt(result.data)
-                is Result.Error -> failed(result, LibraryActionError.RENAME)
-                Result.Loading -> Unit
-            }
-        }
+    fun editDetails() {
+        artifact?.let(details::open)
     }
 
     fun delete() = act {
@@ -346,20 +338,6 @@ class LibraryArtifactViewerViewModel internal constructor(
         if (announced) act(change) else viewModelScope.launch { change() }
     }
 
-    fun loadVersions() {
-        viewModelScope.launch {
-            when (val result = repository.versions(artifactId, null)) {
-                is Result.Success -> _state.update { state ->
-                    state.copy(versions = result.data.data.map { LibraryVersionRow(it.number, it.label, it.fileCount) })
-                }
-                is Result.Error -> _state.update { it.copy(actionError = LibraryActionError.VERSIONS) }
-                Result.Loading -> Unit
-            }
-        }
-    }
-
-    fun closeVersions() = _state.update { it.copy(versions = null) }
-
     /** Makes the version on screen the newest, as a new version. */
     fun restoreShown() {
         val current = artifact ?: return
@@ -397,13 +375,8 @@ class LibraryArtifactViewerViewModel internal constructor(
 
     /** A change made elsewhere first: the screen takes over what it left and says so. */
     private fun failed(result: Result.Error, error: LibraryActionError) {
-        val refusal = result.artifactError()
-        when (refusal?.code) {
+        when (result.artifactErrorCode()) {
             LibraryRefusal.NOT_FOUND -> _state.update { it.copy(actionError = LibraryActionError.GONE) }
-            LibraryRefusal.REVISION_CONFLICT -> {
-                _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
-                refusal.current?.artifact?.let(::adopt) ?: show(_state.value.version)
-            }
             LibraryRefusal.VERSION_CONFLICT -> {
                 _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
                 show(_state.value.version)

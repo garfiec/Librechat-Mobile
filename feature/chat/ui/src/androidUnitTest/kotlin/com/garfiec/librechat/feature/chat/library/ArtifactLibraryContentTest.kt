@@ -111,7 +111,7 @@ class ArtifactLibraryContentTest {
     }
 
     private val archived = mutableListOf<String>()
-    private val renamed = mutableListOf<String>()
+    private val edited = mutableListOf<String>()
     private val opened = mutableListOf<String>()
     private val managing = ArtifactLibraryActions(
         onBack = {},
@@ -121,7 +121,7 @@ class ArtifactLibraryContentTest {
         onLoadMore = {},
         onRetryLoadMore = {},
         onOpen = { opened += it },
-        row = LibraryRowActions(onArchive = { archived += it }, onRename = { id, title -> renamed += "$id $title" }),
+        row = LibraryRowActions(onArchive = { archived += it }, onEditDetails = { edited += it }),
     )
 
     @Test
@@ -135,10 +135,9 @@ class ArtifactLibraryContentTest {
         composeRule.onNodeWithText("Archive").performClick()
         assertThat(archived).containsExactly("a0")
         composeRule.onNodeWithContentDescription("Options for Artifact 0").performClick()
-        composeRule.onNodeWithText("Rename").performClick()
-        composeRule.onNodeWithText("Save").performClick()
+        composeRule.onNodeWithText("Edit details").performClick()
 
-        assertThat(renamed).containsExactly("a0 Artifact 0")
+        assertThat(edited).containsExactly("a0")
         assertThat(opened).isEmpty()
     }
 
@@ -146,17 +145,17 @@ class ArtifactLibraryContentTest {
     fun whoeverMayOpenAnArtifactSeesItsCodeAboveArchive() {
         assertThat(LibraryArtifactViewerUiState(version = 3).menu)
             .containsExactly(LibraryMenuItem.COPY_LINK, LibraryMenuItem.VIEW_CODE).inOrder()
-        assertThat(LibraryArtifactViewerUiState(version = 3, canCopy = true, canRename = true, canDelete = true).menu)
+        assertThat(LibraryArtifactViewerUiState(version = 3, canCopy = true, canEdit = true, canDelete = true).menu)
             .containsExactly(
                 LibraryMenuItem.COPY_LINK,
                 LibraryMenuItem.MAKE_COPY,
-                LibraryMenuItem.RENAME,
+                LibraryMenuItem.EDIT_DETAILS,
                 LibraryMenuItem.VIEW_CODE,
                 LibraryMenuItem.ARCHIVE,
                 LibraryMenuItem.DELETE,
             ).inOrder()
         assertThat(LibraryArtifactViewerUiState(version = null).menu).containsExactly(LibraryMenuItem.COPY_LINK)
-        assertThat(libraryMenu(canShare = true, canCopy = true, canRename = true, canRemove = true, archived = false))
+        assertThat(libraryMenu(canShare = true, canCopy = true, canEdit = true, canRemove = true, archived = false))
             .doesNotContain(LibraryMenuItem.VIEW_CODE)
     }
 

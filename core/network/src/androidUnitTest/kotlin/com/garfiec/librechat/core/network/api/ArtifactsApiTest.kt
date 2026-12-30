@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.model.exhibits.LiveCallRequest
 import com.garfiec.librechat.core.model.exhibits.LiveCallsRequest
 import com.garfiec.librechat.core.model.exhibits.LiveConsentRequest
 import com.garfiec.librechat.core.model.exhibits.PublishLibraryArtifactRequest
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -72,6 +73,31 @@ class ArtifactsApiTest {
         assertThat(requests.first().method).isEqualTo(HttpMethod.Post)
         assertThat(requests.first().url.encodedPath).isEqualTo("/api/artifacts/a1/versions")
         assertThat(requests.first().getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis).isGreaterThan(30_000)
+    }
+
+    @Test
+    fun `changed details go out alone, and an emptied description as an empty one`() = runTest {
+        val artifact = """{"artifactId":"a1","revision":8}"""
+
+        api(artifact).update("a1", UpdateLibraryArtifactRequest(7, description = ""))
+        api(artifact).update("a1", UpdateLibraryArtifactRequest(7, title = "New"))
+
+        assertThat(requests.first().method).isEqualTo(HttpMethod.Patch)
+        assertThat(requests.first().url.encodedPath).isEqualTo("/api/artifacts/a1")
+        assertThat(requests.map { (it.body as TextContent).text })
+            .containsExactly("""{"expectedRevision":7,"description":""}""", """{"expectedRevision":7,"title":"New"}""").inOrder()
+    }
+
+    @Test
+    fun `a version's note is set by its text and removed by an explicit null`() = runTest {
+        val noted = api("""{"number":2,"label":"Before the redesign","files":[]}""").label("a1", 2, "Before the redesign")
+        api("""{"number":2,"files":[]}""").label("a1", 2, null)
+
+        assertThat(noted.label).isEqualTo("Before the redesign")
+        assertThat(requests.first().method).isEqualTo(HttpMethod.Patch)
+        assertThat(requests.first().url.encodedPath).isEqualTo("/api/artifacts/a1/versions/2")
+        assertThat(requests.map { (it.body as TextContent).text })
+            .containsExactly("""{"label":"Before the redesign"}""", """{"label":null}""").inOrder()
     }
 
     @Test

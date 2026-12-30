@@ -1389,14 +1389,11 @@
     <string name="library_viewer_load_failed">เปิด artifact นี้ไม่ได้</string>
     <string name="library_viewer_frame_failed">แสดง artifact นี้ไม่ได้</string>
     <string name="library_viewer_more">เพิ่มเติม</string>
-    <string name="library_viewer_rename">เปลี่ยนชื่อ</string>
-    <string name="library_viewer_rename_title">เปลี่ยนชื่อ artifact</string>
     <string name="library_viewer_save">บันทึก</string>
     <string name="library_viewer_delete_title">ลบ artifact นี้ใช่ไหม</string>
     <string name="library_viewer_delete_named">ลบ "%1$s" ใช่ไหม</string>
     <string name="library_viewer_delete_body">artifact จะถูกลบสำหรับทุกคนที่ได้รับแชร์ และลิงก์สาธารณะจะใช้ไม่ได้อีก</string>
     <string name="library_viewer_versions">เวอร์ชัน</string>
-    <string name="library_viewer_version_files">เวอร์ชัน %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d ไฟล์</item>
     </plurals>
@@ -1408,7 +1405,6 @@
     <string name="library_viewer_open_link_title">เปิดลิงก์นี้ใช่ไหม</string>
     <string name="library_viewer_open_link_body">artifact ต้องการเปิด %1$s</string>
     <string name="library_viewer_open">เปิด</string>
-    <string name="library_error_rename">เปลี่ยนชื่อ artifact ไม่ได้</string>
     <string name="library_error_delete">ลบ artifact ไม่ได้</string>
     <string name="library_error_restore">กู้คืนเวอร์ชันนี้ไม่ได้</string>
     <string name="library_error_versions">โหลดเวอร์ชันไม่ได้</string>
@@ -1492,6 +1488,17 @@
     <string name="library_error_copy_limit">คุณมี artifact ครบจำนวนที่เซิร์ฟเวอร์นี้อนุญาตแล้ว โปรดลบหนึ่งรายการเพื่อเพิ่มที่ว่าง</string>
     <string name="library_error_copy_denied">บัญชีของคุณสร้าง artifact ไม่ได้</string>
     <string name="library_error_copy_blocked">กฎเนื้อหาของเซิร์ฟเวอร์นี้ไม่อนุญาตให้ทำสำเนานี้</string>
+    <string name="library_details">แก้ไขรายละเอียด</string>
+    <string name="library_details_title">ชื่อ</string>
+    <string name="library_details_description">คำอธิบาย (ไม่บังคับ)</string>
+    <string name="library_details_conflict">มีคนอื่นเปลี่ยนรายละเอียดในระหว่างนั้น บันทึกอีกครั้งเพื่อเก็บการเปลี่ยนแปลงของคุณ</string>
+    <string name="library_version_shown">แสดงอยู่</string>
+    <string name="library_note">หมายเหตุ</string>
+    <string name="library_note_title">หมายเหตุของเวอร์ชัน %1$d</string>
+    <string name="library_note_limit">artifact นี้มีเวอร์ชันที่มีหมายเหตุเพิ่มไม่ได้แล้ว ลบหมายเหตุของเวอร์ชันอื่นก่อน</string>
+    <string name="library_notes_kept">เวอร์ชันที่มีหมายเหตุจะถูกเก็บไว้เมื่อมีการล้างเวอร์ชันเก่า</string>
+    <string name="library_save_blocked">กฎเนื้อหาของเซิร์ฟเวอร์นี้ไม่อนุญาตข้อความนี้</string>
+    <string name="library_save_failed">บันทึกไม่สำเร็จ ข้อความของคุณยังอยู่ที่นี่ โปรดลองอีกครั้ง</string>
     <string name="library_view_code">ดูโค้ด</string>
     <string name="library_code_choose">เลือกไฟล์</string>
     <string name="library_code_not_text">%1$s ไม่ใช่ข้อความ</string>

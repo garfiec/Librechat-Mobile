@@ -1389,14 +1389,11 @@
     <string name="library_viewer_load_failed">Tidak dapat membuka artefak ini</string>
     <string name="library_viewer_frame_failed">Artefak ini tidak dapat ditampilkan</string>
     <string name="library_viewer_more">Lainnya</string>
-    <string name="library_viewer_rename">Ganti nama</string>
-    <string name="library_viewer_rename_title">Ganti nama artefak</string>
     <string name="library_viewer_save">Simpan</string>
     <string name="library_viewer_delete_title">Hapus artefak ini?</string>
     <string name="library_viewer_delete_named">Hapus “%1$s”?</string>
     <string name="library_viewer_delete_body">Artefak dihapus bagi semua orang yang menerimanya, dan tautan publiknya berhenti berfungsi.</string>
     <string name="library_viewer_versions">Versi</string>
-    <string name="library_viewer_version_files">Versi %1$d · %2$s</string>
     <plurals name="library_viewer_files">
         <item quantity="other">%1$d file</item>
     </plurals>
@@ -1408,7 +1405,6 @@
     <string name="library_viewer_open_link_title">Buka tautan ini?</string>
     <string name="library_viewer_open_link_body">Artefak ingin membuka %1$s</string>
     <string name="library_viewer_open">Buka</string>
-    <string name="library_error_rename">Tidak dapat mengganti nama artefak</string>
     <string name="library_error_delete">Tidak dapat menghapus artefak</string>
     <string name="library_error_restore">Tidak dapat memulihkan versi ini</string>
     <string name="library_error_versions">Tidak dapat memuat versi</string>
@@ -1492,6 +1488,17 @@
     <string name="library_error_copy_limit">Jumlah artefak Anda sudah mencapai batas server ini. Hapus satu untuk memberi ruang.</string>
     <string name="library_error_copy_denied">Akun Anda tidak dapat membuat artefak.</string>
     <string name="library_error_copy_blocked">Aturan konten server ini tidak mengizinkan salinan ini.</string>
+    <string name="library_details">Edit detail</string>
+    <string name="library_details_title">Judul</string>
+    <string name="library_details_description">Deskripsi (opsional)</string>
+    <string name="library_details_conflict">Sementara itu, orang lain mengubah detailnya. Simpan lagi untuk mempertahankan perubahan Anda.</string>
+    <string name="library_version_shown">Ditampilkan</string>
+    <string name="library_note">Catatan</string>
+    <string name="library_note_title">Catatan untuk versi %1$d</string>
+    <string name="library_note_limit">Artefak ini tidak dapat memiliki lebih banyak versi dengan catatan. Hapus dulu catatan dari versi lain.</string>
+    <string name="library_notes_kept">Versi dengan catatan tetap disimpan saat versi lama dibersihkan.</string>
+    <string name="library_save_blocked">Aturan konten server ini tidak mengizinkan teks ini.</string>
+    <string name="library_save_failed">Tidak dapat menyimpan. Teks Anda masih ada di sini; coba lagi.</string>
     <string name="library_view_code">Lihat kode</string>
     <string name="library_code_choose">Pilih file</string>
     <string name="library_code_not_text">%1$s bukan teks</string>

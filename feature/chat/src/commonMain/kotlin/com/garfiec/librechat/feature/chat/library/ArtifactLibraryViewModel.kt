@@ -10,7 +10,6 @@ import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.LiveArtifactsRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
-import com.garfiec.librechat.core.data.repository.artifactError
 import com.garfiec.librechat.core.data.repository.artifactErrorCode
 import com.garfiec.librechat.core.model.PermissionBits
 import com.garfiec.librechat.core.model.exhibits.LibraryArtifact
@@ -69,6 +68,16 @@ class ArtifactLibraryViewModel internal constructor(
         scope = viewModelScope,
         selfId = { liveRepository.userId() },
         onOwnAccessChange = ::reread,
+    )
+
+    internal val details = LibraryDetailsEditor(
+        repository = repository,
+        scope = viewModelScope,
+        onChanged = {
+            replace(it)
+            reread()
+        },
+        onGone = ::remove,
     )
 
     init {
@@ -216,20 +225,8 @@ class ArtifactLibraryViewModel internal constructor(
         heldOne(artifactId)?.let { sharing.open(it, it.currentVersion) }
     }
 
-    fun rename(artifactId: String, title: String) {
-        val artifact = heldOne(artifactId) ?: return
-        val trimmed = title.trim()
-        if (trimmed.isEmpty() || trimmed == artifact.title) return
-        act(artifactId) {
-            when (val result = repository.rename(artifact, trimmed)) {
-                is Result.Success -> {
-                    replace(result.data)
-                    reread()
-                }
-                is Result.Error -> failed(artifactId, result, LibraryActionError.RENAME)
-                Result.Loading -> Unit
-            }
-        }
+    fun editDetails(artifactId: String) {
+        heldOne(artifactId)?.let(details::open)
     }
 
     fun delete(artifactId: String) = act(artifactId) {
@@ -291,16 +288,9 @@ class ArtifactLibraryViewModel internal constructor(
     }
 
     private fun failed(artifactId: String, result: Result.Error, error: LibraryActionError) {
-        val refusal = result.artifactError()
-        val shown = when (refusal?.code) {
-            LibraryRefusal.NOT_FOUND -> LibraryActionError.GONE.also { remove(artifactId) }
-            LibraryRefusal.REVISION_CONFLICT -> LibraryActionError.OUTDATED.also {
-                refusal.current?.artifact?.let(::replace)
-                reread()
-            }
-            else -> error
-        }
-        _state.update { it.copy(actionError = shown) }
+        val isGone = result.isGone()
+        if (isGone) remove(artifactId)
+        _state.update { it.copy(actionError = if (isGone) LibraryActionError.GONE else error) }
     }
 
     private fun Result<*>.isGone() = (this as? Result.Error)?.artifactErrorCode() == LibraryRefusal.NOT_FOUND
@@ -339,7 +329,7 @@ class ArtifactLibraryViewModel internal constructor(
                 menu = libraryMenu(
                     canShare = mayShare && PermissionBits.has(artifact.permissions, PermissionBits.SHARE),
                     canCopy = mayCreate && PermissionBits.has(artifact.permissions, PermissionBits.VIEW),
-                    canRename = PermissionBits.has(artifact.permissions, PermissionBits.EDIT),
+                    canEdit = PermissionBits.has(artifact.permissions, PermissionBits.EDIT),
                     canRemove = artifact.managed == true || PermissionBits.has(artifact.permissions, PermissionBits.DELETE),
                     archived = archive,
                 ),

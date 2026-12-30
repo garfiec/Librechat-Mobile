@@ -76,7 +76,7 @@ fun ArtifactLibraryScreen(
                 onCopyLink = { id -> scope.launch { copyLink(clipboard, snackbar, viewModel.linkTo(id)) } },
                 onShare = viewModel::share,
                 onMakeCopy = { id -> viewModel.copy(id, ::copyTitle) },
-                onRename = viewModel::rename,
+                onEditDetails = viewModel::editDetails,
                 onArchive = viewModel::archive,
                 onDelete = viewModel::delete,
             ),
@@ -88,6 +88,7 @@ fun ArtifactLibraryScreen(
         modifier = modifier,
         snackbarHost = { AdaptiveSnackbarHost(snackbar) },
     )
+    LibraryDetailsHost(viewModel.details)
     sharing?.let { ui ->
         LibrarySharingSheet(ui, remember(viewModel) { sharingActions(viewModel.sharing, onCopy = { url -> clipboard.copy(url, "") }) })
     }
@@ -149,9 +150,8 @@ fun LibraryArtifactViewerScreen(
             onRetry = viewModel::retry,
             onShowVersion = viewModel::show,
             onRestore = viewModel::restoreShown,
-            onOpenVersions = viewModel::loadVersions,
-            onCloseVersions = viewModel::closeVersions,
-            onRename = viewModel::rename,
+            onOpenVersions = viewModel.versions::open,
+            onEditDetails = viewModel::editDetails,
             onDelete = viewModel::delete,
             sharing = sharingActions(viewModel.sharing, onOpen = viewModel::openSharing, onCopy = { url -> clipboard.copy(url, "") }),
             links = LibraryPageLinkActions(
@@ -189,6 +189,8 @@ fun LibraryArtifactViewerScreen(
                 )
             },
         )
+        LibraryDetailsHost(viewModel.details)
+        LibraryVersionsHost(viewModel.versions, shown = state.version, canEdit = state.canEdit, onShow = viewModel::show)
         LiveConnectionHost(viewModel.connector, snackbar)
     }
 }
@@ -306,6 +308,30 @@ private fun rememberLiveDataActions(viewModel: LibraryArtifactViewerViewModel, o
             onDismiss = live::dismiss,
         )
     }
+}
+
+@Composable
+private fun LibraryDetailsHost(editor: LibraryDetailsEditor) {
+    val details by editor.ui.collectAsStateWithLifecycle()
+    details?.let { LibraryDetailsDialog(it, onSave = editor::save, onDismiss = editor::close) }
+}
+
+@Composable
+private fun LibraryVersionsHost(list: LibraryArtifactVersions, shown: Int?, canEdit: Boolean, onShow: (version: Int) -> Unit) {
+    val versions by list.ui.collectAsStateWithLifecycle()
+    val currentOnShow by rememberUpdatedState(onShow)
+    val actions = remember(list) {
+        LibraryVersionsActions(
+            onClose = list::close,
+            onShow = { currentOnShow(it) },
+            onLoadMore = list::loadMore,
+            onRetry = list::retry,
+            onEditNote = list::editNote,
+            onSaveNote = list::saveNote,
+            onCloseNote = list::closeNote,
+        )
+    }
+    versions?.let { LibraryVersionsSheet(it, shown, canEdit, actions) }
 }
 
 /** What a connection to a server needs from the user: its values, or its sign-in. */

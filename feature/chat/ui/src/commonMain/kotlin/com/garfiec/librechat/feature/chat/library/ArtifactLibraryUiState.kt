@@ -6,12 +6,12 @@ import androidx.compose.runtime.Immutable
 enum class LibraryTab { MINE, SHARED }
 
 /** What can be done with an artifact, in the order of its menu. */
-enum class LibraryMenuItem { COPY_LINK, SHARE, MAKE_COPY, RENAME, VIEW_CODE, ARCHIVE, UNARCHIVE, DELETE }
+enum class LibraryMenuItem { COPY_LINK, SHARE, MAKE_COPY, EDIT_DETAILS, VIEW_CODE, ARCHIVE, UNARCHIVE, DELETE }
 
 fun libraryMenu(
     canShare: Boolean,
     canCopy: Boolean,
-    canRename: Boolean,
+    canEdit: Boolean,
     canRemove: Boolean,
     archived: Boolean,
     canViewCode: Boolean = false,
@@ -20,7 +20,7 @@ fun libraryMenu(
         add(LibraryMenuItem.COPY_LINK)
         if (canShare) add(LibraryMenuItem.SHARE)
         if (canCopy) add(LibraryMenuItem.MAKE_COPY)
-        if (canRename) add(LibraryMenuItem.RENAME)
+        if (canEdit) add(LibraryMenuItem.EDIT_DETAILS)
         if (canViewCode) add(LibraryMenuItem.VIEW_CODE)
         if (canRemove) {
             add(if (archived) LibraryMenuItem.UNARCHIVE else LibraryMenuItem.ARCHIVE)
@@ -69,10 +69,8 @@ data class ArtifactLibraryUiState(
 
 /** What went wrong with an action on an artifact, worded by [LibraryNotices]. */
 enum class LibraryActionError {
-    RENAME,
     DELETE,
     RESTORE,
-    VERSIONS,
     LINK_REFUSED,
     OUTDATED,
     CONNECT,
@@ -86,9 +84,6 @@ enum class LibraryActionError {
     /** It was deleted, or is no longer the user's to see. */
     GONE,
 }
-
-@Immutable
-data class LibraryVersionRow(val number: Int, val label: String?, val fileCount: Int)
 
 @Immutable
 data class LibraryArtifactViewerUiState(
@@ -107,13 +102,12 @@ data class LibraryArtifactViewerUiState(
     val frameFailed: Boolean = false,
     /** The artifact's address on the web, set once its page asked for live data, which is answered `off` here. */
     val liveDataWebUrl: String? = null,
-    val canRename: Boolean = false,
+    val canEdit: Boolean = false,
     val canDelete: Boolean = false,
     val canRestore: Boolean = false,
     val canShare: Boolean = false,
     val canCopy: Boolean = false,
     val archived: Boolean = false,
-    val versions: List<LibraryVersionRow>? = null,
     /** A link the artifact asked to open, waiting for the user's answer. */
     val pendingLink: String? = null,
     val actionError: LibraryActionError? = null,
@@ -129,7 +123,7 @@ data class LibraryArtifactViewerUiState(
         get() = libraryMenu(
             canShare = false,
             canCopy = canCopy,
-            canRename = canRename,
+            canEdit = canEdit,
             canRemove = canDelete,
             archived = archived,
             canViewCode = version != null,

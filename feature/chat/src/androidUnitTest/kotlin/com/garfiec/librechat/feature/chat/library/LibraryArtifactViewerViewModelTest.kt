@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.library
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
@@ -22,6 +23,7 @@ import com.garfiec.librechat.core.model.exhibits.LibraryArtifactView
 import com.garfiec.librechat.core.model.exhibits.LibraryLiveCall
 import com.garfiec.librechat.core.model.exhibits.LiveCallLine
 import com.garfiec.librechat.core.model.exhibits.LiveSettings
+import com.garfiec.librechat.core.model.exhibits.UpdateLibraryArtifactRequest
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -245,25 +247,23 @@ class LibraryArtifactViewerViewModelTest {
     }
 
     @Test
-    fun `a rename that lost to another edit says so, and a second try builds on that edit`() = runTest(testDispatcher) {
-        coEvery { repository.view("a1", null) } returns Result.Success(address(3, permissions = PermissionBits.EDIT))
-        val sent = mutableListOf<Int>()
-        coEvery { repository.rename(any(), "New") } answers {
-            val from = firstArg<LibraryArtifact>()
-            sent += from.revision
-            if (from.revision == 8) Result.Success(from.copy(title = "New", revision = 9)) else Result.Error(renameConflict())
-        }
+    fun `changed details show without loading the page again, also those of someone else who was first`() = runTest(testDispatcher) {
+        val mine = address(3, permissions = PermissionBits.EDIT)
+        coEvery { repository.view("a1", null) } returns Result.Success(mine)
+        coEvery { repository.update("a1", UpdateLibraryArtifactRequest(7, title = "New")) } returns Result.Error(detailsConflict())
+        coEvery { repository.update("a1", UpdateLibraryArtifactRequest(8, title = "New")) } returns
+            Result.Success(mine.artifact.copy(title = "New", revision = 9))
         val viewModel = viewModel(null)
         advanceUntilIdle()
 
-        viewModel.rename("New")
+        viewModel.editDetails()
+        viewModel.details.ui.value!!.title.setTextAndPlaceCursorAtEnd("New")
+        viewModel.details.save()
         advanceUntilIdle()
-        assertThat(viewModel.state.value.actionError).isEqualTo(LibraryActionError.OUTDATED)
         assertThat(viewModel.state.value.title).isEqualTo("Theirs")
-        viewModel.rename("New")
+        viewModel.details.save()
         advanceUntilIdle()
 
-        assertThat(sent).containsExactly(7, 8).inOrder()
         assertThat(viewModel.state.value.title).isEqualTo("New")
         coVerify(exactly = 1) { repository.view(any(), any()) }
     }
@@ -297,12 +297,12 @@ class LibraryArtifactViewerViewModelTest {
 
     @Test
     fun `Undo is carried out while another action is under way, which stays the only other one`() = runTest(testDispatcher) {
-        val renamed = CompletableDeferred<Result<LibraryArtifact>>()
-        coEvery { repository.rename(any(), any()) } coAnswers { renamed.await() }
+        val copied = CompletableDeferred<Result<LibraryArtifactDetail>>()
+        coEvery { repository.copy(any(), any(), any()) } coAnswers { copied.await() }
         coEvery { repository.setArchived("a1", any()) } returns Result.Success(address(3).artifact)
         val viewModel = viewModel(null)
         advanceUntilIdle()
-        viewModel.rename("New")
+        viewModel.copy { it }
         advanceUntilIdle()
 
         viewModel.setArchived(false, announced = false)
@@ -311,7 +311,7 @@ class LibraryArtifactViewerViewModelTest {
         coVerify(exactly = 1) { repository.setArchived("a1", false) }
         assertThat(viewModel.state.value.busy).isTrue()
         viewModel.setArchived(true)
-        renamed.complete(Result.Success(address(3).artifact))
+        copied.complete(Result.Success(LibraryArtifactDetail(address(3).artifact)))
         advanceUntilIdle()
         coVerify(exactly = 0) { repository.setArchived("a1", true) }
         assertThat(viewModel.state.value.busy).isFalse()
@@ -372,7 +372,7 @@ class LibraryArtifactViewerViewModelTest {
         assertThat(viewModel.state.value.actionError).isNull()
     }
 
-    private fun renameConflict() = ApiException(
+    private fun detailsConflict() = ApiException(
         409,
         "Conflict",
         body = """{"error":{"code":"revision_conflict","current":{"artifact":{"_id":"r1","artifactId":"a1","title":"Theirs",""" +
@@ -432,7 +432,7 @@ class LibraryArtifactViewerViewModelTest {
 
         coEvery { repository.view("a1", 3) } returns Result.Success(address(3))
         val reader = revokeMine()
-        assertThat(reader.canRename).isFalse()
+        assertThat(reader.canEdit).isFalse()
         assertThat(reader.canShare).isFalse()
         assertThat(reader.deleted).isFalse()
 
