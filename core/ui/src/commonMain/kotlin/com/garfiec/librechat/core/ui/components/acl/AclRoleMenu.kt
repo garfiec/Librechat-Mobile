@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.AccessRole
 import com.garfiec.librechat.core.model.Principal
 import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.acl.AclEntry
@@ -113,17 +114,29 @@ private fun RoleMenuItem(accessRoleId: String, selected: Boolean?, onClick: () -
 
 /** The role a new grant takes. [inField], beside what is typed, it reads "as Viewer"; on its own row, "Viewer". */
 @Composable
-internal fun GrantRoleMenu(state: AclState.Ready, enabled: Boolean, onChange: (String) -> Unit, inField: Boolean = false) {
+internal fun GrantRoleMenu(state: AclState.Ready, enabled: Boolean, onChange: (String) -> Unit, inField: Boolean = false) =
+    RolePicker(state.grantRoleId, state.roles, enabled, onChange, inField, marksCurrent = state.changesRoles)
+
+/** [current], as a button that opens [roles]. */
+@Composable
+internal fun RolePicker(
+    current: String?,
+    roles: List<AccessRole>,
+    enabled: Boolean,
+    onChange: (String) -> Unit,
+    inField: Boolean = false,
+    marksCurrent: Boolean = true,
+) {
     var expanded by remember { mutableStateOf(false) }
-    val role = state.grantRoleId?.let { roleLabel(it) }.orEmpty()
+    val role = current?.let { roleLabel(it) }.orEmpty()
     Box {
         AdaptiveTextButton(onClick = { expanded = true }, enabled = enabled) {
             Text(if (inField) stringResource(Res.string.acl_grant_as, role) else role)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            state.roles.forEach { option ->
-                RoleMenuItem(option.accessRoleId, selected = (option.accessRoleId == state.grantRoleId).takeIf { state.changesRoles }) {
+            roles.forEach { option ->
+                RoleMenuItem(option.accessRoleId, selected = (option.accessRoleId == current).takeIf { marksCurrent }) {
                     expanded = false
                     onChange(option.accessRoleId)
                 }

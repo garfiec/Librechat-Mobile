@@ -294,6 +294,7 @@
     <string name="acl_search_label">添加用户或群组</string>
     <string name="acl_search_no_matches">没有匹配结果</string>
     <string name="acl_search_failed">无法搜索，请重试。</string>
+    <string name="acl_search_unavailable">你的角色无法搜索用户或群组。请让管理员为你的角色开启人员选择器。</string>
     <string name="acl_remove">移除 %1$s</string>
     <string name="acl_role_label">角色</string>
     <string name="acl_role_viewer">查看者</string>

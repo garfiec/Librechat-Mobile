@@ -12,9 +12,7 @@ import com.garfiec.librechat.feature.agents.AgentHandoffDisplayData
 import com.garfiec.librechat.feature.agents.AgentToolDisplayData
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
-import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersionBasis
-import com.garfiec.librechat.feature.agents.components.model.AgentVisibility
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
 import com.garfiec.librechat.feature.agents.components.model.buildAgentVersionList
 import com.garfiec.librechat.feature.agents.util.OpenApiSpecParser
@@ -200,14 +198,6 @@ internal fun AgentEditorUiState.applyAgentData(agent: Agent): AgentEditorUiState
             textOnly = agent.textOnly == true,
         ),
         advancedSettings = parseModelParameters(agent.modelParameters),
-        sharingState = AgentSharingState(
-            visibility = when {
-                agent.isPublic == true -> AgentVisibility.PUBLIC
-                agent.isCollaborative == true -> AgentVisibility.TEAM
-                else -> AgentVisibility.PRIVATE
-            },
-            isCollaborative = agent.isCollaborative ?: false,
-        ),
         supportContact = agent.parseSupportContact(),
         chainAgentIds = agent.agentIds ?: emptyList(),
         // Re-hydrate from the saved agent (server silently drops

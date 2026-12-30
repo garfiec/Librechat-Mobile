@@ -300,6 +300,7 @@
     <string name="acl_search_label">Додати людей або групи</string>
     <string name="acl_search_no_matches">Немає збігів</string>
     <string name="acl_search_failed">Не вдалося виконати пошук. Спробуйте ще раз.</string>
+    <string name="acl_search_unavailable">Ваша роль не дає змоги шукати людей чи групи. Попросіть адміністратора ввімкнути вибір людей для вашої ролі.</string>
     <string name="acl_remove">Прибрати %1$s</string>
     <string name="acl_role_label">Роль</string>
     <string name="acl_role_viewer">Читач</string>

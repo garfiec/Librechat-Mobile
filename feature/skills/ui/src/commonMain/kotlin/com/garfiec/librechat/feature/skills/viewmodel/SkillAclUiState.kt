@@ -3,10 +3,13 @@ package com.garfiec.librechat.feature.skills.viewmodel
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.AccessRole
 import com.garfiec.librechat.core.model.Principal
+import com.garfiec.librechat.core.model.ResourceType
 import com.garfiec.librechat.core.model.acl.PermissionUpdateFailure
 import com.garfiec.librechat.core.model.isListed
 import com.garfiec.librechat.core.model.isSearchablePrincipalQuery
 import com.garfiec.librechat.feature.skills.defaultSkillAccessRoleId
+
+private const val SKILL_OWNER_ROLE_ID = "${ResourceType.SKILL}_owner"
 
 @Immutable
 data class SkillAclUiState(
@@ -58,6 +61,11 @@ data class SkillAclUiState(
 
     /** Removing a grant sends no role, so it waits only for a change in flight, not for the roles. */
     val canRevoke: Boolean get() = !isUpdating
+
+    /** [principal] is the only owner: the server would let the skill end up without one. */
+    fun isLastOwner(principal: Principal): Boolean = principal.accessRoleId == SKILL_OWNER_ROLE_ID &&
+        principals.count { it.accessRoleId == SKILL_OWNER_ROLE_ID } == 1 &&
+        !(isPublic && publicAccessRoleId == SKILL_OWNER_ROLE_ID)
 
     /** The search found people, and every one of them is already on the list: not "No matches". */
     val allResultsAlreadyShared: Boolean get() = searchResults.isNotEmpty() && newSearchResults().isEmpty()

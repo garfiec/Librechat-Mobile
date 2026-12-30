@@ -22,11 +22,12 @@ sealed interface AclState {
      * @param entries the people, groups and roles with access, the owner first and locked.
      * @param isPublic the resource is open to everyone the server's policy allows.
      * @param publicRoleId the role everyone has while [isPublic].
+     * @param publicRoles what the role everyone has can be changed to; empty where it can't.
      * @param publicLocked everyone is the only owner: public access can't be turned off until
      *   someone else is one.
      * @param canSharePublic the user's role may change public access; false hides the switch.
-     * @param canSearch the user's role may search people or groups to add (the people picker);
-     *   false hides the search.
+     * @param canSearch the user may search people or groups to add (the people picker); false
+     *   hides the search.
      * @param roles the roles a new grant may take. A picker shows only when there is a choice.
      * @param changesRoles a grant's role can be changed in place; see [AclEntry.roles].
      * @param busy a change is in flight; every control holds until it lands.
@@ -41,6 +42,7 @@ sealed interface AclState {
         val grantRoleId: String?,
         val changesRoles: Boolean = false,
         val publicRoleId: String? = null,
+        val publicRoles: List<AccessRole> = emptyList(),
         val publicLocked: Boolean = false,
         val search: AclSearch = AclSearch(),
         val busy: Boolean = false,
@@ -62,12 +64,14 @@ data class AclEntry(
  * The people search. [results] leaves out whoever already has access.
  *
  * @param failed the last search request failed (shown as such, not as "no matches").
+ * @param refused the server doesn't let this user search at all, so trying again can't help.
  */
 data class AclSearch(
     val query: String = "",
     val results: List<Principal> = emptyList(),
     val searching: Boolean = false,
     val failed: Boolean = false,
+    val refused: Boolean = false,
 ) {
     /** Long enough to send; a shorter query shows nothing rather than "no matches". */
     val isSendable: Boolean get() = isSendable(query)

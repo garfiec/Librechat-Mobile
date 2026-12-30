@@ -239,17 +239,6 @@
     <string name="select_model_hint">Selecciona un modelo…</string>
     <string name="no_models_found">No se encontraron modelos</string>
 
-    <!-- Sharing section -->
-    <string name="sharing_and_permissions">Compartir y permisos</string>
-    <string name="label_visibility">Visibilidad</string>
-    <string name="label_collaborative">Colaborativo</string>
-    <string name="collaborative_description">Permitir que otros usuarios modifiquen este agente</string>
-    <string name="collaborative_managed_server_side">Los permisos de acceso se gestionan en el servidor en esta versión.</string>
-
-    <!-- Visibility labels -->
-    <string name="visibility_private">Privado</string>
-    <string name="visibility_public">Público</string>
-
     <!-- Support contact section -->
     <string name="label_support_contact">Contacto de soporte</string>
     <string name="label_name">Nombre</string>
@@ -268,27 +257,12 @@
     <string name="version_snapshot_capabilities">Capacidades</string>
     <string name="version_snapshot_tools">Herramientas</string>
     <string name="version_snapshot_empty">—</string>
-    <!-- ACL sharing (v0.8.5+) -->
+    <!-- Sharing -->
     <string name="acl_sharing_title">Compartir y acceso</string>
-    <string name="acl_add_principal">Añadir usuario o grupo</string>
-    <string name="acl_no_grants">Aún no se ha concedido acceso a nadie.</string>
     <string name="acl_public_label">Público</string>
     <string name="acl_public_description">Permitir a cualquier persona con acceso al servidor</string>
-    <string name="acl_role">Rol</string>
-    <string name="acl_revoke_principal">Revocar el acceso de %1$s</string>
-    <string name="acl_search_hint">Buscar usuarios o grupos…</string>
-    <string name="acl_search_empty">Sin coincidencias</string>
-    <string name="acl_search_failed">No se puede buscar en este momento.</string>
-    <string name="acl_search_unavailable">Tu rol no puede buscar personas ni grupos. Pide a un administrador que active el selector de personas para tu rol.</string>
-    <string name="acl_roles_failed">No se pudieron cargar los roles, así que aún no se puede añadir a nadie.</string>
-    <string name="acl_load_failed">No se pudo cargar quién tiene acceso.</string>
     <string name="acl_share_check_failed">No se pudo comprobar si puedes compartir este agente.</string>
     <string name="acl_retry">Reintentar</string>
-    <string name="acl_grant_dialog_title">Añadir usuario o grupo</string>
-    <string name="acl_principal_user">Usuario</string>
-    <string name="acl_principal_group">Grupo</string>
-    <string name="acl_principal_role">Rol</string>
-    <string name="acl_principal_unknown">Desconocido</string>
     <string name="acl_create_mode_notice">Los controles de compartir y acceso están disponibles después de guardar el agente.</string>
 
     <!-- Tool select dialog -->
@@ -366,7 +340,6 @@
     <string name="agent_category_code">Código</string>
     <string name="agent_category_misc">Varios</string>
     <string name="agent_category_roleplay">Juego de rol</string>
-    <string name="visibility_team">Equipo</string>
     <string name="agent_contact_line">Contacto: %1$s</string>
     <string name="agent_pin">Fijar en el menú de modelos</string>
     <string name="agent_unpin">Quitar del menú de modelos</string>

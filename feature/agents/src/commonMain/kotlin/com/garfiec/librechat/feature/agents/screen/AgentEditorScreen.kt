@@ -12,8 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
+import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
-import com.garfiec.librechat.feature.agents.components.AgentAclActions
 import com.garfiec.librechat.feature.agents.components.AgentAclSharingSection
 import com.garfiec.librechat.feature.agents.components.AgentAvatarPicker
 import com.garfiec.librechat.feature.agents.components.approvalResetText
@@ -196,7 +196,6 @@ fun AgentEditorScreen(
             onSupportContactChanged = viewModel::onSupportContactChanged,
             onConversationStarterAdded = viewModel::onConversationStarterAdded,
             onConversationStarterRemoved = viewModel::onConversationStarterRemoved,
-            onSharingChanged = viewModel::onSharingChanged,
             onRemoveChain = viewModel::clearChain,
             onAddHandoffEdge = viewModel::addHandoffEdge,
             onUpdateHandoffEdge = viewModel::updateHandoffEdge,
@@ -256,20 +255,25 @@ private fun AgentAclSharing(loadedAgent: Agent?) {
     LaunchedEffect(agentDbId, authorId) {
         if (agentDbId != null) aclViewModel.load(agentDbId, authorId)
     }
-    val aclState by aclViewModel.uiState.collectAsState()
+    val uiState by aclViewModel.uiState.collectAsState()
+    val access by aclViewModel.access.state.collectAsState()
     AgentAclSharingSection(
-        uiState = aclState,
-        actions = AgentAclActions(
-            onRetryShareCheck = aclViewModel::retryShareCheck,
-            onSetPublic = aclViewModel::setPublic,
-            onRetryLoad = aclViewModel::retryLoad,
-            onRevoke = aclViewModel::revoke,
-            onOpenGrantDialog = aclViewModel::openGrantDialog,
-            onSearchQueryChanged = aclViewModel::onSearchQueryChanged,
-            onRetrySearch = aclViewModel::retrySearch,
-            onRetryRoles = aclViewModel::retryRoles,
-            onGrant = aclViewModel::grant,
-            onDismissGrantDialog = aclViewModel::dismissGrantDialog,
-        ),
+        uiState = uiState,
+        access = access,
+        actions = remember(aclViewModel) {
+            AclSharingActions(
+                onPublicChange = aclViewModel::setPublic,
+                onPublicRoleChange = aclViewModel.access::setPublicRole,
+                onSearchQueryChange = aclViewModel.access::onSearchQueryChange,
+                onGrant = aclViewModel.access::grant,
+                onRevoke = aclViewModel::revoke,
+                onRoleChange = aclViewModel::setRole,
+                onGrantRoleChange = aclViewModel.access::setGrantRole,
+                onRetry = aclViewModel.access::retry,
+            )
+        },
+        onOpen = aclViewModel::open,
+        onClose = aclViewModel.access::close,
+        onRetryShareCheck = aclViewModel::retryShareCheck,
     )
 }

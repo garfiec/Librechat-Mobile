@@ -288,6 +288,7 @@
     <string name="acl_search_label">Tambahkan orang atau grup</string>
     <string name="acl_search_no_matches">Tidak ada yang cocok</string>
     <string name="acl_search_failed">Tidak dapat mencari. Coba lagi.</string>
+    <string name="acl_search_unavailable">Peran Anda tidak dapat mencari orang atau grup. Minta admin mengaktifkan pemilih orang untuk peran Anda.</string>
     <string name="acl_remove">Keluarkan %1$s</string>
     <string name="acl_role_label">Peran</string>
     <string name="acl_role_viewer">Pelihat</string>

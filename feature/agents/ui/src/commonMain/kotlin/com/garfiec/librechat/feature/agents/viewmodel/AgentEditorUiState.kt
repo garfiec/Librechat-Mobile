@@ -25,7 +25,6 @@ import com.garfiec.librechat.feature.agents.components.WebSearchKeysAction
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
-import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.components.model.AgentVersionBasis
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
@@ -168,8 +167,6 @@ data class AgentEditorUiState(
     val canUseFileSearch: Boolean = true,
     /** Whether the handoffs graph feature is supported (v0.8.5+). */
     val isHandoffsAvailable: Boolean = false,
-    /** Whether the granular ACL sharing API is supported (v0.8.5+). */
-    val isAclAvailable: Boolean = false,
     /**
      * Whether `DELETE /api/files` unlinks an agent's file before it deletes anything (v0.8.8-rc1+).
      * Below that the route deletes an owned file outright, so removing a chip would destroy the
@@ -295,14 +292,6 @@ data class AgentEditorUiState(
     val subagentShareFiles: Boolean? = null,
     val subagentGraphsEnabled: Boolean? = null,
     val subagentGraphs: JsonElement? = null,
-    // Sharing
-    val sharingState: AgentSharingState = AgentSharingState(),
-    /**
-     * Whether to show the Collaborative toggle in [AgentSharingSection]. Upstream
-     * v0.8.5 removed `isCollaborative` + `projectIds` from the agent model in favor
-     * of ACL permissions, so the toggle is hidden on v0.8.5+. See VERSION_GATES.md.
-     */
-    val showCollaborativeToggle: Boolean = true,
     // Chain (sequential multi-agent) — saved as agent_ids
     val chainAgentIds: List<String> = emptyList(),
     // Handoffs (graph edges) — saved as edges; v0.8.5+ only

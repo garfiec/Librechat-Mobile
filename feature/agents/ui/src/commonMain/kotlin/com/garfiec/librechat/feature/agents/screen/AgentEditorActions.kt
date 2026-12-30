@@ -6,7 +6,6 @@ import com.garfiec.librechat.core.model.request.FunctionTool
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
-import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
@@ -80,7 +79,6 @@ class AgentEditorActions(
     val onSupportContactChanged: (supportContact: SupportContactState) -> Unit = {},
     val onConversationStarterAdded: (starter: String) -> Unit = {},
     val onConversationStarterRemoved: (index: Int) -> Unit = {},
-    val onSharingChanged: (sharingState: AgentSharingState) -> Unit = {},
     val onRemoveChain: () -> Unit = {},
     val onAddHandoffEdge: (edge: HandoffEdge) -> Unit = {},
     val onUpdateHandoffEdge: (index: Int, edge: HandoffEdge) -> Unit = { _, _ -> },

@@ -20,7 +20,6 @@ import com.garfiec.librechat.core.model.request.FunctionTool
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
-import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.components.model.AgentVersion
 import com.garfiec.librechat.feature.agents.components.model.MarketplaceItem
 import com.garfiec.librechat.feature.agents.components.model.SupportContactState
@@ -436,12 +435,6 @@ class AgentEditorViewModel(
     fun confirmAgentFileRemoval() = filesDelegate.confirmAgentFileRemoval()
 
     fun dismissAgentFileRemoval() = filesDelegate.dismissAgentFileRemoval()
-
-    // --- Sharing ---
-
-    fun onSharingChanged(sharingState: AgentSharingState) {
-        stateHandle.update { copy(sharingState = sharingState) }
-    }
 
     // --- Skills (v0.8.6) ---
 

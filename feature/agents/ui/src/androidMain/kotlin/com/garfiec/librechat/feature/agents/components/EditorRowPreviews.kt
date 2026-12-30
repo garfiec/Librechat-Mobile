@@ -16,15 +16,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.A2aAgentOption
 import com.garfiec.librechat.core.model.ArtifactsMode
+import com.garfiec.librechat.core.model.acl.AclState
 import com.garfiec.librechat.core.model.ui.UiStyle
+import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
 import com.garfiec.librechat.feature.agents.components.model.AgentAdvancedSettings
 import com.garfiec.librechat.feature.agents.components.model.AgentArtifactsChoice
 import com.garfiec.librechat.feature.agents.components.model.AgentCapabilities
-import com.garfiec.librechat.feature.agents.components.model.AgentSharingState
 import com.garfiec.librechat.feature.agents.screen.InstructionsField
 import com.garfiec.librechat.feature.agents.screen.SelectedToolRow
+import com.garfiec.librechat.feature.agents.viewmodel.AgentAclUiState
 import com.garfiec.librechat.feature.agents.viewmodel.AgentMemoryChoice
 import com.garfiec.librechat.feature.agents.viewmodel.AgentRuntimeView
 import com.garfiec.librechat.feature.agents.viewmodel.RemoteAgentSummary
@@ -52,7 +54,6 @@ private fun EditorRowSurface(style: UiStyle, content: @Composable () -> Unit) {
 @Composable
 private fun EditorHeadersHost() {
     var instructions by remember { mutableStateOf("") }
-    var sharing by remember { mutableStateOf(AgentSharingState()) }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
         InstructionsField(value = instructions, onValueChange = { instructions = it })
         SelectedToolRow(
@@ -68,7 +69,14 @@ private fun EditorHeadersHost() {
             extendedEffortSupported = false,
         )
         AgentActionsPanel(actions = emptyList(), onSaveAction = { _, _, _ -> }, onDeleteAction = {})
-        AgentSharingSection(sharingState = sharing, onSharingChange = { sharing = it })
+        AgentAclSharingSection(
+            uiState = AgentAclUiState(canShare = true),
+            access = AclState.Closed,
+            actions = AclSharingActions.None,
+            onOpen = {},
+            onClose = {},
+            onRetryShareCheck = {},
+        )
         AgentChainSection(
             chainAgentIds = listOf("a", "b"),
             availableAgents = emptyList(),

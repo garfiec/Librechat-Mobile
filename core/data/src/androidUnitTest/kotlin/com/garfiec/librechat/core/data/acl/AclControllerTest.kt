@@ -541,7 +541,7 @@ class AclControllerTest {
     @Test
     fun `a failed search says so instead of showing no matches`() = runTest {
         serve(owner)
-        coEvery { api.searchPrincipals("be", any()) } throws ApiException(403, "Forbidden")
+        coEvery { api.searchPrincipals("be", any()) } throws ApiException(500, "Server error")
         val controller = controller()
         controller.open("link1")
         controller.awaitReady()
@@ -551,6 +551,81 @@ class AclControllerTest {
 
         assertThat(state.search.results).isEmpty()
         assertThat(state.search.searching).isFalse()
+    }
+
+    @Test
+    fun `a search the server forbids ends it until the editor opens again`() = runTest {
+        serve(owner)
+        coEvery { api.searchPrincipals(any(), any()) } throws ApiException(403, "Forbidden")
+        val controller = controller()
+        controller.open("link1")
+        controller.awaitReady()
+
+        controller.onSearchQueryChange("be")
+        val state = controller.state.first { it is AclState.Ready && it.search.refused } as AclState.Ready
+        assertThat(state.canSearch).isFalse()
+        assertThat(state.search.failed).isFalse()
+
+        controller.open("link1")
+        controller.state.first { it is AclState.Ready && it.canSearch }
+    }
+
+    // ── agents ─────────────────────────────────────────────────────────────
+
+    private fun agentRole(name: String = "USER", share: Boolean = true, sharePublic: Boolean = true) = UserRolePermissions(
+        name = name,
+        permissions = mapOf(
+            "AGENTS" to mapOf("SHARE" to share, "SHARE_GROUPS" to share, "SHARE_PUBLIC" to sharePublic),
+            "PEOPLE_PICKER" to mapOf("VIEW_USERS" to share, "VIEW_GROUPS" to share),
+        ),
+    )
+
+    private fun TestScope.agent(vararg principals: Principal, publicRole: String? = null): AclController {
+        coEvery { api.getResourceRoles("agent") } returns
+            listOf("agent_owner", "agent_editor", "agent_viewer").map { AccessRole(accessRoleId = it) }
+        coEvery { api.getResourcePermissions("agent", "a1") } returns
+            ResourcePermissions(principals = principals.toList(), public = publicRole != null, publicAccessRoleId = publicRole)
+        return AclController(AclPolicy.Agent, repository, roleRepository, backgroundScope).also { it.open("a1") }
+    }
+
+    @Test
+    fun `everyone's role on a public agent can be changed, and only with SHARE_PUBLIC`() = runTest {
+        role.value = agentRole()
+        val agentOwner = owner.copy(accessRoleId = "agent_owner")
+        val sent = mutableListOf<UpdateResourcePermissionsRequest>()
+        coEvery { api.updateResourcePermissions("agent", "a1", capture(sent)) } returns ResourcePermissions()
+        val controller = agent(agentOwner, publicRole = "agent_viewer")
+        assertThat(controller.awaitReady().publicRoles).hasSize(3)
+        controller.setPublicRole("agent_editor")
+        settle()
+        controller.awaitReady()
+        assertThat(sent.single()).isEqualTo(UpdateResourcePermissionsRequest(public = true, publicAccessRoleId = "agent_editor"))
+
+        role.value = agentRole(sharePublic = false)
+        val held = agent(agentOwner, publicRole = "agent_viewer")
+        assertThat(held.awaitReady().publicRoles).isEmpty()
+        held.setPublicRole("agent_editor")
+        settle()
+        assertThat(sent).hasSize(1)
+
+        role.value = agentRole()
+        assertThat(agent(agentOwner).awaitReady().publicRoles).isEmpty()
+    }
+
+    @Test
+    fun `an admin shares an agent with anyone, whatever the role's switches say`() = runTest {
+        role.value = agentRole(name = "ADMIN", share = false, sharePublic = false)
+        coEvery { api.searchPrincipals("de", null) } returns listOf(viewer, group)
+        val listed = viewer.copy(id = "u3", accessRoleId = "agent_viewer")
+        val controller = agent(owner.copy(accessRoleId = "agent_owner"), listed)
+
+        val state = controller.awaitReady()
+        assertThat(state.canSearch).isTrue()
+        assertThat(state.canSharePublic).isFalse()
+        assertThat(state.entries.last().roles).hasSize(3)
+        controller.onSearchQueryChange("de")
+        val found = controller.state.first { it is AclState.Ready && it.search.results.isNotEmpty() } as AclState.Ready
+        assertThat(found.search.results).containsExactly(viewer, group)
     }
 
     @Test

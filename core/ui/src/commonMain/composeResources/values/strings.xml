@@ -338,6 +338,7 @@
     <string name="acl_search_label">Add people or groups</string>
     <string name="acl_search_no_matches">No matches</string>
     <string name="acl_search_failed">Couldn't search. Try again.</string>
+    <string name="acl_search_unavailable">Your role can't search for people or groups. Ask an admin to turn on the people picker for your role.</string>
     <string name="acl_remove">Remove %1$s</string>
     <string name="acl_role_label">Role</string>
     <string name="acl_role_viewer">Viewer</string>

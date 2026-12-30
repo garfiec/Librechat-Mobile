@@ -221,7 +221,7 @@ class AgentEditorUnsavedChangesTest {
     @Test
     fun `server gates arriving after load are not edits`() {
         val state = loaded().copy(
-            showCollaborativeToggle = false,
+            isHandoffsAvailable = true,
             dropParamsMap = mapOf("agents" to JsonPrimitive("temperature")),
         )
 

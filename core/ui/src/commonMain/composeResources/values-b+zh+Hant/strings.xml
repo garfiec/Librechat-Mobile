@@ -288,6 +288,7 @@
     <string name="acl_search_label">新增使用者或群組</string>
     <string name="acl_search_no_matches">沒有相符結果</string>
     <string name="acl_search_failed">無法搜尋。請再試一次。</string>
+    <string name="acl_search_unavailable">您的角色無法搜尋使用者或群組。請管理員為您的角色開啟人員選擇器。</string>
     <string name="acl_remove">移除 %1$s</string>
     <string name="acl_role_label">角色</string>
     <string name="acl_role_viewer">檢視者</string>

@@ -296,6 +296,7 @@
     <string name="acl_search_label">Pridėti žmonių ar grupių</string>
     <string name="acl_search_no_matches">Atitikmenų nėra</string>
     <string name="acl_search_failed">Nepavyko atlikti paieškos. Bandykite dar kartą.</string>
+    <string name="acl_search_unavailable">Jūsų vaidmuo neleidžia ieškoti žmonių ar grupių. Paprašykite administratoriaus įjungti šią parinktį jūsų vaidmeniui.</string>
     <string name="acl_remove">Pašalinti: %1$s</string>
     <string name="acl_role_label">Vaidmuo</string>
     <string name="acl_role_viewer">Stebėtojas</string>

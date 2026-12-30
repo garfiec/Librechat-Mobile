@@ -54,7 +54,6 @@ import com.garfiec.librechat.feature.agents.components.AgentHandoffsSection
 import com.garfiec.librechat.feature.agents.components.AgentMemorySection
 import com.garfiec.librechat.feature.agents.components.AgentModelPicker
 import com.garfiec.librechat.feature.agents.components.AgentRuntimeSection
-import com.garfiec.librechat.feature.agents.components.AgentSharingSection
 import com.garfiec.librechat.feature.agents.components.AgentSkillsSection
 import com.garfiec.librechat.feature.agents.components.AgentSubagentsSection
 import com.garfiec.librechat.feature.agents.components.AgentSupportContactSection
@@ -333,30 +332,15 @@ internal fun AgentEditorForm(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Sharing & Permissions:
-        // v0.8.5+ servers expose a granular ACL surface; older servers keep the
-        // legacy Private / Team / Public + Collaborative toggle.
-        // The ACL section is only meaningful for an existing agent (the API
-        // operates on a specific agentId). In create-mode on v0.8.5+ we show
-        // a notice instead of the legacy Private/Team/Public toggle — which
-        // would silently no-op since v0.8.5+ dropped the projects/isCollaborative
-        // model the toggle wrote to.
-        when {
-            uiState.isAclAvailable && uiState.agentId != null -> aclSection()
-            uiState.isAclAvailable && uiState.agentId == null -> {
-                Text(
-                    text = stringResource(Res.string.acl_create_mode_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            else -> {
-                AgentSharingSection(
-                    sharingState = uiState.sharingState,
-                    onSharingChange = actions.onSharingChanged,
-                    showCollaborativeToggle = uiState.showCollaborativeToggle,
-                )
-            }
+        // The permissions routes work on a saved agent's id.
+        if (uiState.agentId != null) {
+            aclSection()
+        } else {
+            Text(
+                text = stringResource(Res.string.acl_create_mode_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))

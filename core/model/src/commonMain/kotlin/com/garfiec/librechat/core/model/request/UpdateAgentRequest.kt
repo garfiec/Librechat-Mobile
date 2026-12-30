@@ -28,8 +28,6 @@ data class UpdateAgentRequest(
     val category: String? = null,
     val tools: List<String>? = null,
     @SerialName("conversation_starters") val conversationStarters: List<String>? = null,
-    val isPublic: Boolean? = null,
-    val isCollaborative: Boolean? = null,
     @SerialName("projectIds") val projectIds: List<String>? = null,
     @SerialName("support_contact") val supportContact: SupportContact? = null,
     @SerialName("tool_options") val toolOptions: JsonObject? = null,

@@ -302,6 +302,7 @@
     <string name="acl_search_label">Añadir personas o grupos</string>
     <string name="acl_search_no_matches">Sin resultados</string>
     <string name="acl_search_failed">No se pudo buscar. Inténtalo de nuevo.</string>
+    <string name="acl_search_unavailable">Tu rol no puede buscar personas ni grupos. Pide a un administrador que active el selector de personas para tu rol.</string>
     <string name="acl_remove">Quitar a %1$s</string>
     <string name="acl_role_label">Rol</string>
     <string name="acl_role_viewer">Lector</string>

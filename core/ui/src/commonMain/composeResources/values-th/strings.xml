@@ -288,6 +288,7 @@
     <string name="acl_search_label">เพิ่มบุคคลหรือกลุ่ม</string>
     <string name="acl_search_no_matches">ไม่พบรายการที่ตรงกัน</string>
     <string name="acl_search_failed">ไม่สามารถค้นหาได้ โปรดลองอีกครั้ง</string>
+    <string name="acl_search_unavailable">บทบาทของคุณค้นหาบุคคลหรือกลุ่มไม่ได้ โปรดขอให้ผู้ดูแลระบบเปิดเครื่องมือเลือกบุคคลสำหรับบทบาทของคุณ</string>
     <string name="acl_remove">นำ %1$s ออก</string>
     <string name="acl_role_label">บทบาท</string>
     <string name="acl_role_viewer">ผู้ดู</string>
