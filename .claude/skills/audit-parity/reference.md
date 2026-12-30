@@ -14,9 +14,9 @@ Each area of the app (or one feature, when the user names one) is audited agains
    recovers.
 
 The findings are **bugs and gaps in what we already ship**. A feature we don't have at all is a
-`missing-feature` finding: give the title and the reference's `path:line` in `theirs`, keep
-`trigger` and `evidence` to a line, and don't investigate further. Missing features are listed,
-not verified.
+`missing-feature` finding, one per thing the user can't do. Only the parity finder and the critic
+report them: give the title and the reference's `path:line` in `theirs`, and keep `trigger` and
+`evidence` to a line. They skip the verifiers; the features agent works out what each one needs.
 
 **Scope is a starting point, not a fence.** Follow calls wherever they lead. Report a defect that
 belongs to another area only when it is central to yours; that area's own audit will find the
@@ -123,7 +123,8 @@ Things that exist in our code and don't work:
 - Admin-only routes (`admin/*`) unless our app calls them.
 - Features listed in `.claude/skills/sync-upstream/reference/upstream-backend-gaps.md` (no working
   backend).
-- Deliberate divergences recorded in the repo's `CLAUDE.md` files. Ones recorded only in `known.md`
+- Deliberate divergences recorded in the repo's `CLAUDE.md` files or in the code's own comments.
+  Ones recorded only in `known.md`
   are triage's to mark. If you suspect a difference is deliberate but can't find it recorded,
   report it with `maybe_intentional: true`.
 - Hypotheticals with no trigger ("could race if…" with no path to the race).
@@ -146,7 +147,13 @@ stands alone.
 - Trace the path end to end, including callers and the other platform's source set.
 - For server claims, read the handler and middleware at the pin yourself. A third-party reference
   client (`--ref <path>`) is read from its own working tree.
-- Correct line numbers, severity, trigger and kind where they're wrong.
+- A difference recorded as deliberate, in a `CLAUDE.md` or in the code's own comments, is refuted.
+- A trigger that can't happen refutes the finding. Correct the trigger only when users reach the same
+  defect as easily another way; mention a rarer path in the reason instead of confirming it.
+- Correct line numbers, severity, trigger and kind where they're wrong, and return only those
+  fields.
+- With several findings to check, open the cited lines of each. Don't pass one because the others
+  held up.
 
 ## Ticket format
 
@@ -176,6 +183,10 @@ Bullets: the change, edge cases, and the test that pins it.
 Related things out of scope. How it was found only if it matters ("found by reading the code,
 not reproduced on a device").
 ```
+
+A feature ticket keeps Summary and Notes, and replaces the middle with **What the user can do** (one
+bullet per action), **Server** (endpoints, gates, minimum version) and **Build on** (what we already
+have, `path:line`).
 
 When `--ref` is a third-party client, never mention it in a ticket. Describe the bug from our
 code and the server alone. The upstream web client may be cited.

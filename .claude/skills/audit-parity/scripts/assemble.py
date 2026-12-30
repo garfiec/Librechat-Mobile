@@ -6,7 +6,8 @@ Usage: assemble.py <run dir>
 Reads every $RUN/result-*.json (each batch's workflow return, saved by the lead), the
 per-area $RUN/areas/<id>/findings.json files written by triage, and the unmerged findings of
 any area whose triage failed. Applies the last batch's cross-area merge groups and rank order,
-numbers the findings F1, F2, ... and writes $RUN/findings.json. If report.md is missing (the
+numbers the findings F1, F2, ... and writes $RUN/findings.json. Collects the per-area
+features.json files into $RUN/features.json. If report.md is missing (the
 report agent failed), writes a plain fallback report. Prints the post-merge totals.
 """
 import glob, json, os, sys
@@ -56,6 +57,17 @@ def main(run):
     for n, fid in enumerate(order + rest, 1):
         final.append(dict(out[fid], fid=f"F{n}", source_id=fid))
     json.dump(final, open(os.path.join(run, "findings.json"), "w"), indent=1)
+
+    features = [f for p in sorted(glob.glob(os.path.join(run, "areas", "*", "features.json"))) for f in json.load(open(p))]
+    # A lead without an id was never specified: keep its title so it still gets a ticket.
+    titles = [l for r in results for l in r.get("leads", []) if not l.get("id")]
+    features += titles
+    json.dump(features, open(os.path.join(run, "features.json"), "w"), indent=1)
+    indexed = {i["id"] for r in results for i in r.get("leads", []) if i.get("id")}
+    lost = sorted(indexed - {f.get("id") for f in features})
+    if lost:
+        print(f"warning: {len(lost)} indexed features have no full record: {', '.join(lost)}")
+    print(f"missing features: {len(features)}" + (f", {len(titles)} of them titles only" if titles else ""))
 
     totals = {
         "findings": len(final),
