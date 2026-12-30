@@ -1581,6 +1581,12 @@
     <string name="library_error_copy_limit">このサーバーで持てるアーティファクトの上限に達しています。1 つ削除して空きを作ってください。</string>
     <string name="library_error_copy_denied">あなたのアカウントではアーティファクトを作成できません。</string>
     <string name="library_error_copy_blocked">このサーバーのコンテンツルールでは、このコピーは許可されていません。</string>
+    <string name="library_view_code">コードを表示</string>
+    <string name="library_code_choose">ファイルを選択</string>
+    <string name="library_code_not_text">%1$s はテキストではありません</string>
+    <string name="library_code_too_large">%1$s は大きすぎて表示できません</string>
+    <string name="library_code_load_failed">このファイルを読み込めませんでした</string>
+    <string name="library_code_copy_failed">このファイルは長すぎてコピーできません。代わりに保存してください。</string>
     <string name="live_line_off">ライブデータはオフです。</string>
     <string name="live_line_foreign">現在は別のアカウントでサインインしています。このアーティファクトをもう一度開いてください。</string>
     <string name="live_line_checking">この端末でライブデータを表示できるか確認中</string>

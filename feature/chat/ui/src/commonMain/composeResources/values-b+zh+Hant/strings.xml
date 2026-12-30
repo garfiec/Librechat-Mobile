@@ -1489,6 +1489,12 @@
     <string name="library_error_copy_limit">您的成品數量已達此伺服器的上限。請刪除一個以騰出空間。</string>
     <string name="library_error_copy_denied">您的帳號無法建立成品。</string>
     <string name="library_error_copy_blocked">此伺服器的內容規則不允許建立此副本。</string>
+    <string name="library_view_code">檢視程式碼</string>
+    <string name="library_code_choose">選擇檔案</string>
+    <string name="library_code_not_text">%1$s 不是文字檔</string>
+    <string name="library_code_too_large">%1$s 太大，無法顯示</string>
+    <string name="library_code_load_failed">無法載入此檔案</string>
+    <string name="library_code_copy_failed">此檔案太長，無法複製。請改為儲存。</string>
     <string name="live_line_off">即時資料已關閉。</string>
     <string name="live_line_foreign">現在登入的是另一個帳號。請重新開啟此成品。</string>
     <string name="live_line_checking">正在檢查此裝置能否顯示即時資料</string>

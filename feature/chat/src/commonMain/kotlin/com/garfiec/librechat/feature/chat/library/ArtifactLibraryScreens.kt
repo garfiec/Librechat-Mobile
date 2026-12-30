@@ -106,6 +106,7 @@ fun LibraryArtifactViewerScreen(
     version: Int?,
     onBack: () -> Unit,
     onOpen: (artifactId: String) -> Unit,
+    onOpenCode: (artifactId: String, version: Int) -> Unit,
     /** Ends this session and opens the sign-in for the same account, whose provider renews its sign-in. */
     onSignInAgain: () -> Unit,
     modifier: Modifier = Modifier,
@@ -121,6 +122,7 @@ fun LibraryArtifactViewerScreen(
     val scope = rememberCoroutineScope()
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnOpen by rememberUpdatedState(onOpen)
+    val currentOnOpenCode by rememberUpdatedState(onOpenCode)
 
     DisposableEffect(viewModel) {
         viewModel.setVisible(true)
@@ -161,6 +163,7 @@ fun LibraryArtifactViewerScreen(
                 onCopyLink = { scope.launch { copyLink(clipboard, snackbar, viewModel.link) } },
                 onMakeCopy = { viewModel.copy(::copyTitle) },
                 onSetArchived = { viewModel.setArchived(it) },
+                onViewCode = { viewModel.state.value.version?.let { currentOnOpenCode(artifactId, it) } },
             ),
         )
     }

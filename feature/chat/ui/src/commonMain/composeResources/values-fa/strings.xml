@@ -1524,6 +1524,12 @@
     <string name="library_error_copy_limit">به حداکثر تعداد آرتیفکت مجاز در این سرور رسیده‌اید. یکی را حذف کنید تا جا باز شود.</string>
     <string name="library_error_copy_denied">حساب شما نمی‌تواند آرتیفکت ایجاد کند.</string>
     <string name="library_error_copy_blocked">قوانین محتوای این سرور اجازه این کپی را نمی‌دهد.</string>
+    <string name="library_view_code">مشاهده کد</string>
+    <string name="library_code_choose">انتخاب فایل</string>
+    <string name="library_code_not_text">%1$s متن نیست</string>
+    <string name="library_code_too_large">%1$s برای نمایش بیش از حد بزرگ است</string>
+    <string name="library_code_load_failed">بارگیری این فایل ممکن نشد</string>
+    <string name="library_code_copy_failed">این فایل برای کپی بیش از حد طولانی است. به جای آن ذخیره‌اش کنید.</string>
     <string name="live_line_off">داده زنده خاموش است.</string>
     <string name="live_line_foreign">اکنون حساب دیگری وارد شده است. این آرتیفکت را دوباره باز کنید.</string>
     <string name="live_line_checking">در حال بررسی اینکه آیا این دستگاه می‌تواند داده زنده نشان دهد</string>

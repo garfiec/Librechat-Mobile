@@ -167,6 +167,7 @@ fun FileActionsMenu(
     busy: Boolean = false,
     enabled: Boolean = true,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    icon: ImageVector = Icons.Default.MoreVert,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
@@ -175,17 +176,17 @@ fun FileActionsMenu(
                 AdaptiveCircularProgressIndicator(modifier = Modifier.size(20.dp), color = tint, strokeWidth = 2.dp)
             } else {
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
+                    imageVector = icon,
                     contentDescription = stringResource(Res.string.cd_file_actions),
                     tint = tint,
                 )
             }
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            FILE_ACTIONS.forEach { (action, icon, label) ->
+            FILE_ACTIONS.forEach { (action, actionIcon, label) ->
                 AdaptiveDropdownMenuItem(
                     text = { Text(stringResource(label)) },
-                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    leadingIcon = { Icon(actionIcon, contentDescription = null) },
                     onClick = {
                         expanded = false
                         onAction(action)

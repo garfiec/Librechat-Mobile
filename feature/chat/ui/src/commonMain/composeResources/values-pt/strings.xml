@@ -1639,6 +1639,12 @@
     <string name="library_error_copy_limit">Você já tem o número máximo de artefatos permitido neste servidor. Exclua um para abrir espaço.</string>
     <string name="library_error_copy_denied">Sua conta não pode criar artefatos.</string>
     <string name="library_error_copy_blocked">As regras de conteúdo deste servidor não permitem esta cópia.</string>
+    <string name="library_view_code">Ver código</string>
+    <string name="library_code_choose">Escolher um arquivo</string>
+    <string name="library_code_not_text">%1$s não é texto</string>
+    <string name="library_code_too_large">%1$s é grande demais para ser exibido</string>
+    <string name="library_code_load_failed">Não foi possível carregar este arquivo</string>
+    <string name="library_code_copy_failed">Este arquivo é longo demais para copiar. Salve-o em vez disso.</string>
     <string name="live_line_off">Os dados ao vivo estão desativados.</string>
     <string name="live_line_foreign">Outra conta está conectada agora. Abra este artefato novamente.</string>
     <string name="live_line_checking">Verificando se este dispositivo pode exibir dados ao vivo</string>

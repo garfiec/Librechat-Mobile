@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.ui.media
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -59,7 +60,9 @@ actual fun rememberOpenFileIn(): (bytes: ByteArray, filename: String, mime: Stri
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     // The chooser says so itself when no app can open the type.
-                    context.startActivity(Intent.createChooser(view, null))
+                    context.startActivity(
+                        Intent.createChooser(view, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, ownActivitiesFor(context, view)),
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -69,6 +72,12 @@ actual fun rememberOpenFileIn(): (bytes: ByteArray, filename: String, mime: Stri
         }
     }
 }
+
+/** This app opens files too, as attachments to a new chat, which is no way to look at one from inside it. */
+private fun ownActivitiesFor(context: Context, intent: Intent): Array<ComponentName> =
+    context.packageManager.queryIntentActivities(Intent(intent).setPackage(context.packageName), 0)
+        .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+        .toTypedArray()
 
 @Composable
 actual fun rememberViewFile(): (bytes: ByteArray, filename: String, mime: String?) -> Unit = rememberOpenFileIn()

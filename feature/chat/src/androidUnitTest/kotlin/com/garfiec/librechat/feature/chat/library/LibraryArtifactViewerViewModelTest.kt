@@ -297,13 +297,13 @@ class LibraryArtifactViewerViewModelTest {
         val manager = viewModel(null)
         advanceUntilIdle()
         assertThat(manager.state.value.menu).containsExactly(
-            LibraryMenuItem.COPY_LINK, LibraryMenuItem.ARCHIVE, LibraryMenuItem.DELETE,
+            LibraryMenuItem.COPY_LINK, LibraryMenuItem.VIEW_CODE, LibraryMenuItem.ARCHIVE, LibraryMenuItem.DELETE,
         ).inOrder()
 
         coEvery { repository.get("a1") } returns Result.Success(read.copy(artifact = address(3).artifact))
         val reader = viewModel(null)
         advanceUntilIdle()
-        assertThat(reader.state.value.menu).containsExactly(LibraryMenuItem.COPY_LINK)
+        assertThat(reader.state.value.menu).containsExactly(LibraryMenuItem.COPY_LINK, LibraryMenuItem.VIEW_CODE)
     }
 
     @Test

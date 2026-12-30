@@ -36,6 +36,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.artifactHome
 import com.garfiec.librechat.feature.chat.components.artifact.rememberAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.rememberAttachmentFileActions
 import com.garfiec.librechat.feature.chat.library.ArtifactLibraryScreen
+import com.garfiec.librechat.feature.chat.library.LibraryArtifactCodeScreen
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerScreen
 import com.garfiec.librechat.feature.chat.library.SharedArtifactScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorScreen
@@ -140,6 +141,9 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 
 /** One library artifact at [version], or its newest when null. */
 @Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
+
+/** The source files of [version] of a library artifact. */
+@Serializable data class LibraryArtifactCode(val artifactId: String, val version: Int) : ChatRoute
 
 /**
  * The in-app viewer for one of the ACTIVE account's shared links, by [shareId]. A link on another
@@ -320,8 +324,14 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
             version = key.version,
             onBack = { onRemove(key) },
             onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) },
+            onOpenCode = { id, version -> onNavigate(LibraryArtifactCode(id, version)) },
             onSignInAgain = onSignInAgain,
         )
+    }
+    entry<LibraryArtifactCode> { key ->
+        ProvideFileNotice {
+            LibraryArtifactCodeScreen(artifactId = key.artifactId, version = key.version, onBack = { onRemove(key) })
+        }
     }
 }
 
@@ -502,5 +512,6 @@ val chatSerializersModule = SerializersModule {
         subclass(ArtifactLibrary::class, ArtifactLibrary.serializer())
         subclass(ArtifactArchive::class, ArtifactArchive.serializer())
         subclass(LibraryArtifactViewer::class, LibraryArtifactViewer.serializer())
+        subclass(LibraryArtifactCode::class, LibraryArtifactCode.serializer())
     }
 }

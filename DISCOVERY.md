@@ -2694,8 +2694,10 @@ none (route files only gained middleware: limiters, checkBan, configMiddleware)
                                                 rename, archive (scope=all&archived=true lists the
                                                 archive; undo by unarchive) and delete by the
                                                 caller's bits, archive and delete also for who
-                                                manages artifacts. Not built: create, editing,
-                                                draft previews, the 8 s silence timeout
+                                                manages artifacts. The viewer's View code shows a
+                                                version's source files (versions/:n and
+                                                versions/:n/files/*path) with copy and save. Not
+                                                built: create, editing, draft previews, the 8 s silence timeout
                                                 report, and live auto-open of a version a run saves)
 POST /api/artifacts/embeds {ticket}             artifacts inside artifacts (0.9.0-rc1, BUILT): what a
                                                 place in a page shows, {isShown, title, url, scope,

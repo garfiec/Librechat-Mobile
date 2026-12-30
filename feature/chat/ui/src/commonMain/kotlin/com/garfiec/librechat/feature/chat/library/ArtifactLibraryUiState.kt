@@ -6,14 +6,22 @@ import androidx.compose.runtime.Immutable
 enum class LibraryTab { MINE, SHARED }
 
 /** What can be done with an artifact, in the order of its menu. */
-enum class LibraryMenuItem { COPY_LINK, SHARE, MAKE_COPY, RENAME, ARCHIVE, UNARCHIVE, DELETE }
+enum class LibraryMenuItem { COPY_LINK, SHARE, MAKE_COPY, RENAME, VIEW_CODE, ARCHIVE, UNARCHIVE, DELETE }
 
-fun libraryMenu(canShare: Boolean, canCopy: Boolean, canRename: Boolean, canRemove: Boolean, archived: Boolean): List<LibraryMenuItem> =
+fun libraryMenu(
+    canShare: Boolean,
+    canCopy: Boolean,
+    canRename: Boolean,
+    canRemove: Boolean,
+    archived: Boolean,
+    canViewCode: Boolean = false,
+): List<LibraryMenuItem> =
     buildList {
         add(LibraryMenuItem.COPY_LINK)
         if (canShare) add(LibraryMenuItem.SHARE)
         if (canCopy) add(LibraryMenuItem.MAKE_COPY)
         if (canRename) add(LibraryMenuItem.RENAME)
+        if (canViewCode) add(LibraryMenuItem.VIEW_CODE)
         if (canRemove) {
             add(if (archived) LibraryMenuItem.UNARCHIVE else LibraryMenuItem.ARCHIVE)
             add(LibraryMenuItem.DELETE)
@@ -118,5 +126,12 @@ data class LibraryArtifactViewerUiState(
 
     /** Share has a button of its own. */
     val menu: List<LibraryMenuItem>
-        get() = libraryMenu(canShare = false, canCopy = canCopy, canRename = canRename, canRemove = canDelete, archived = archived)
+        get() = libraryMenu(
+            canShare = false,
+            canCopy = canCopy,
+            canRename = canRename,
+            canRemove = canDelete,
+            archived = archived,
+            canViewCode = version != null,
+        )
 }

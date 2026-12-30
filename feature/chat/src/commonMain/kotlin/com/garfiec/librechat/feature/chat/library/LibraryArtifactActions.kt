@@ -14,6 +14,8 @@ import kotlin.uuid.Uuid
 /** Codes of a refused request that a screen acts on. */
 internal object LibraryRefusal {
     const val NOT_FOUND = "not_found"
+    const val VERSION_NOT_FOUND = "version_not_found"
+    const val FORBIDDEN = "forbidden"
     const val REVISION_CONFLICT = "revision_conflict"
     const val VERSION_CONFLICT = "version_conflict"
     const val ARTIFACT_LIMIT = "artifact_limit"

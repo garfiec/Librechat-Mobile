@@ -1581,6 +1581,12 @@
     <string name="library_error_copy_limit">你的 Artifact 数量已达此服务器的上限。请删除一个以腾出空间。</string>
     <string name="library_error_copy_denied">你的账号无法创建 Artifact。</string>
     <string name="library_error_copy_blocked">此服务器的内容规则不允许创建此副本。</string>
+    <string name="library_view_code">查看代码</string>
+    <string name="library_code_choose">选择文件</string>
+    <string name="library_code_not_text">%1$s 不是文本</string>
+    <string name="library_code_too_large">%1$s 太大，无法显示</string>
+    <string name="library_code_load_failed">无法加载此文件</string>
+    <string name="library_code_copy_failed">此文件太长，无法复制。请改为保存。</string>
     <string name="live_line_off">实时数据已关闭。</string>
     <string name="live_line_foreign">现在登录的是另一个账号。请重新打开此 Artifact。</string>
     <string name="live_line_checking">正在检查此设备能否显示实时数据</string>

@@ -56,6 +56,32 @@ class ArtifactsApiTest {
     }
 
     @Test
+    fun `a file's address keeps the slashes of its path and encodes everything else`() = runTest {
+        val paths = mapOf(
+            "css/site.css" to "css/site.css",
+            "a b/100%/ü#?.js" to "a%20b/100%25/%C3%BC%23%3F.js",
+            "a%2Fb/..c" to "a%252Fb/..c",
+        )
+        for ((path, encoded) in paths) {
+            requests.clear()
+
+            val bytes = api("body").file("a1", 3, path)
+
+            assertThat(requests.single().url.encodedPath).isEqualTo("/api/artifacts/a1/versions/3/files/$encoded")
+            assertThat(requests.single().url.encodedQuery).isEmpty()
+            assertThat(bytes.decodeToString()).isEqualTo("body")
+        }
+    }
+
+    @Test
+    fun `a path that would leave the version's files is never asked for`() = runTest {
+        for (path in listOf("../../../user", "a/../../b", "./a", "/etc/hosts", "a//b", "a/", "", "a\\..\\b")) {
+            assertThat(runCatching { api("body").file("a1", 3, path) }.isFailure).isTrue()
+        }
+        assertThat(requests).isEmpty()
+    }
+
+    @Test
     fun `hidden places are read from the version's embeds`() = runTest {
         val hidden = api("""{"places":[{"name":"sales","reason":"no_link"}]}""").hiddenPlaces("a1", "live")
 

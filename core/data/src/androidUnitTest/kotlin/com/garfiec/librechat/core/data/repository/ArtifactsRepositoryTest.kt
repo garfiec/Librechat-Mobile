@@ -1,5 +1,9 @@
 package com.garfiec.librechat.core.data.repository
 
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
+import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.exhibits.CopyLibraryArtifactRequest
@@ -28,6 +32,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.io.IOException
 
 class ArtifactsRepositoryTest {
     private val api = mockk<ArtifactsApi> {
@@ -148,5 +153,26 @@ class ArtifactsRepositoryTest {
         assertThat(repository().liveData.first()).isFalse()
         config.value = StartupConfig(exhibitsEnabled = true, exhibitsLive = LiveSettings())
         assertThat(repository().liveData.first()).isTrue()
+    }
+
+    @Test
+    fun `a file that failed to load says how, and its address stays out of the log`() = runTest {
+        val logged = mutableListOf<String>()
+        val writer = object : LogWriter() {
+            override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
+                logged += "$message ${throwable?.message}"
+            }
+        }
+        coEvery { api.file("a1", 2, "plans/merger.md") } throws IOException("https://x/files/plans/merger.md timed out")
+        Logger.addLogWriter(writer)
+
+        val result = try {
+            repository().file(ArtifactVersionRef("a1", 2), "plans/merger.md")
+        } finally {
+            Logger.setLogWriters(Logger.config.logWriterList - writer)
+        }
+
+        assertThat((result as Result.Error).exception).isInstanceOf(IOException::class.java)
+        assertThat(logged.filter { "merger" in it }).isEmpty()
     }
 }

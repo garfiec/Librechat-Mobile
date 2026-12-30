@@ -1616,6 +1616,12 @@
     <string name="library_error_copy_limit">Du hast so viele Artefakte, wie dieser Server erlaubt. Lösche eines, um Platz zu schaffen.</string>
     <string name="library_error_copy_denied">Dein Konto kann keine Artefakte erstellen.</string>
     <string name="library_error_copy_blocked">Die Inhaltsregeln dieses Servers erlauben diese Kopie nicht.</string>
+    <string name="library_view_code">Code anzeigen</string>
+    <string name="library_code_choose">Datei auswählen</string>
+    <string name="library_code_not_text">%1$s ist kein Text</string>
+    <string name="library_code_too_large">%1$s ist zu groß zum Anzeigen</string>
+    <string name="library_code_load_failed">Diese Datei konnte nicht geladen werden</string>
+    <string name="library_code_copy_failed">Diese Datei ist zu lang zum Kopieren. Speichere sie stattdessen.</string>
     <string name="live_line_off">Live-Daten sind ausgeschaltet.</string>
     <string name="live_line_foreign">Jetzt ist ein anderes Konto angemeldet. Öffne dieses Artefakt erneut.</string>
     <string name="live_line_checking">Es wird geprüft, ob dieses Gerät Live-Daten anzeigen kann</string>

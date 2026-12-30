@@ -1594,6 +1594,12 @@
     <string name="library_error_copy_limit">Masz tyle artefaktów, na ile pozwala ten serwer. Usuń jeden, aby zrobić miejsce.</string>
     <string name="library_error_copy_denied">Twoje konto nie może tworzyć artefaktów.</string>
     <string name="library_error_copy_blocked">Reguły treści tego serwera nie pozwalają na tę kopię.</string>
+    <string name="library_view_code">Zobacz kod</string>
+    <string name="library_code_choose">Wybierz plik</string>
+    <string name="library_code_not_text">%1$s to nie tekst</string>
+    <string name="library_code_too_large">Plik %1$s jest za duży, aby go pokazać</string>
+    <string name="library_code_load_failed">Nie udało się wczytać tego pliku</string>
+    <string name="library_code_copy_failed">Ten plik jest za długi, aby go skopiować. Zapisz go zamiast tego.</string>
     <string name="live_line_off">Dane na żywo są wyłączone.</string>
     <string name="live_line_foreign">Zalogowano teraz inne konto. Otwórz ten artefakt ponownie.</string>
     <string name="live_line_checking">Sprawdzanie, czy to urządzenie może pokazywać dane na żywo</string>

@@ -8,6 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class CodeBlockTest {
 
@@ -47,7 +49,40 @@ class CodeBlockTest {
         assertEquals(listOf(value), highlighted.stringSpans())
     }
 
+    @Test
+    fun a_very_long_rust_number_is_one_number() {
+        val number = "1" + "_000".repeat(LONG)
+        assertEquals(listOf(number), highlight("let x = $number;", "rust").spansOf(TokenKind.NUMBER))
+    }
+
+    @Test
+    fun a_file_of_blank_lines_highlights_promptly_in_every_language() {
+        val blank = "\n".repeat(130_000)
+        for (language in LANGUAGES) {
+            val took = measureTime { assertEquals(blank, highlight(blank, language).text, language) }
+            assertTrue(took < 5.seconds, "$language took $took")
+        }
+    }
+
     // --- ordinary code ---
+
+    @Test
+    fun rust_numbers_keep_their_separators_and_suffix() {
+        val rust = "let a = 1_000_000u64 + 2.5f32 + 7; let b_1 = 3x;"
+        assertEquals(listOf("1_000_000u64", "2.5f32", "7"), highlight(rust, "rust").spansOf(TokenKind.NUMBER))
+    }
+
+    @Test
+    fun yaml_and_toml_keys_are_coloured_with_their_indent() {
+        assertEquals(
+            listOf("name", "  on-call", "\tx.y"),
+            highlight("name: a\n\n  on-call : b\n\tx.y: 1\nword\n", "yaml").spansOf(TokenKind.CONSTANT),
+        )
+        assertEquals(
+            listOf("name", "  a.b"),
+            highlight("name = \"a\"\n\n  a.b= 1\n", "toml").spansOf(TokenKind.CONSTANT),
+        )
+    }
 
     @Test
     fun strings_with_escapes_end_at_their_closing_quote() {

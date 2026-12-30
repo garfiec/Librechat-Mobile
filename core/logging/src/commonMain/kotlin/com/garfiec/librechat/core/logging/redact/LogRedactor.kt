@@ -47,6 +47,8 @@ class LogRedactor(private val salt: String = DEFAULT_SALT) {
         out = objectIdRegex.replace(out) { m -> "id:" + hash8(m.value) }
         // A share link's id is all it takes to open it.
         out = shareIdRegex.replace(out) { m -> m.groupValues[1] + "id:" + hash8(m.groupValues[2]) }
+        // The files of an artifact have the names the user or a colleague gave them.
+        out = artifactFileRegex.replace(out) { m -> m.groupValues[1] + "path:" + hash8(m.groupValues[2]) }
         // url: drop the scheme/`://` so `https?://` no longer matches; keep path (diagnostically useful).
         out = urlRegex.replace(out) { m -> "url:" + hash8(m.groupValues[1] + m.groupValues[2]) + m.groupValues[3] }
         // Transport errors name the host without a scheme ("Failed to connect to /10.0.2.2:3080"),
@@ -150,6 +152,8 @@ class LogRedactor(private val salt: String = DEFAULT_SALT) {
         // with the id behind them; an id that is already hashed is left alone.
         private val shareIdRegex =
             Regex("(/share/(?:(?:artifact|link)/)?)(?!id:|(?:artifact|link)(?:[/?#\\s]|$))([^/\\s?#\"']+)")
+
+        private val artifactFileRegex = Regex("(/artifacts/[^/\\s]+/versions/[^/\\s]+/files/)(?!path:)(\\S+)")
 
         // attr keys whose VALUE is free-form content → dropped entirely (length kept for debugging).
         private val contentKeys = setOf("message", "content", "text", "prompt", "title", "body", "query")

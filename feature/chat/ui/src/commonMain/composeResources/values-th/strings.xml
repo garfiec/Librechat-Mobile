@@ -1489,6 +1489,12 @@
     <string name="library_error_copy_limit">คุณมี artifact ครบจำนวนที่เซิร์ฟเวอร์นี้อนุญาตแล้ว โปรดลบหนึ่งรายการเพื่อเพิ่มที่ว่าง</string>
     <string name="library_error_copy_denied">บัญชีของคุณสร้าง artifact ไม่ได้</string>
     <string name="library_error_copy_blocked">กฎเนื้อหาของเซิร์ฟเวอร์นี้ไม่อนุญาตให้ทำสำเนานี้</string>
+    <string name="library_view_code">ดูโค้ด</string>
+    <string name="library_code_choose">เลือกไฟล์</string>
+    <string name="library_code_not_text">%1$s ไม่ใช่ข้อความ</string>
+    <string name="library_code_too_large">%1$s ใหญ่เกินกว่าจะแสดงได้</string>
+    <string name="library_code_load_failed">โหลดไฟล์นี้ไม่ได้</string>
+    <string name="library_code_copy_failed">ไฟล์นี้ยาวเกินกว่าจะคัดลอกได้ โปรดบันทึกไฟล์แทน</string>
     <string name="live_line_off">ข้อมูลสดปิดอยู่</string>
     <string name="live_line_foreign">ตอนนี้ลงชื่อเข้าใช้ด้วยบัญชีอื่น เปิด artifact นี้อีกครั้ง</string>
     <string name="live_line_checking">กำลังตรวจสอบว่าอุปกรณ์นี้แสดงข้อมูลสดได้หรือไม่</string>

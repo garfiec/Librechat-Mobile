@@ -229,6 +229,7 @@ private fun LibraryList(state: ArtifactLibraryUiState, actions: ArtifactLibraryA
                         LibraryMenuItem.MAKE_COPY -> actions.row.onMakeCopy(row.artifactId)
                         LibraryMenuItem.RENAME -> renaming = row.artifactId
                         LibraryMenuItem.ARCHIVE, LibraryMenuItem.UNARCHIVE -> actions.row.onArchive(row.artifactId)
+                        LibraryMenuItem.VIEW_CODE -> Unit // Only in the viewer's menu.
                         LibraryMenuItem.DELETE -> deleting = row.artifactId
                     }
                 },

@@ -101,6 +101,17 @@ class ArtifactsApi(private val client: HttpClient) {
     suspend fun view(artifactId: String, version: String): LibraryArtifactAddress =
         client.get { url { artifact(artifactId, "versions", version, "view") } }.body()
 
+    /** Version [number] with the list of its files. */
+    suspend fun version(artifactId: String, number: Int): LibraryArtifactDetail =
+        client.get { url { artifact(artifactId, "versions", number.toString()) } }.body()
+
+    /** A source file of [version] as it was saved. */
+    suspend fun file(artifactId: String, version: Int, path: String): ByteArray {
+        // An HTTP engine resolves "..", which would send the request to another route.
+        require(path.split('/', '\\').none { it.isEmpty() || it == "." || it == ".." }) { "Not a path of a file" }
+        return client.get { url { artifact(artifactId, "versions", version.toString(), "files", path) } }.body()
+    }
+
     suspend fun report(artifactId: String, version: Int, body: JsonObject) {
         client.post {
             url { artifact(artifactId, "versions", version.toString(), "report") }
