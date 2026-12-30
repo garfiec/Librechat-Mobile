@@ -123,7 +123,8 @@
     <string name="remove_account">إزالة الحساب</string>
     <string name="account_signed_out">تم تسجيل الخروج · %1$s</string>
     <string name="account_two_factor_setup_required">سجّل الدخول لإعداد المصادقة الثنائية (2FA)، وهي مطلوبة الآن · %1$s</string>
-    <string name="remove_account_message">سيُزال %1$s وبياناته من هذا الجهاز. لن يتأثر الحساب على الخادم.</string>
+    <string name="remove_account_message">سيُزال %1$s وبياناته من هذا الجهاز. سيؤدي هذا أيضًا إلى تسجيل خروجك من الخادم وإنهاء أي تسجيل دخول في الخلفية، لذا قد تتوقف الجداول مؤقتًا.</string>
+    <string name="remove_account_message_signed_out">سيُزال %1$s وبياناته من هذا الجهاز. لن يتأثر الحساب على الخادم.</string>
     <string name="remove_account_title">إزالة الحساب؟</string>
     <string name="drawer_running_chats">قيد التشغيل</string>
     <!-- Message search -->

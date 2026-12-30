@@ -123,7 +123,8 @@
     <string name="remove_account">Quitar cuenta</string>
     <string name="account_signed_out">Sesión cerrada · %1$s</string>
     <string name="account_two_factor_setup_required">Inicia sesión para configurar la 2FA, ahora obligatoria · %1$s</string>
-    <string name="remove_account_message">%1$s y sus datos se quitarán de este dispositivo. La cuenta del servidor no se verá afectada.</string>
+    <string name="remove_account_message">%1$s y sus datos se quitarán de este dispositivo. Esto también cierra tu sesión en el servidor y termina cualquier inicio de sesión en segundo plano, por lo que las programaciones pueden pausarse.</string>
+    <string name="remove_account_message_signed_out">%1$s y sus datos se quitarán de este dispositivo. La cuenta del servidor no se verá afectada.</string>
     <string name="remove_account_title">¿Quitar cuenta?</string>
     <string name="drawer_running_chats">En curso</string>
     <!-- Message search -->

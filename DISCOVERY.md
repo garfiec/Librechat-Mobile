@@ -2787,9 +2787,14 @@ GET /api/schedules/runs/:runId/stream           reattach to a private scheduled 
                                                 response's oauth_csrf cookie seeds the in-app sign-in;
                                                 events are set up on the web). Logout can 500 after
                                                 clearing cookies (verified: local teardown still runs)
-GET|POST|DELETE /api/background-sign-in         stored OpenID sign-in for background runs; POST and
-                                                DELETE are requireSameOrigin, so mobile can't store it
-                                                (BUILT: the schedule's repair label only)
+GET|POST|DELETE /api/background-sign-in         stored OpenID sign-in for background runs (BUILT:
+                                                Settings › Account). POST {returnTo} is strict and sets
+                                                the background_sign_in cookie the callback needs, which
+                                                seeds the in-app sign-in; it ends at DOMAIN_CLIENT +
+                                                returnTo + ?background_sign_in=connected|failed, or at
+                                                /login?redirect=false&error=. DELETE also ends the grant
+                                                at the provider, which with OPENID_REUSE_TOKENS ends this
+                                                app's session too; so does any logout delete the sign-in
 GET /api/insights/usage/:view                   usageStats (not used by mobile)
 ```
 
@@ -2831,7 +2836,7 @@ error types                       + tool_call_truncated, document_page_limit {pa
 approval description codes        + tool_approval_hook_failed (BUILT: worded); overwrite args shown
 ephemeral agent ids               + `__v2__` percent-escaped form (BUILT: parsed on Compare reopen)
 schedules                         disabledReason sign_in_required (BUILT: repair label)
-GET /api/config                   + backgroundSignIn, autoSubmitFromUrlOptIn (autoSubmitFromUrl now
+GET /api/config                   + backgroundSignIn (BUILT), autoSubmitFromUrlOptIn (autoSubmitFromUrl now
                                   defaults false; mobile has no URL prompt), usageStats; exhibitsEnabled,
                                   exhibitsPublicLinks, marketplaceV2 (BUILT); exhibitsFileSizeLimit
                                   (decoded; mobile uploads no artifact files), interface.projects.share, interface.skills.githubImport,

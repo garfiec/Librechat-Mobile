@@ -189,7 +189,8 @@
     <string name="remove_account">Odebrat účet</string>
     <string name="account_signed_out">Odhlášeno · %1$s</string>
     <string name="account_two_factor_setup_required">Přihlaste se a nastavte povinné 2FA · %1$s</string>
-    <string name="remove_account_message">Účet %1$s a jeho data budou z tohoto zařízení odebrány. Účtu na serveru se to nijak nedotkne.</string>
+    <string name="remove_account_message">Účet %1$s a jeho data budou z tohoto zařízení odebrány. Zároveň vás to odhlásí na serveru a ukončí případné přihlášení na pozadí, takže se plány mohou pozastavit.</string>
+    <string name="remove_account_message_signed_out">Účet %1$s a jeho data budou z tohoto zařízení odebrány. Účtu na serveru se to nijak nedotkne.</string>
     <string name="remove_account_title">Odebrat účet?</string>
     <string name="drawer_running_chats">Probíhající</string>
     <string name="search_visible_only_chip">Jen odpovědi</string>

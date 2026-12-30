@@ -189,7 +189,8 @@
     <string name="remove_account">Account verwijderen</string>
     <string name="account_signed_out">Uitgelogd · %1$s</string>
     <string name="account_two_factor_setup_required">Log in om 2FA in te stellen, nu verplicht · %1$s</string>
-    <string name="remove_account_message">%1$s en de bijbehorende gegevens worden van dit apparaat verwijderd. Het account op de server blijft ongewijzigd.</string>
+    <string name="remove_account_message">%1$s en de bijbehorende gegevens worden van dit apparaat verwijderd. Je wordt ook uitgelogd op de server en elke aanmelding op de achtergrond eindigt, waardoor planningen kunnen worden gepauzeerd.</string>
+    <string name="remove_account_message_signed_out">%1$s en de bijbehorende gegevens worden van dit apparaat verwijderd. Het account op de server blijft ongewijzigd.</string>
     <string name="remove_account_title">Account verwijderen?</string>
     <string name="drawer_running_chats">Bezig</string>
     <string name="search_visible_only_chip">Alleen antwoorden</string>

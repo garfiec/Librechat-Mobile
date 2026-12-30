@@ -102,4 +102,39 @@ class McpOAuthNavigationGateTest {
         assertNull(gate.decide("https://idp.example.com/oauth/error?error=access_denied"))
         assertNull(gate.decide("https://idp.example.com/oauth/success"))
     }
+
+    @Test
+    fun backgroundSignInEndsAtItsReturnPathOnAnyHost() {
+        val background = McpOAuthNavigationGate("https://chat.example.com", authUrl, "/background-sign-in")
+        val refused = McpOAuthOutcome.Error(McpOAuthNavigationGate.BACKGROUND_NOT_STORED)
+        assertEquals(
+            McpOAuthOutcome.Success,
+            background.decide("https://www.example.org/app/background-sign-in?background_sign_in=connected"),
+        )
+        // The web app's configured address may be plain HTTP: its page is never loaded.
+        assertEquals(
+            McpOAuthOutcome.Success,
+            background.decide("http://intranet:3080/background-sign-in?background_sign_in=connected"),
+        )
+        assertEquals(refused, background.decide("https://chat.example.com/background-sign-in?background_sign_in=failed"))
+        assertNull(background.decide("https://chat.example.com/background-sign-in"))
+        assertNull(gate.decide("https://chat.example.com/background-sign-in?background_sign_in=connected"))
+    }
+
+    @Test
+    fun backgroundSignInEndsAtTheServersLoginPageOnlyWithItsError() {
+        val background = McpOAuthNavigationGate("https://chat.example.com", authUrl, "/background-sign-in")
+        assertEquals(
+            McpOAuthOutcome.Error("auth_failed"),
+            background.decide("https://www.example.org/login?redirect=false&error=auth_failed"),
+        )
+        assertNull(background.decide("https://idp.example.com/login?error=bad_password"))
+        assertNull(background.decide("https://idp.example.com/login"))
+    }
+
+    @Test
+    fun aProviderOnTheServersHostButAnotherPortIsNotTheServer() {
+        assertEquals(true, gate.isServerPage("https://api.example.com:443/api/mcp/github/oauth/callback?code=x"))
+        assertEquals(false, gate.isServerPage("https://api.example.com:8443/realms/r/login"))
+    }
 }

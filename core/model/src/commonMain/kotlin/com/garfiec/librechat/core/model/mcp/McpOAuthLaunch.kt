@@ -20,6 +20,8 @@ sealed interface McpOAuthLaunch {
         val serverUrl: String,
         /** Each binding cookie as one `Set-Cookie` header value, attributes intact. */
         val seedCookies: List<String>,
+        /** Set for a background sign-in: the web app path its callback redirects to with the result. */
+        val backgroundReturnPath: String? = null,
     ) : McpOAuthLaunch
 
     data class External(

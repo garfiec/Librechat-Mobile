@@ -189,7 +189,8 @@
     <string name="remove_account">Usuń konto</string>
     <string name="account_signed_out">Wylogowano · %1$s</string>
     <string name="account_two_factor_setup_required">Zaloguj się, aby skonfigurować wymagane teraz 2FA · %1$s</string>
-    <string name="remove_account_message">Konto %1$s i jego dane zostaną usunięte z tego urządzenia. Nie wpłynie to na konto na serwerze.</string>
+    <string name="remove_account_message">Konto %1$s i jego dane zostaną usunięte z tego urządzenia. Spowoduje to też wylogowanie na serwerze i zakończenie logowania w tle, więc harmonogramy mogą zostać wstrzymane.</string>
+    <string name="remove_account_message_signed_out">Konto %1$s i jego dane zostaną usunięte z tego urządzenia. Nie wpłynie to na konto na serwerze.</string>
     <string name="remove_account_title">Usunąć konto?</string>
     <string name="drawer_running_chats">W toku</string>
     <string name="search_visible_only_chip">Tylko odpowiedzi</string>

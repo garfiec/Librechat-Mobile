@@ -9,10 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsNotice
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountNotice
@@ -33,10 +35,13 @@ fun AccountSettingsPage(
     viewModel: AccountSettingsViewModel = koinViewModel(),
     pullRequestAccountViewModel: PullRequestAccountViewModel = koinViewModel(),
     integrationAccountsViewModel: IntegrationAccountsViewModel = koinViewModel(),
+    backgroundSignInViewModel: BackgroundSignInViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pullRequestAccount by pullRequestAccountViewModel.uiState.collectAsStateWithLifecycle()
     val integrationAccounts by integrationAccountsViewModel.uiState.collectAsStateWithLifecycle()
+    val backgroundSignIn by backgroundSignInViewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
     val currentOnLogout by rememberUpdatedState(onLogout)
     val currentOnSignInAgain by rememberUpdatedState(onSignInAgain)
     val retryLabel = stringResource(Res.string.action_retry)
@@ -45,11 +50,17 @@ fun AccountSettingsPage(
     // so an email confirmed in the browser (or an avatar or name changed on the web) shows up, along
     // with the passkey count and balance. The first resume re-reads the balance too: in the two-pane
     // home this page shares the home's ViewModel, so re-entering it builds no fresh one.
-    OnResume(onFirst = viewModel::refreshBalance) {
+    OnResume(
+        onFirst = {
+            viewModel.refreshBalance()
+            backgroundSignInViewModel.refresh()
+        },
+    ) {
         viewModel.refreshOnReturn()
         // A connect made on the web, or one whose page was closed, shows on return.
         pullRequestAccountViewModel.refresh()
         integrationAccountsViewModel.refresh()
+        backgroundSignInViewModel.refresh()
     }
 
     val errorResText = uiState.errorRes?.let { stringResource(it) }
@@ -101,6 +112,13 @@ fun AccountSettingsPage(
         integrationAccountsViewModel.consumeNotice()
     }
 
+    val backgroundSignInDone = stringResource(Res.string.background_sign_in_done)
+    LaunchedEffect(backgroundSignIn.justSignedIn) {
+        if (!backgroundSignIn.justSignedIn) return@LaunchedEffect
+        snackbarHostState.showSnackbar(message = backgroundSignInDone)
+        backgroundSignInViewModel.consumeSignedIn()
+    }
+
     LaunchedEffect(uiState.isLoggedOut, uiState.isAccountDeleted) {
         if (uiState.isLoggedOut || uiState.isAccountDeleted) {
             currentOnLogout()
@@ -110,7 +128,13 @@ fun AccountSettingsPage(
         if (uiState.isSignInAgainRequested) currentOnSignInAgain()
     }
 
-    val actions = remember(viewModel, pullRequestAccountViewModel, integrationAccountsViewModel) {
+    val actions = remember(
+        viewModel,
+        pullRequestAccountViewModel,
+        integrationAccountsViewModel,
+        backgroundSignInViewModel,
+        uriHandler,
+    ) {
         AccountSettingsActions(
             retry = viewModel::retry,
             retryBalance = viewModel::retryBalance,
@@ -155,12 +179,23 @@ fun AccountSettingsPage(
             integrationSignInOutcome = integrationAccountsViewModel::onSignInOutcome,
             confirmIntegrationDisconnect = integrationAccountsViewModel::confirmDisconnect,
             dismissIntegrationDisconnect = integrationAccountsViewModel::dismissDisconnect,
+            backgroundSignIn = BackgroundSignInActions(
+                signIn = backgroundSignInViewModel::signIn,
+                signInOutcome = backgroundSignInViewModel::onSignInOutcome,
+                dismissFailure = backgroundSignInViewModel::dismissFailure,
+                openInBrowser = { url -> runCatching { uriHandler.openUri(url) } },
+                remove = backgroundSignInViewModel::requestRemove,
+                confirmRemove = backgroundSignInViewModel::confirmRemove,
+                dismissRemove = backgroundSignInViewModel::dismissRemove,
+                retry = backgroundSignInViewModel::refresh,
+            ),
         )
     }
     AccountSettingsContent(
         uiState = uiState,
         pullRequestAccount = pullRequestAccount,
         integrationAccounts = integrationAccounts,
+        backgroundSignIn = backgroundSignIn,
         actions = actions,
         onNavigateToPasskeys = onNavigateToPasskeys,
         rememberAvatarPicker = { onPick -> rememberAvatarPicker(onPick) },

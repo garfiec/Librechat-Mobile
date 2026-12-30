@@ -35,6 +35,8 @@ import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.screen.sections.BackupCodesDialog
 import com.garfiec.librechat.feature.settings.screen.sections.TwoFactorSetupDialog
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsUiState
+import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInRowStatus
+import com.garfiec.librechat.feature.settings.viewmodel.BackgroundSignInUiState
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsUiState
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountStatus
 import com.garfiec.librechat.feature.settings.viewmodel.PullRequestAccountUiState
@@ -84,6 +86,7 @@ class AccountSettingsActions(
     val integrationSignInOutcome: (McpOAuthOutcome) -> Unit = {},
     val confirmIntegrationDisconnect: () -> Unit = {},
     val dismissIntegrationDisconnect: () -> Unit = {},
+    val backgroundSignIn: BackgroundSignInActions = BackgroundSignInActions(),
 )
 
 /** Settings › Account's page: [uiState] and [pullRequestAccount] drawn, every change sent through [actions]. */
@@ -95,6 +98,7 @@ fun AccountSettingsContent(
     onNavigateToPasskeys: () -> Unit,
     modifier: Modifier = Modifier,
     integrationAccounts: IntegrationAccountsUiState = IntegrationAccountsUiState(),
+    backgroundSignIn: BackgroundSignInUiState = BackgroundSignInUiState(),
     contentPadding: PaddingValues = PaddingValues(),
     rememberAvatarPicker: @Composable (onPick: (PickedAvatar) -> Unit) -> () -> Unit = { {} },
 ) {
@@ -199,7 +203,7 @@ fun AccountSettingsContent(
             val legacyConnected = pullRequestAccount.status == PullRequestAccountStatus.CONNECTED ||
                 pullRequestAccount.status == PullRequestAccountStatus.NOT_IN_USE
             val showLegacy = pullRequestAccount.visible && (!integrationAccounts.visible || legacyConnected)
-            if (showLegacy || integrationAccounts.visible) {
+            if (showLegacy || integrationAccounts.visible || backgroundSignIn.visible) {
                 item(key = "connections_header") {
                     AdaptiveSectionHeader(stringResource(Res.string.section_connected_accounts))
                 }
@@ -224,6 +228,11 @@ fun AccountSettingsContent(
                     if (integrationAccounts.canAdd) {
                         row(key = "integration_add") {
                             AddIntegrationAccountRow(busy = integrationAccounts.busy, onClick = actions.integrationAccounts.add)
+                        }
+                    }
+                    if (backgroundSignIn.visible) {
+                        row(key = "background_sign_in") {
+                            BackgroundSignInRow(state = backgroundSignIn, actions = actions.backgroundSignIn)
                         }
                     }
                 }
@@ -279,6 +288,11 @@ fun AccountSettingsContent(
                 onDismiss = actions.dismissIntegrationDisconnect,
             )
         }
+        BackgroundSignInDialogs(
+            state = backgroundSignIn,
+            account = uiState.user?.run { email.ifBlank { username } },
+            actions = actions.backgroundSignIn,
+        )
         if (pullRequestAccount.confirmingDisconnect) {
             PullRequestDisconnectDialog(
                 state = pullRequestAccount,
@@ -392,10 +406,16 @@ fun AccountSettingsContent(
                 destructive = false,
                 onConfirm = actions.logout,
                 onDismiss = { showLogoutDialog = false },
-                option = if (uiState.hasUnpublishedArtifactEdits) {
-                    { Text(stringResource(UiRes.string.artifact_edits_lost), Modifier.padding(top = 16.dp)) }
-                } else {
-                    null
+                option = {
+                    if (uiState.hasUnpublishedArtifactEdits) {
+                        Text(stringResource(UiRes.string.artifact_edits_lost), Modifier.padding(top = 16.dp))
+                    }
+                    if (backgroundSignIn.visible && backgroundSignIn.status == BackgroundSignInRowStatus.ACTIVE) {
+                        Text(
+                            text = stringResource(Res.string.background_sign_in_sign_out_note, backgroundSignIn.uses.joined()),
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
                 },
             )
         }

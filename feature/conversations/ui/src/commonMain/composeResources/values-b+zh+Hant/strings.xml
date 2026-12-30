@@ -189,7 +189,8 @@
     <string name="remove_account">移除帳號</string>
     <string name="account_signed_out">已登出 · %1$s</string>
     <string name="account_two_factor_setup_required">請登入以設定 2FA（現為必要）· %1$s</string>
-    <string name="remove_account_message">%1$s 及其資料將從此裝置移除。伺服器上的帳號不受影響。</string>
+    <string name="remove_account_message">%1$s 及其資料將從此裝置移除。這也會讓你在伺服器上登出並結束任何背景登入，因此排程可能會暫停。</string>
+    <string name="remove_account_message_signed_out">%1$s 及其資料將從此裝置移除。伺服器上的帳號不受影響。</string>
     <string name="remove_account_title">要移除帳號嗎？</string>
     <string name="drawer_running_chats">執行中</string>
     <string name="search_visible_only_chip">僅限回答</string>

@@ -235,6 +235,8 @@ rule 2, Material branch first, glass values from `GlassControlColors`/`GlassDefa
   - `McpOAuthNavigationGate` (pure, commonTest) ends the flow at `/oauth/success` or `/oauth/error` on
     either server host, and refuses a main-frame `http://` page, the first load included, unless it is on one of those servers'
     own origins (scheme, host, port) or loopback: `Error("insecure_connection")`.
+    A launch with `backgroundReturnPath` (background sign-in) also ends at that path's result or at the
+    server's login error, on any host and before the plain-HTTP check: `DOMAIN_CLIENT` is unknown here.
   - User-Agent: `web/EmbeddedBrowserUserAgent.kt` (shared with SSO).
 - **Date & time** (`datetime/`): `ProvideDateTimeFormat` sits once inside `AppLocale` in
   `LibreChatNavHost`, not at the activity root (Android's language override only reaches the

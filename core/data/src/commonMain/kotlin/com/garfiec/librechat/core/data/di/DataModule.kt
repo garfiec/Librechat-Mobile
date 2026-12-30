@@ -56,6 +56,7 @@ import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.ArtifactsRepositoryImpl
 import com.garfiec.librechat.core.data.repository.AuthRepository
 import com.garfiec.librechat.core.data.repository.AuthRepositoryImpl
+import com.garfiec.librechat.core.data.repository.BackgroundSignInRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepositoryImpl
 import com.garfiec.librechat.core.data.repository.BalanceRepository
@@ -809,6 +810,7 @@ val dataModule = module {
     single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     singleOf(::IntegrationsRepository)
+    singleOf(::BackgroundSignInRepository)
     singleOf(::MarketplaceRepositoryImpl) bind MarketplaceRepository::class
     single<FavoritesRepository> {
         FavoritesRepositoryImpl(

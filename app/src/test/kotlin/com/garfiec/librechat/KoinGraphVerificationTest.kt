@@ -41,6 +41,7 @@ import com.garfiec.librechat.core.data.repository.ApiKeyRepository
 import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.AuthRepository
+import com.garfiec.librechat.core.data.repository.BackgroundSignInRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceRepository
 import com.garfiec.librechat.core.data.repository.BalanceStatus
@@ -112,6 +113,7 @@ import com.garfiec.librechat.core.network.api.AgentsApi
 import com.garfiec.librechat.core.network.api.ApiKeysApi
 import com.garfiec.librechat.core.network.api.ArtifactsApi
 import com.garfiec.librechat.core.network.api.AuthApi
+import com.garfiec.librechat.core.network.api.BackgroundSignInApi
 import com.garfiec.librechat.core.network.api.BalanceApi
 import com.garfiec.librechat.core.network.api.BannerApi
 import com.garfiec.librechat.core.network.api.ChatApi
@@ -245,6 +247,7 @@ class KoinGraphVerificationTest {
             McpApi::class,
             McpAppsApi::class,
             IntegrationsApi::class,
+            BackgroundSignInApi::class,
             MarketplaceApi::class,
             ArtifactsApi::class,
             InsightsApi::class,
@@ -342,6 +345,7 @@ class KoinGraphVerificationTest {
             ShareLinkControllerFactory::class,
             SkillLearningRepository::class,
             IntegrationsRepository::class,
+            BackgroundSignInRepository::class,
             ProjectChatShareRepository::class,
             MarketplacePublishControllerFactory::class,
             ArtifactsRepository::class,
