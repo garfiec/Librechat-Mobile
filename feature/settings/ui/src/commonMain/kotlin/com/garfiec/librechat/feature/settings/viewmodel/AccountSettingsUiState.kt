@@ -106,6 +106,8 @@ data class AccountSettingsUiState(
     val showPasskeys: Boolean = false,
     /** How many passkeys the account has; null until known, or when the list failed. */
     val passkeyCount: Int? = null,
+    /** The Insights row: only for an account the server has said may read some of it. */
+    val showInsights: Boolean = false,
 )
 
 /** Why a code sent from a 2FA prompt failed. */

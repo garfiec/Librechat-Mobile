@@ -72,6 +72,7 @@ class AccountTwoFactorCodePromptTest {
         keyRepository = mockk<KeyRepository>(relaxed = true),
         roleRepository = roleRepository,
         passkeyRepository = mockk<PasskeyRepository>(relaxed = true),
+        insightsRepository = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

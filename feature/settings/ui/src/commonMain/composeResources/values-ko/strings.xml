@@ -1061,6 +1061,8 @@
     <string name="category_privacy_data">개인정보 및 데이터</string>
     <string name="category_administration">관리</string>
     <string name="settings_home_admin_summary">스킬 및 메모리 권한</string>
+    <string name="settings_home_insights">인사이트</string>
+    <string name="settings_home_insights_summary">서버 사용 현황</string>
     <string name="settings_home_offline_reading">오프라인 읽기: %1$s</string>
     <string name="settings_home_about_summary">%1$s · 서버 %2$s</string>
     <string name="appearance_section_theme">테마</string>

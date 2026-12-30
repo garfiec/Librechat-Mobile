@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">數據洞察</string>
+    <string name="insights_period_day">24 小時</string>
+    <string name="insights_period_week">7 天</string>
+    <string name="insights_period_month">30 天</string>
+    <string name="insights_active_users">活躍使用者</string>
+    <string name="insights_conversations">對話</string>
+    <string name="insights_messages">訊息</string>
+    <string name="insights_spend">支出</string>
+    <string name="insights_tokens">Token</string>
+    <string name="insights_people">人數</string>
+    <string name="insights_new_accounts">新帳號：%1$s</string>
+    <string name="insights_was">之前 %1$s</string>
+    <string name="insights_change_new">新增</string>
+    <string name="insights_change_up">比上一期間增加 %1$s</string>
+    <string name="insights_change_down">比上一期間減少 %1$s</string>
+    <string name="insights_change_none">與上一期間持平</string>
+    <string name="insights_activity">活動</string>
+    <string name="insights_this_period">本期間</string>
+    <string name="insights_previous_period">上一期間</string>
+    <string name="insights_bucket">%1$s：%2$s，之前 %3$s</string>
+    <string name="insights_empty">此期間沒有活動</string>
+    <string name="insights_empty_detail">請嘗試較長的期間。</string>
+    <string name="insights_no_access">數據洞察無法使用</string>
+    <string name="insights_no_access_detail">請向管理員申請檢視您的代理數據洞察的權限。</string>
+    <string name="insights_load_failed">無法載入數據洞察</string>
+    <string name="insights_stale">無法重新整理，這些數據可能已過時。</string>
+    <string name="insights_scope_title">顯示以下範圍的數據</string>
+    <string name="insights_scope_all">所有活動</string>
+    <string name="insights_scope_agents">所有代理</string>
+    <string name="insights_no_agents">沒有符合的代理</string>
+    <string name="insights_retry">重試</string>
+    <string name="insights_search_agents">搜尋代理…</string>
+</resources>

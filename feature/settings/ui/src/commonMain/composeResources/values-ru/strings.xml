@@ -1109,6 +1109,8 @@
     <string name="category_privacy_data">Конфиденциальность и данные</string>
     <string name="category_administration">Администрирование</string>
     <string name="settings_home_admin_summary">Права на навыки и память</string>
+    <string name="settings_home_insights">Аналитика</string>
+    <string name="settings_home_insights_summary">Как используется ваш сервер</string>
     <string name="settings_home_offline_reading">Чтение офлайн: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Сервер %2$s</string>
     <string name="appearance_section_theme">Тема</string>

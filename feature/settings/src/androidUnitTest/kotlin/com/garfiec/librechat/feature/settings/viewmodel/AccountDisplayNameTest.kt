@@ -65,6 +65,7 @@ class AccountDisplayNameTest {
             every { userPermissions } returns MutableStateFlow<UserRolePermissions?>(null)
         },
         passkeyRepository = mockk(relaxed = true),
+        insightsRepository = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

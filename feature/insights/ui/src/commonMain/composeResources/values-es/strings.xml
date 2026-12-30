@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Estadísticas</string>
+    <string name="insights_period_day">24 horas</string>
+    <string name="insights_period_week">7 días</string>
+    <string name="insights_period_month">30 días</string>
+    <string name="insights_active_users">Usuarios activos</string>
+    <string name="insights_conversations">Conversaciones</string>
+    <string name="insights_messages">Mensajes</string>
+    <string name="insights_spend">Gasto</string>
+    <string name="insights_tokens">Tokens</string>
+    <string name="insights_people">Personas</string>
+    <string name="insights_new_accounts">Cuentas nuevas: %1$s</string>
+    <string name="insights_was">antes %1$s</string>
+    <string name="insights_change_new">Nuevo</string>
+    <string name="insights_change_up">%1$s más que en el periodo anterior</string>
+    <string name="insights_change_down">%1$s menos que en el periodo anterior</string>
+    <string name="insights_change_none">Sin cambios respecto al periodo anterior</string>
+    <string name="insights_activity">Actividad</string>
+    <string name="insights_this_period">Este periodo</string>
+    <string name="insights_previous_period">Periodo anterior</string>
+    <string name="insights_bucket">%1$s: %2$s, antes %3$s</string>
+    <string name="insights_empty">Sin actividad en este periodo</string>
+    <string name="insights_empty_detail">Prueba con un periodo más largo.</string>
+    <string name="insights_no_access">Las estadísticas no están disponibles</string>
+    <string name="insights_no_access_detail">Pide a un administrador acceso a las estadísticas de tus agentes.</string>
+    <string name="insights_load_failed">No se pudieron cargar las estadísticas</string>
+    <string name="insights_stale">No se pudo actualizar. Es posible que estas cifras no estén al día.</string>
+    <string name="insights_scope_title">Mostrar cifras de</string>
+    <string name="insights_scope_all">Toda la actividad</string>
+    <string name="insights_scope_agents">Todos los agentes</string>
+    <string name="insights_no_agents">Ningún agente coincide</string>
+    <string name="insights_retry">Reintentar</string>
+    <string name="insights_search_agents">Buscar agentes…</string>
+</resources>

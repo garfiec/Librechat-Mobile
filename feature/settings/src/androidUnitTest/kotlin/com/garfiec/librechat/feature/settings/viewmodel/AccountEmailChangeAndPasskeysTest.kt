@@ -83,6 +83,7 @@ class AccountEmailChangeAndPasskeysTest {
         keyRepository = mockk<KeyRepository>(relaxed = true),
         roleRepository = roleRepository,
         passkeyRepository = passkeyRepository,
+        insightsRepository = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     )
 

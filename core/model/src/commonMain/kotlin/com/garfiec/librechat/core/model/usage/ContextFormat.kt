@@ -12,9 +12,11 @@ import kotlin.math.roundToLong
  * A token count in compact notation with at most one decimal and no trailing `.0`: 946, 82.1K,
  * 787K, 1.3M. Web uses the locale's compact notation; this is the English form everywhere.
  */
-fun formatTokens(count: Int): String {
+fun formatTokens(count: Int): String = formatTokens(count.toLong())
+
+fun formatTokens(count: Long): String {
     val value = count.coerceAtLeast(0).toDouble()
-    if (value < THOUSAND) return value.toInt().toString()
+    if (value < THOUSAND) return value.toLong().toString()
     var unit = COMPACT_UNITS.indexOfLast { value >= it.first }
     var tenths = (value / COMPACT_UNITS[unit].first * TENTHS).roundToLong()
     // 999,950 rounds to 1000.0K; it reads as 1M.

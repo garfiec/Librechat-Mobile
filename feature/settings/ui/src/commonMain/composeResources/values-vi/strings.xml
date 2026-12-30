@@ -978,6 +978,8 @@
     <string name="category_privacy_data">Quyền riêng tư và dữ liệu</string>
     <string name="category_administration">Quản trị</string>
     <string name="settings_home_admin_summary">Quyền kỹ năng và bộ nhớ</string>
+    <string name="settings_home_insights">Thống kê</string>
+    <string name="settings_home_insights_summary">Máy chủ của bạn đang được sử dụng ra sao</string>
     <string name="settings_home_offline_reading">Đọc ngoại tuyến: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Máy chủ %2$s</string>
     <string name="appearance_section_theme">Chủ đề</string>

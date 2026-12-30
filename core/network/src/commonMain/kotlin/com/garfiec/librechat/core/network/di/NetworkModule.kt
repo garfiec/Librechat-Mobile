@@ -21,6 +21,7 @@ import com.garfiec.librechat.core.network.api.FilesApi
 import com.garfiec.librechat.core.network.api.FilesExtApi
 import com.garfiec.librechat.core.network.api.GateOAuthApi
 import com.garfiec.librechat.core.network.api.GitHubReleasesApi
+import com.garfiec.librechat.core.network.api.InsightsApi
 import com.garfiec.librechat.core.network.api.IntegrationsApi
 import com.garfiec.librechat.core.network.api.KeysApi
 import com.garfiec.librechat.core.network.api.MarketplaceApi
@@ -257,6 +258,7 @@ val networkModule = module {
     singleOf(::ChatApi)
     singleOf(::CodeEnvironmentsApi)
     singleOf(::PullRequestsApi)
+    singleOf(::InsightsApi)
     singleOf(::IntegrationsApi)
     singleOf(::MarketplaceApi)
     singleOf(::ArtifactsApi)

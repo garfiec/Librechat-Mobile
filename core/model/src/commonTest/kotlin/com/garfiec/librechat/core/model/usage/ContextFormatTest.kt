@@ -12,6 +12,7 @@ class ContextFormatTest {
         assertEquals("787K", formatTokens(787_000))
         assertEquals("1.3M", formatTokens(1_300_000))
         assertEquals("1M", formatTokens(999_950))
+        assertEquals("5B", formatTokens(5_000_000_000))
         assertEquals("0", formatTokens(-5))
     }
 

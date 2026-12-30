@@ -64,6 +64,7 @@ private fun SettingsHomeHost() {
         profile = previewProfile,
         summaries = previewSummaries,
         showAdministration = true,
+        onOpenInsights = {},
         onOpen = {},
     )
 }
@@ -74,6 +75,7 @@ private fun SettingsHomeWideHost() {
         profile = previewProfile,
         summaries = previewSummaries,
         showAdministration = true,
+        onOpenInsights = {},
         openPage = SettingsPage.Category(SettingsCategoryKey.ADMINISTRATION),
         onOpen = {},
     ) { contentPadding ->

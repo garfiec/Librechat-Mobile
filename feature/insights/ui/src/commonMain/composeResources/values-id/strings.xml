@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Statistik</string>
+    <string name="insights_period_day">24 jam</string>
+    <string name="insights_period_week">7 hari</string>
+    <string name="insights_period_month">30 hari</string>
+    <string name="insights_active_users">Pengguna aktif</string>
+    <string name="insights_conversations">Percakapan</string>
+    <string name="insights_messages">Pesan</string>
+    <string name="insights_spend">Pengeluaran</string>
+    <string name="insights_tokens">Token</string>
+    <string name="insights_people">Orang</string>
+    <string name="insights_new_accounts">Akun baru: %1$s</string>
+    <string name="insights_was">sebelumnya %1$s</string>
+    <string name="insights_change_new">Baru</string>
+    <string name="insights_change_up">Naik %1$s dari periode sebelumnya</string>
+    <string name="insights_change_down">Turun %1$s dari periode sebelumnya</string>
+    <string name="insights_change_none">Tidak berubah dari periode sebelumnya</string>
+    <string name="insights_activity">Aktivitas</string>
+    <string name="insights_this_period">Periode ini</string>
+    <string name="insights_previous_period">Periode sebelumnya</string>
+    <string name="insights_bucket">%1$s: %2$s, sebelumnya %3$s</string>
+    <string name="insights_empty">Tidak ada aktivitas pada periode ini</string>
+    <string name="insights_empty_detail">Coba periode yang lebih panjang.</string>
+    <string name="insights_no_access">Statistik tidak tersedia</string>
+    <string name="insights_no_access_detail">Minta akses ke statistik agen Anda kepada administrator.</string>
+    <string name="insights_load_failed">Tidak dapat memuat statistik</string>
+    <string name="insights_stale">Tidak dapat menyegarkan. Angka ini mungkin sudah usang.</string>
+    <string name="insights_scope_title">Tampilkan angka untuk</string>
+    <string name="insights_scope_all">Semua aktivitas</string>
+    <string name="insights_scope_agents">Semua agen</string>
+    <string name="insights_no_agents">Tidak ada agen yang cocok</string>
+    <string name="insights_retry">Coba lagi</string>
+    <string name="insights_search_agents">Cari agen…</string>
+</resources>

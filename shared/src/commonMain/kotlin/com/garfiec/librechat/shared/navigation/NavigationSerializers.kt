@@ -6,6 +6,7 @@ import com.garfiec.librechat.feature.auth.navigation.authSerializersModule
 import com.garfiec.librechat.feature.chat.navigation.chatSerializersModule
 import com.garfiec.librechat.feature.conversations.navigation.conversationsSerializersModule
 import com.garfiec.librechat.feature.files.navigation.filesSerializersModule
+import com.garfiec.librechat.feature.insights.navigation.insightsSerializersModule
 import com.garfiec.librechat.feature.schedules.navigation.schedulesSerializersModule
 import com.garfiec.librechat.feature.settings.navigation.settingsSerializersModule
 import com.garfiec.librechat.feature.skills.navigation.skillsSerializersModule
@@ -24,6 +25,7 @@ val navigationSerializersModule: SerializersModule =
         agentsSerializersModule +
         filesSerializersModule +
         settingsSerializersModule +
+        insightsSerializersModule +
         schedulesSerializersModule +
         skillsSerializersModule
 

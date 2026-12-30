@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">الإحصاءات</string>
+    <string name="insights_period_day">24 ساعة</string>
+    <string name="insights_period_week">7 أيام</string>
+    <string name="insights_period_month">30 يومًا</string>
+    <string name="insights_active_users">المستخدمون النشطون</string>
+    <string name="insights_conversations">المحادثات</string>
+    <string name="insights_messages">الرسائل</string>
+    <string name="insights_spend">الإنفاق</string>
+    <string name="insights_tokens">الرموز</string>
+    <string name="insights_people">الأشخاص</string>
+    <string name="insights_new_accounts">حسابات جديدة: %1$s</string>
+    <string name="insights_was">سابقًا %1$s</string>
+    <string name="insights_change_new">جديد</string>
+    <string name="insights_change_up">ارتفاع بنسبة %1$s عن الفترة السابقة</string>
+    <string name="insights_change_down">انخفاض بنسبة %1$s عن الفترة السابقة</string>
+    <string name="insights_change_none">لا تغيير عن الفترة السابقة</string>
+    <string name="insights_activity">النشاط</string>
+    <string name="insights_this_period">هذه الفترة</string>
+    <string name="insights_previous_period">الفترة السابقة</string>
+    <string name="insights_bucket">%1$s: %2$s، سابقًا %3$s</string>
+    <string name="insights_empty">لا يوجد نشاط في هذه الفترة</string>
+    <string name="insights_empty_detail">جرّب فترة أطول.</string>
+    <string name="insights_no_access">الإحصاءات غير متاحة</string>
+    <string name="insights_no_access_detail">اطلب من أحد المسؤولين الوصول إلى إحصاءات وكلائك.</string>
+    <string name="insights_load_failed">تعذّر تحميل الإحصاءات</string>
+    <string name="insights_stale">تعذّر التحديث. قد تكون هذه الأرقام قديمة.</string>
+    <string name="insights_scope_title">عرض الأرقام لـ</string>
+    <string name="insights_scope_all">كل النشاط</string>
+    <string name="insights_scope_agents">كل الوكلاء</string>
+    <string name="insights_no_agents">لا يوجد وكلاء مطابقون</string>
+    <string name="insights_retry">إعادة المحاولة</string>
+    <string name="insights_search_agents">البحث في الوكلاء…</string>
+</resources>

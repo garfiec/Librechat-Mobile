@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Statistika</string>
+    <string name="insights_period_day">24 valandos</string>
+    <string name="insights_period_week">7 dienos</string>
+    <string name="insights_period_month">30 dienų</string>
+    <string name="insights_active_users">Aktyvūs naudotojai</string>
+    <string name="insights_conversations">Pokalbiai</string>
+    <string name="insights_messages">Žinutės</string>
+    <string name="insights_spend">Išlaidos</string>
+    <string name="insights_tokens">Žetonai</string>
+    <string name="insights_people">Žmonės</string>
+    <string name="insights_new_accounts">Naujos paskyros: %1$s</string>
+    <string name="insights_was">buvo %1$s</string>
+    <string name="insights_change_new">Nauja</string>
+    <string name="insights_change_up">%1$s daugiau nei ankstesniu laikotarpiu</string>
+    <string name="insights_change_down">%1$s mažiau nei ankstesniu laikotarpiu</string>
+    <string name="insights_change_none">Nepakito, palyginti su ankstesniu laikotarpiu</string>
+    <string name="insights_activity">Aktyvumas</string>
+    <string name="insights_this_period">Šis laikotarpis</string>
+    <string name="insights_previous_period">Ankstesnis laikotarpis</string>
+    <string name="insights_bucket">%1$s: %2$s, anksčiau %3$s</string>
+    <string name="insights_empty">Šiuo laikotarpiu aktyvumo nebuvo</string>
+    <string name="insights_empty_detail">Pabandykite ilgesnį laikotarpį.</string>
+    <string name="insights_no_access">Statistika nepasiekiama</string>
+    <string name="insights_no_access_detail">Paprašykite administratoriaus prieigos prie savo agentų statistikos.</string>
+    <string name="insights_load_failed">Nepavyko įkelti statistikos</string>
+    <string name="insights_stale">Nepavyko atnaujinti. Šie skaičiai gali būti pasenę.</string>
+    <string name="insights_scope_title">Rodyti skaičius</string>
+    <string name="insights_scope_all">Visas aktyvumas</string>
+    <string name="insights_scope_agents">Visi agentai</string>
+    <string name="insights_no_agents">Nėra atitinkančių agentų</string>
+    <string name="insights_retry">Bandyti dar kartą</string>
+    <string name="insights_search_agents">Ieškoti agentų…</string>
+</resources>

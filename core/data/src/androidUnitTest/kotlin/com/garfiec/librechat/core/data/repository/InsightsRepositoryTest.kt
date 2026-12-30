@@ -1,0 +1,64 @@
+package com.garfiec.librechat.core.data.repository
+
+import com.garfiec.librechat.core.common.DetectedBackend
+import com.garfiec.librechat.core.common.identity.AccountId
+import com.garfiec.librechat.core.common.identity.AccountState
+import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
+import com.garfiec.librechat.core.common.result.ApiException
+import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.config.StartupConfig
+import com.garfiec.librechat.core.model.insights.InsightsAccess
+import com.garfiec.librechat.core.model.insights.InsightsScope
+import com.garfiec.librechat.core.network.api.InsightsApi
+import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+class InsightsRepositoryTest {
+    private val api = mockk<InsightsApi>()
+    private val backend = MutableStateFlow<DetectedBackend?>(null)
+    private val configRepository = mockk<ConfigRepository> {
+        every { startupConfig } returns MutableStateFlow(StartupConfig(insightsEnabled = true))
+        every { detectedBackend } returns backend
+    }
+    private val account = InMemoryActiveAccountProvider(AccountState.Resolved(ACCOUNT_A))
+    private val repository = InsightsRepositoryImpl(api, configRepository, account)
+
+    @Test
+    fun `a server with the older insights is not asked`() = runTest {
+        assertThat(repository.offered(isAdmin = false).first()).isFalse()
+        backend.value = DetectedBackend(version = "0.8.9")
+        assertThat(repository.offered(isAdmin = false).first()).isFalse()
+        backend.value = DetectedBackend(version = "0.9.0-rc1")
+        assertThat(repository.offered(isAdmin = false).first()).isTrue()
+    }
+
+    @Test
+    fun `scopes belong to the account they were asked for`() = runTest {
+        coEvery { api.access() } returns InsightsAccess(access = true, scopes = listOf(InsightsScope.ALL))
+        repository.loadScopes()
+        assertThat(repository.scopes.first()).containsExactly(InsightsScope.ALL)
+
+        account.set(ACCOUNT_B)
+        assertThat(repository.scopes.first()).isEmpty()
+    }
+
+    @Test
+    fun `a refusal is an answer of no scopes and an outage is not`() = runTest {
+        coEvery { api.access() } throws ApiException(404, "Not found")
+        assertThat(repository.loadScopes()).isEqualTo(Result.Success(emptyList<String>()))
+
+        coEvery { api.access() } throws ApiException(500, "Down")
+        assertThat(repository.loadScopes()).isInstanceOf(Result.Error::class.java)
+    }
+
+    private companion object {
+        val ACCOUNT_A = AccountId("a")
+        val ACCOUNT_B = AccountId("b")
+    }
+}

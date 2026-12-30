@@ -1078,6 +1078,8 @@
     <string name="category_privacy_data">Privacidad y datos</string>
     <string name="category_administration">Administración</string>
     <string name="settings_home_admin_summary">Permisos de habilidades y memoria</string>
+    <string name="settings_home_insights">Estadísticas</string>
+    <string name="settings_home_insights_summary">Cómo se usa tu servidor</string>
     <string name="settings_home_offline_reading">Lectura sin conexión: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Servidor %2$s</string>
     <string name="appearance_section_theme">Tema</string>

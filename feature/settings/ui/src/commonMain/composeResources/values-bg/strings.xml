@@ -994,6 +994,8 @@
     <string name="category_privacy_data">Поверителност и данни</string>
     <string name="category_administration">Администриране</string>
     <string name="settings_home_admin_summary">Разрешения за умения и памет</string>
+    <string name="settings_home_insights">Статистика</string>
+    <string name="settings_home_insights_summary">Как се използва сървърът ви</string>
     <string name="settings_home_offline_reading">Четене офлайн: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Сървър %2$s</string>
     <string name="appearance_section_theme">Тема</string>

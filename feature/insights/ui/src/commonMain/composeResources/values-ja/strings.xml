@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">インサイト</string>
+    <string name="insights_period_day">24時間</string>
+    <string name="insights_period_week">7日間</string>
+    <string name="insights_period_month">30日間</string>
+    <string name="insights_active_users">アクティブユーザー</string>
+    <string name="insights_conversations">会話</string>
+    <string name="insights_messages">メッセージ</string>
+    <string name="insights_spend">支出</string>
+    <string name="insights_tokens">トークン</string>
+    <string name="insights_people">人数</string>
+    <string name="insights_new_accounts">新規アカウント: %1$s</string>
+    <string name="insights_was">前回 %1$s</string>
+    <string name="insights_change_new">新規</string>
+    <string name="insights_change_up">前の期間より%1$s増</string>
+    <string name="insights_change_down">前の期間より%1$s減</string>
+    <string name="insights_change_none">前の期間から変化なし</string>
+    <string name="insights_activity">アクティビティ</string>
+    <string name="insights_this_period">この期間</string>
+    <string name="insights_previous_period">前の期間</string>
+    <string name="insights_bucket">%1$s: %2$s、前回 %3$s</string>
+    <string name="insights_empty">この期間のアクティビティはありません</string>
+    <string name="insights_empty_detail">より長い期間をお試しください。</string>
+    <string name="insights_no_access">インサイトは利用できません</string>
+    <string name="insights_no_access_detail">エージェントのインサイトへのアクセス権を管理者に依頼してください。</string>
+    <string name="insights_load_failed">インサイトを読み込めませんでした</string>
+    <string name="insights_stale">更新できませんでした。これらの数値は古い可能性があります。</string>
+    <string name="insights_scope_title">表示する対象</string>
+    <string name="insights_scope_all">すべてのアクティビティ</string>
+    <string name="insights_scope_agents">すべてのエージェント</string>
+    <string name="insights_no_agents">一致するエージェントはありません</string>
+    <string name="insights_retry">再試行</string>
+    <string name="insights_search_agents">エージェントを検索…</string>
+</resources>

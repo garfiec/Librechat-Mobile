@@ -51,6 +51,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     /** Ends the active account's session and opens its sign-in, keeping the account. */
     onSignInAgain: () -> Unit,
     onNavigateToArchive: () -> Unit = {},
+    onOpenInsights: () -> Unit = {},
     /** Opens a conversation in the chat: a Shared chats card's "Open chat". */
     onOpenConversation: (conversationId: String) -> Unit = {},
     /** Back to the chat that opened Provider Keys, with the save's or revoke's confirmation. */
@@ -60,6 +61,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         SettingsHomeScreen(
             onNavigateBack = onBack,
             onOpenPage = onNavigate,
+            onOpenInsights = onOpenInsights,
         ) { page, onSelectPage, contentPadding, snackbarHostState ->
             SettingsPaneContent(
                 page = page,

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">인사이트</string>
+    <string name="insights_period_day">24시간</string>
+    <string name="insights_period_week">7일</string>
+    <string name="insights_period_month">30일</string>
+    <string name="insights_active_users">활성 사용자</string>
+    <string name="insights_conversations">대화</string>
+    <string name="insights_messages">메시지</string>
+    <string name="insights_spend">지출</string>
+    <string name="insights_tokens">토큰</string>
+    <string name="insights_people">사용자 수</string>
+    <string name="insights_new_accounts">새 계정: %1$s</string>
+    <string name="insights_was">이전 %1$s</string>
+    <string name="insights_change_new">신규</string>
+    <string name="insights_change_up">이전 기간보다 %1$s 증가</string>
+    <string name="insights_change_down">이전 기간보다 %1$s 감소</string>
+    <string name="insights_change_none">이전 기간과 동일</string>
+    <string name="insights_activity">활동</string>
+    <string name="insights_this_period">이번 기간</string>
+    <string name="insights_previous_period">이전 기간</string>
+    <string name="insights_bucket">%1$s: %2$s, 이전 %3$s</string>
+    <string name="insights_empty">이 기간에는 활동이 없습니다</string>
+    <string name="insights_empty_detail">더 긴 기간을 선택해 보세요.</string>
+    <string name="insights_no_access">인사이트를 사용할 수 없습니다</string>
+    <string name="insights_no_access_detail">관리자에게 에이전트 인사이트 접근 권한을 요청하세요.</string>
+    <string name="insights_load_failed">인사이트를 불러올 수 없습니다</string>
+    <string name="insights_stale">새로 고칠 수 없습니다. 이 수치는 최신이 아닐 수 있습니다.</string>
+    <string name="insights_scope_title">수치 표시 대상</string>
+    <string name="insights_scope_all">전체 활동</string>
+    <string name="insights_scope_agents">모든 에이전트</string>
+    <string name="insights_no_agents">일치하는 에이전트가 없습니다</string>
+    <string name="insights_retry">다시 시도</string>
+    <string name="insights_search_agents">에이전트 검색…</string>
+</resources>

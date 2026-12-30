@@ -42,6 +42,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsHomeScreen(
     onNavigateBack: () -> Unit,
     onOpenPage: (SettingsPaneRoute) -> Unit,
+    onOpenInsights: () -> Unit,
     modifier: Modifier = Modifier,
     accountViewModel: AccountSettingsViewModel = koinViewModel(),
     generalViewModel: GeneralSettingsViewModel = koinViewModel(),
@@ -115,6 +116,7 @@ fun SettingsHomeScreen(
         profile = profile,
         summaries = summaries,
         showAdministration = account.isAdmin,
+        onOpenInsights = onOpenInsights.takeIf { account.showInsights },
         openPage = openPage.toPage(),
         onOpenPage = { onOpenPage(it.toRoute()) },
         onSelectPage = { openPage = it.toRoute() },

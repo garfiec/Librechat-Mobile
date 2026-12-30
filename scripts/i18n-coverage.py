@@ -107,6 +107,7 @@ EXPECTED_MODULES = (
     "feature/chat/ui",
     "feature/conversations/ui",
     "feature/files/ui",
+    "feature/insights/ui",
     "feature/schedules/ui",
     "feature/settings/ui",
     "feature/skills/ui",

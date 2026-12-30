@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
@@ -76,13 +77,14 @@ data class SettingsHomeSummaries(
 /**
  * The Settings home's page: narrow, the category list, whose rows open their page through [onOpenPage];
  * from [TWO_PANE_MIN_WIDTH] the list stays on the left with [openPage] drawn beside it by [page], and a
- * row switches it through [onSelectPage].
+ * row switches it through [onSelectPage]. [onOpenInsights] is null for an account without Insights.
  */
 @Composable
 fun SettingsHomeScreenContent(
     profile: SettingsHomeProfile,
     summaries: SettingsHomeSummaries,
     showAdministration: Boolean,
+    onOpenInsights: (() -> Unit)?,
     openPage: SettingsPage,
     onOpenPage: (SettingsPage) -> Unit,
     onSelectPage: (SettingsPage) -> Unit,
@@ -103,6 +105,7 @@ fun SettingsHomeScreenContent(
                     profile = profile,
                     summaries = summaries,
                     showAdministration = showAdministration,
+                    onOpenInsights = onOpenInsights,
                     onOpen = onOpenPage,
                     contentPadding = contentPadding,
                 )
@@ -111,6 +114,7 @@ fun SettingsHomeScreenContent(
                     profile = profile,
                     summaries = summaries,
                     showAdministration = showAdministration,
+                    onOpenInsights = onOpenInsights,
                     openPage = openPage,
                     onOpen = onSelectPage,
                     contentPadding = contentPadding,
@@ -135,6 +139,7 @@ internal fun SettingsHomeTwoPane(
     profile: SettingsHomeProfile,
     summaries: SettingsHomeSummaries,
     showAdministration: Boolean,
+    onOpenInsights: (() -> Unit)?,
     openPage: SettingsPage,
     onOpen: (SettingsPage) -> Unit,
     modifier: Modifier = Modifier,
@@ -151,6 +156,7 @@ internal fun SettingsHomeTwoPane(
                 profile = profile,
                 summaries = summaries,
                 showAdministration = showAdministration,
+                onOpenInsights = onOpenInsights,
                 onOpen = onOpen,
                 modifier = Modifier.width(listWidth),
                 contentPadding = PaddingValues(
@@ -173,6 +179,7 @@ internal fun SettingsHomeContent(
     profile: SettingsHomeProfile,
     summaries: SettingsHomeSummaries,
     showAdministration: Boolean,
+    onOpenInsights: (() -> Unit)?,
     onOpen: (SettingsPage) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -193,6 +200,17 @@ internal fun SettingsHomeContent(
         adaptiveSection { homeRows(CATEGORY_ROWS, summaries, openPage, onOpen) }
         item(key = "more_gap") { Spacer(modifier = Modifier.height(24.dp)) }
         adaptiveSection {
+            if (onOpenInsights != null) {
+                row(key = "insights") {
+                    // Opens a screen of its own from either layout, so it is never the row marked open.
+                    SettingsRow(
+                        title = stringResource(Res.string.settings_home_insights),
+                        summary = stringResource(Res.string.settings_home_insights_summary),
+                        icon = Icons.Default.BarChart,
+                        onClick = onOpenInsights,
+                    )
+                }
+            }
             homeRows(MORE_ROWS.filter { showAdministration || it.key != "administration" }, summaries, openPage, onOpen)
         }
         item(key = "bottom_gap") { Spacer(modifier = Modifier.height(32.dp)) }

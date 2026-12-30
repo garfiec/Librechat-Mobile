@@ -994,6 +994,8 @@
     <string name="category_privacy_data">Gizlilik ve veriler</string>
     <string name="category_administration">Yönetim</string>
     <string name="settings_home_admin_summary">Yetenek ve bellek izinleri</string>
+    <string name="settings_home_insights">İstatistikler</string>
+    <string name="settings_home_insights_summary">Sunucunuz nasıl kullanılıyor</string>
     <string name="settings_home_offline_reading">Çevrimdışı okuma: %1$s</string>
     <string name="settings_home_about_summary">%1$s · Sunucu %2$s</string>
     <string name="appearance_section_theme">Tema</string>

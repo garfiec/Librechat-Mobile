@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Статистика</string>
+    <string name="insights_period_day">24 часа</string>
+    <string name="insights_period_week">7 дни</string>
+    <string name="insights_period_month">30 дни</string>
+    <string name="insights_active_users">Активни потребители</string>
+    <string name="insights_conversations">Разговори</string>
+    <string name="insights_messages">Съобщения</string>
+    <string name="insights_spend">Разходи</string>
+    <string name="insights_tokens">Токени</string>
+    <string name="insights_people">Хора</string>
+    <string name="insights_new_accounts">Нови акаунти: %1$s</string>
+    <string name="insights_was">преди %1$s</string>
+    <string name="insights_change_new">Ново</string>
+    <string name="insights_change_up">С %1$s повече от предишния период</string>
+    <string name="insights_change_down">С %1$s по-малко от предишния период</string>
+    <string name="insights_change_none">Без промяна спрямо предишния период</string>
+    <string name="insights_activity">Активност</string>
+    <string name="insights_this_period">Този период</string>
+    <string name="insights_previous_period">Предишен период</string>
+    <string name="insights_bucket">%1$s: %2$s, преди %3$s</string>
+    <string name="insights_empty">Няма активност в този период</string>
+    <string name="insights_empty_detail">Опитайте с по-дълъг период.</string>
+    <string name="insights_no_access">Статистиката не е налична</string>
+    <string name="insights_no_access_detail">Поискайте от администратор достъп до статистиката за вашите агенти.</string>
+    <string name="insights_load_failed">Статистиката не можа да се зареди</string>
+    <string name="insights_stale">Обновяването не бе успешно. Тези данни може да са остарели.</string>
+    <string name="insights_scope_title">Показване на данни за</string>
+    <string name="insights_scope_all">Цялата активност</string>
+    <string name="insights_scope_agents">Всички агенти</string>
+    <string name="insights_no_agents">Няма съвпадащи агенти</string>
+    <string name="insights_retry">Повторен опит</string>
+    <string name="insights_search_agents">Търсене на агенти…</string>
+</resources>

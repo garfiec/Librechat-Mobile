@@ -110,6 +110,7 @@ class AccountSettingsViewModelTest {
         keyRepository = keyRepository,
         roleRepository = roleRepository,
         passkeyRepository = passkeyRepository,
+        insightsRepository = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
         clock = clock,
     )
