@@ -28,19 +28,23 @@ export const meta = {
 //   targetCommit:  full SHA
 //   baseVersion, anchorTag, targetTag (release/rc only), sha8 (partial only)
 //   bumpVersion:   FALSE in audit mode (the pin does not move) and for later waves of one sync
-//   createBranch:  FALSE when branchName already exists (later waves)
-//   branchName, skillDir, artifactsDir, reportPath
+//   createBranch:  FALSE when branchName already exists (a rerun for leftovers)
+//   branchName, skillDir
+//   waveBase:      commit this wave starts from; only when that isn't the merge base with origin/develop
+//                  (a wave stacked on an unmerged one)
 //   locales:       values-* directory names to translate into; [] skips the phase
 // }
 
 const A = typeof args === 'string' ? JSON.parse(args) : (args || {})
-for (const k of ['items', 'findingsDir', 'mode', 'targetMode', 'targetCommit', 'branchName', 'skillDir', 'reportPath']) {
+for (const k of ['items', 'findingsDir', 'mode', 'targetMode', 'targetCommit', 'branchName', 'skillDir']) {
   if (!A[k]) throw new Error(`sync-upstream-implement: args.${k} is required`)
 }
 const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v)
 const ITEMS = parse(A.items)
 const DECISIONS = parse(A.decisions) || []
 const LOCALES = parse(A.locales) || []
+// Review, translation and test plan look at this wave's commits only: the whole sync is too big for one agent.
+const WAVE = `${A.waveBase || '$(git merge-base origin/develop HEAD)'}..HEAD`
 if (!ITEMS.length) throw new Error('sync-upstream-implement: args.items is empty')
 
 async function must(prompt, opts) {
@@ -245,7 +249,7 @@ if (LOCALES.length) {
   const done = await parallel(batches.map((b, i) => () => must(`${CONTEXT}
 
 Translate the app's new and reworded English strings on branch ${A.branchName} into: ${b.join(', ')}. Repo root is CWD.
-Find them with git diff over composeResources/values/ since the branch point, and with scripts/i18n-coverage.py --json for keys
+Find them with git diff "${WAVE}" over composeResources/values/, and with scripts/i18n-coverage.py --json for keys
 missing from your languages. Read the existing translations in each file first and keep their terms, tone and form of
 address; keep placeholders, escapes and plural categories intact. Edit only the strings files of your languages. Don't commit:
 other agents are editing the other languages. Finish with scripts/i18n-coverage.py clean for your languages.`,
@@ -379,12 +383,12 @@ while (reviewRound < MAX_REVIEW_ROUNDS && (reviewRound < REVIEW_ROLES.length || 
 
 You are an INDEPENDENT ${role} for a Switchboard upstream ${A.mode}. You have NOT seen any prior
 review pass — that independence is the point. Repo root is CWD; branch is ${A.branchName}.
-Read the approved discovery report at ${A.reportPath} and compare it against the actual changes on the branch
-(git diff/log against the branch point).
+Compare the findings below with this wave's changes: git log --stat "${WAVE}", then git diff "${WAVE}" -- <paths>, area by
+area. Commits before that range were reviewed already.
 
 Hunt for:
-- Parts of the findings below that aren't built, or can't be reached in the UI. Judge only these: the report's other findings
-  belong to other waves, and a decision by the user overrides the finding.
+- Parts of the findings below that aren't built, or can't be reached in the UI. Judge only these: the sync's other
+  findings belong to other waves, and a decision by the user overrides the finding.
 ${itemList(ITEMS)}
 - Changes that belong to no finding.
 - Backward-compat regressions on older-server paths (a bare final-version gate that should be rc1/supportsFeature).
@@ -427,7 +431,7 @@ const testPlan = await must(
   `${CONTEXT}
 
 Write the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is CWD.
-Read these findings and the branch diff:
+Read these findings and this wave's diff (git diff "${WAVE}", area by area):
 ${itemList(ITEMS)}
 One row per capability a user can observe, plus rows for older servers (a gated feature is HIDDEN there and nothing
 breaks) and for what this branch could have broken nearby. For a removal, the row checks that the user still gets
