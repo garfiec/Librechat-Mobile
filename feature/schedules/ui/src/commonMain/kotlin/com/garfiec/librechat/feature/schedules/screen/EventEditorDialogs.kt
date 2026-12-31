@@ -44,25 +44,14 @@ import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveRadioButton
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.theme.statusColors
-import com.garfiec.librechat.feature.schedules.components.eventActorsLabel
 import com.garfiec.librechat.feature.schedules.components.eventIcon
 import com.garfiec.librechat.feature.schedules.components.eventProviderName
 import com.garfiec.librechat.feature.schedules.components.eventSkipLabel
-import com.garfiec.librechat.feature.schedules.components.eventTitle
 import com.garfiec.librechat.feature.schedules.components.eventTypeLabel
-import com.garfiec.librechat.feature.schedules.components.limits
 import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.automations_new
 import com.garfiec.librechat.feature.schedules.resources.automations_new_schedule
 import com.garfiec.librechat.feature.schedules.resources.automations_new_schedule_body
-import com.garfiec.librechat.feature.schedules.resources.event_bots_allowed
-import com.garfiec.librechat.feature.schedules.resources.event_bots_ignored
-import com.garfiec.librechat.feature.schedules.resources.event_editor_actors
-import com.garfiec.librechat.feature.schedules.resources.event_editor_bots
-import com.garfiec.librechat.feature.schedules.resources.event_editor_events
-import com.garfiec.librechat.feature.schedules.resources.event_editor_limits
-import com.garfiec.librechat.feature.schedules.resources.event_field_instructions
-import com.garfiec.librechat.feature.schedules.resources.event_limits_none
 import com.garfiec.librechat.feature.schedules.resources.event_merge_body
 import com.garfiec.librechat.feature.schedules.resources.event_merge_continue
 import com.garfiec.librechat.feature.schedules.resources.event_merge_mine
@@ -84,8 +73,8 @@ import com.garfiec.librechat.feature.schedules.resources.event_test_unchecked
 import com.garfiec.librechat.feature.schedules.resources.event_type_webhook
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_retry
 import com.garfiec.librechat.feature.schedules.resources.schedules_at_limit
-import com.garfiec.librechat.feature.schedules.viewmodel.EventDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.EventDraftPart
+import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.EventMerge
 import com.garfiec.librechat.feature.schedules.viewmodel.EventTestState
 import org.jetbrains.compose.resources.stringResource
@@ -162,7 +151,7 @@ private fun ChoiceRow(icon: ImageVector, title: String, body: String, enabled: B
 
 /** Both sides changed these parts: one choice each, mine to begin with. */
 @Composable
-internal fun EventMergeDialog(merge: EventMerge, provider: String, onResolve: (theirs: Set<EventDraftPart>) -> Unit) {
+internal fun EventMergeDialog(merge: EventMerge, uiState: EventEditorUiState, onResolve: (theirs: Set<EventDraftPart>) -> Unit) {
     var theirs by remember(merge) { mutableStateOf(emptySet<EventDraftPart>()) }
     AdaptiveAlertDialog(
         // Only Continue closes it: leaving would lose the question, not the changes.
@@ -175,12 +164,12 @@ internal fun EventMergeDialog(merge: EventMerge, provider: String, onResolve: (t
                     Column(Modifier.selectableGroup()) {
                         Text(eventPartLabel(part), style = MaterialTheme.typography.labelLarge)
                         MergeOption(
-                            text = stringResource(Res.string.event_merge_mine, eventPartValue(part, merge.draft, provider)),
+                            text = stringResource(Res.string.event_merge_mine, eventPartValue(part, merge.draft, uiState)),
                             selected = part !in theirs,
                             onClick = { theirs = theirs - part },
                         )
                         MergeOption(
-                            text = stringResource(Res.string.event_merge_theirs, eventPartValue(part, merge.theirs, provider)),
+                            text = stringResource(Res.string.event_merge_theirs, eventPartValue(part, merge.theirs, uiState)),
                             selected = part in theirs,
                             onClick = { theirs = theirs + part },
                         )
@@ -207,29 +196,6 @@ private fun MergeOption(text: String, selected: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 5, overflow = TextOverflow.Ellipsis)
     }
-}
-
-@Composable
-private fun eventPartLabel(part: EventDraftPart): String = stringResource(
-    when (part) {
-        EventDraftPart.EVENTS -> Res.string.event_editor_events
-        EventDraftPart.ACTORS -> Res.string.event_editor_actors
-        EventDraftPart.BOTS -> Res.string.event_editor_bots
-        EventDraftPart.LIMITS -> Res.string.event_editor_limits
-        EventDraftPart.PROMPT -> Res.string.event_field_instructions
-    },
-)
-
-@Composable
-private fun eventPartValue(part: EventDraftPart, draft: EventDraft, provider: String): String = when (part) {
-    EventDraftPart.EVENTS -> eventTitle(draft.events)
-    EventDraftPart.ACTORS -> eventActorsLabel(draft.actors, provider)
-    EventDraftPart.BOTS -> stringResource(if (draft.bots) Res.string.event_bots_allowed else Res.string.event_bots_ignored)
-    EventDraftPart.LIMITS -> draft.limits.limits()
-        .map { (label, values) -> "${stringResource(label)}: ${values.joinToString(", ")}" }
-        .joinToString(" · ")
-        .ifEmpty { stringResource(Res.string.event_limits_none) }
-    EventDraftPart.PROMPT -> draft.prompt
 }
 
 /** What the saved rules make of a made-up event. */

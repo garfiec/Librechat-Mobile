@@ -25,6 +25,7 @@ internal fun eventEditorError(code: String?, body: String?, answered: Boolean, c
     EventErrorCode.HOOKS -> hooksError(body)
     EventErrorCode.CONNECTION_UNAVAILABLE -> EventEditorError(Reason.PROVIDER_UNREACHABLE)
     EventErrorCode.PROJECT_UNAVAILABLE -> EventEditorError(Reason.PROJECT)
+    EventErrorCode.PROJECT_SELECTION_UNAVAILABLE -> EventEditorError(Reason.PROJECT_NOT_OFFERED)
     else -> EventEditorError(if (creating && !answered) Reason.UNCONFIRMED else Reason.FAILED)
 }
 

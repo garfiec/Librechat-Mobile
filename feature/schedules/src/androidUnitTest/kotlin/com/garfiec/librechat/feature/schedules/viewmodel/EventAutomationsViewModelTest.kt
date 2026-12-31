@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.config.StartupConfig
@@ -47,6 +48,7 @@ class EventAutomationsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = mockk<EventAutomationRepository>()
     private val agentRepository = mockk<AgentRepository>()
+    private val projectRepository = mockk<ProjectRepository>()
     private val configRepository = mockk<ConfigRepository>()
     private val roleRepository = mockk<RoleRepository>()
     private val automation = EventSubscription(
@@ -291,6 +293,8 @@ class EventAutomationsViewModelTest {
         every { configRepository.serverUrl } returns flowOf("https://chat.example.com/")
         every { roleRepository.userPermissions } returns
             MutableStateFlow(UserRolePermissions("user", permissions = mapOf("AGENT_EVENTS" to role)))
-        return EventAutomationsViewModel(repository, agentRepository, configRepository, roleRepository, automationId)
+        return EventAutomationsViewModel(
+            repository, agentRepository, projectRepository, configRepository, roleRepository, automationId,
+        )
     }
 }

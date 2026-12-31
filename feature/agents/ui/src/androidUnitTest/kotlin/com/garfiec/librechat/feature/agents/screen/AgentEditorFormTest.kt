@@ -42,6 +42,7 @@ class AgentEditorFormTest {
                     actions = actions,
                     avatarPicker = { _, _ -> },
                     aclSection = {},
+                    automationsSection = {},
                 )
             }
         }

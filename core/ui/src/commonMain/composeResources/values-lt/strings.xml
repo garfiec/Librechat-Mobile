@@ -467,6 +467,7 @@
     <string name="run_grant_changed_tools">Pasikeitė po leidimo, dabar atmetami: %1$s</string>
     <string name="run_grant_other_allowed">Kiti leidžiami įrankiai: %1$s</string>
     <string name="run_grant_none_selected">Norėdami patvirtinti, pasirinkite bent vieną įrankį.</string>
+    <string name="run_grant_needs_code">Kad patvirtintumėte, leiskite kodo vykdymą. Jo reikia kodo darbo sritims.</string>
     <string name="run_grant_hours">Leidimo galiojimo trukmė (val.)</string>
     <string name="run_grant_hours_range">Nuo 1 iki %1$d</string>
     <string name="run_grant_retry">Bandyti dar kartą</string>

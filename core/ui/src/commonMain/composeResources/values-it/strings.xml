@@ -467,6 +467,7 @@
     <string name="run_grant_changed_tools">Modificati dopo il consenso, ora rifiutati: %1$s</string>
     <string name="run_grant_other_allowed">Altri strumenti consentiti: %1$s</string>
     <string name="run_grant_none_selected">Scegli almeno uno strumento per confermare.</string>
+    <string name="run_grant_needs_code">Consenti l'esecuzione di codice per confermare. Gli spazi di lavoro del codice ne hanno bisogno.</string>
     <string name="run_grant_hours">Durata dell'autorizzazione (ore)</string>
     <string name="run_grant_hours_range">Da 1 a %1$d</string>
     <string name="run_grant_retry">Riprova</string>

@@ -482,4 +482,9 @@
     <string name="artifacts_in_chat_note">Artefaktai yra žinutėje, kurioje buvo sukurti.</string>
     <string name="artifacts_library_title">Įrašomi į jūsų artefaktų biblioteką</string>
     <string name="artifacts_library_note">Agentas gali prie jų grįžti ir juos pakeisti. Kiekviena versija išsaugoma, o jūs galite juos bendrinti.</string>
+    <string name="agent_automations">Automatizavimas</string>
+    <string name="agent_scheduled_chats">Suplanuoti pokalbiai</string>
+    <string name="agent_automations_note">Paleiskite šį agentą, kai jūsų nėra. Kiekvienas agento naudotojas automatizavimą nusistato pats.</string>
+    <string name="agent_automations_schedules">Suplanuota: %1$d</string>
+    <string name="agent_automations_events">Įvykių paleidikliai: %1$d</string>
 </resources>

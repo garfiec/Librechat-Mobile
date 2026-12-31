@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.code.CodeWorkspaceAgents
 import com.garfiec.librechat.core.model.schedule.MCP_ALL
 import com.garfiec.librechat.core.model.schedule.MCP_DELIMITER
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
@@ -31,6 +32,7 @@ import com.garfiec.librechat.core.ui.resources.run_grant_changed_tools
 import com.garfiec.librechat.core.ui.resources.run_grant_everything
 import com.garfiec.librechat.core.ui.resources.run_grant_everything_allowed
 import com.garfiec.librechat.core.ui.resources.run_grant_everything_note
+import com.garfiec.librechat.core.ui.resources.run_grant_needs_code
 import com.garfiec.librechat.core.ui.resources.run_grant_none_selected
 import com.garfiec.librechat.core.ui.resources.run_grant_other_allowed
 import com.garfiec.librechat.core.ui.resources.run_grant_other_tools
@@ -108,6 +110,8 @@ fun GrantToolsChoice(
         }
         if (!choice.allowsSomething) {
             Text(stringResource(Res.string.run_grant_none_selected), style = note, color = MaterialTheme.colorScheme.error)
+        } else if (choice.lacksCode(view)) {
+            Text(stringResource(Res.string.run_grant_needs_code), style = note, color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -224,7 +228,7 @@ private fun CheckboxRow(
 @Composable
 fun grantToolLabel(tool: String, servers: List<String>): String {
     when (tool) {
-        "execute_code" -> return stringResource(Res.string.run_grant_tool_code)
+        CodeWorkspaceAgents.EXECUTE_CODE -> return stringResource(Res.string.run_grant_tool_code)
         "web_search" -> return stringResource(Res.string.run_grant_tool_web)
         "file_search" -> return stringResource(Res.string.run_grant_tool_files)
         "skills" -> return stringResource(Res.string.run_grant_tool_skills)

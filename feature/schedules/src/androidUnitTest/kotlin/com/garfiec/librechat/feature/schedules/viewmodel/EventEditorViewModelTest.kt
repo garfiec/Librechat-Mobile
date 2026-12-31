@@ -1,12 +1,26 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
+import com.garfiec.librechat.core.common.EndpointConstants
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.AllProjects
+import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.Agent
+import com.garfiec.librechat.core.model.ChatProject
+import com.garfiec.librechat.core.model.EndpointConfig
+import com.garfiec.librechat.core.model.code.CodeEnvironmentStatus
+import com.garfiec.librechat.core.model.code.CodeWorkspaceDescriptor
+import com.garfiec.librechat.core.model.code.PublicCodeEnvironment
+import com.garfiec.librechat.core.model.code.StatefulCodeSessionsConfig
+import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.events.EventAutomationEdit
 import com.garfiec.librechat.core.model.events.EventConnection
+import com.garfiec.librechat.core.model.events.EventShape
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.EventSubscriptionsResponse
 import com.garfiec.librechat.core.model.events.RenewEventGrant
@@ -17,9 +31,11 @@ import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -34,6 +50,23 @@ class EventEditorViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = mockk<EventAutomationRepository>()
     private val agentRepository = mockk<AgentRepository>()
+    private val projectRepository = mockk<ProjectRepository>()
+    private val environments = mockk<CodeEnvironmentRepository>()
+    private val machine = PublicCodeEnvironment(id = "m1", name = "Mac", type = "attached")
+    private val roleRepository = mockk<RoleRepository> {
+        every { userPermissions } returns MutableStateFlow(null)
+    }
+    private val configRepository = mockk<ConfigRepository> {
+        every { startupConfig } returns MutableStateFlow(StartupConfig(codeEnvironmentDecisionVersion = 1))
+        every { endpointConfigs } returns MutableStateFlow(
+            mapOf(
+                EndpointConstants.AGENTS to EndpointConfig(
+                    capabilities = listOf("execute_code", "stateful_code_sessions"),
+                    statefulCodeSessions = StatefulCodeSessionsConfig(environments = listOf(machine)),
+                ),
+            ),
+        )
+    }
     private val automation = EventSubscription(
         id = "e1",
         connection = "c1",
@@ -214,6 +247,49 @@ class EventEditorViewModelTest {
         assertThat(viewModel().uiState.value.loadFailed).isTrue()
     }
 
+    @Test
+    fun opened_from_an_agent_it_starts_on_it() = runTest(dispatcher) {
+        val vm = viewModel(EventEditorOpening(provider = "webhook", agentId = "a2"))
+        assertThat(vm.uiState.value.draft.agentId).isEqualTo("a2")
+        assertThat(viewModel(EventEditorOpening(provider = "webhook", agentId = "gone")).uiState.value.draft.agentId).isEmpty()
+    }
+
+    @Test
+    fun projects_are_read_only_where_a_connection_takes_one() = runTest(dispatcher) {
+        coEvery { projectRepository.listAllProjectsInCustomOrder(any()) } returns
+            Result.Success(AllProjects(listOf(ChatProject(id = "p1", name = "Home")), isComplete = true))
+        assertThat(viewModel().uiState.value.offersProject).isFalse()
+
+        coEvery { repository.connections() } returns
+            Result.Success(listOf(EventConnection("c1", "github", "acme", shape = EventShape(projectSelection = true))))
+        val state = viewModel().uiState.value
+        assertThat(state.canPickProject).isTrue()
+        assertThat(state.projects).containsExactly(ProjectChoice("p1", "Home"))
+    }
+
+    @Test
+    fun workspaces_are_taken_over_from_the_picker_and_end_kept_access() = runTest(dispatcher) {
+        coEvery { repository.connections() } returns
+            Result.Success(listOf(EventConnection("c1", "github", "acme", shape = EventShape(codeWorkspaces = true))))
+        coEvery { agentRepository.getAgents(any()) } returns Result.Success(
+            listOf(Agent(id = "a1", name = "Dev", tools = listOf("execute_code"), statefulCodeSessions = true, codeEnvironmentId = "m1")),
+        )
+        coEvery { environments.status("m1") } returns Result.Success(
+            CodeEnvironmentStatus("m1", "ready", listOf(CodeWorkspaceDescriptor(id = "w1"), CodeWorkspaceDescriptor(id = "w2"))),
+        )
+        val vm = viewModel()
+        assertThat(vm.uiState.value.workspaces.isOffered).isTrue()
+
+        vm.chooseWorkspaces()
+        vm.workspacePicker.select("m1", "w2")
+        assertThat(vm.uiState.value.draft.workspaces).isEmpty()
+        vm.useWorkspaces()
+
+        assertThat(vm.uiState.value.workspaces.sheet).isNull()
+        assertThat(vm.uiState.value.draft.workspaces.map { it.workspaceId }).containsExactly("w2")
+        assertThat(vm.uiState.value.access).isEqualTo(EventAccessOnSave.AsksAgain)
+    }
+
     private fun listed(vararg automations: EventSubscription) {
         coEvery { repository.list() } returns Result.Success(EventSubscriptionsResponse(automations.toList()))
     }
@@ -223,6 +299,8 @@ class EventEditorViewModelTest {
 
     private fun viewModel(opening: EventEditorOpening = EventEditorOpening("e1")): EventEditorViewModel {
         coEvery { repository.grant("gone") } returns Result.Error(message = "404")
-        return EventEditorViewModel(repository, agentRepository, opening)
+        return EventEditorViewModel(
+            repository, agentRepository, projectRepository, roleRepository, configRepository, environments, opening,
+        )
     }
 }

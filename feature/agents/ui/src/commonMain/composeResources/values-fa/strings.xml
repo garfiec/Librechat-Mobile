@@ -480,4 +480,9 @@
     <string name="artifacts_in_chat_note">آرتیفکت‌ها در همان پیامی می‌مانند که آن‌ها را ساخته است.</string>
     <string name="artifacts_library_title">در کتابخانه آرتیفکت شما ذخیره می‌شوند</string>
     <string name="artifacts_library_note">ایجنت می‌تواند بعداً برگردد و آن‌ها را تغییر دهد. همه نسخه‌ها نگه داشته می‌شوند و می‌توانید آن‌ها را به اشتراک بگذارید.</string>
+    <string name="agent_automations">خودکارسازی‌ها</string>
+    <string name="agent_scheduled_chats">چت‌های زمان‌بندی‌شده</string>
+    <string name="agent_automations_note">این ایجنت را بدون حضور خودتان اجرا کنید. هر کسی که از ایجنت استفاده می‌کند خودکارسازی‌های خودش را تنظیم می‌کند.</string>
+    <string name="agent_automations_schedules">زمان‌بندی‌شده: %1$d</string>
+    <string name="agent_automations_events">محرک‌های رویداد: %1$d</string>
 </resources>

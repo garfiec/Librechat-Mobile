@@ -1,8 +1,10 @@
 package com.garfiec.librechat.feature.schedules.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.feature.schedules.screen.AutomationsAgent
 import com.garfiec.librechat.feature.schedules.screen.EventAutomationScreen
 import com.garfiec.librechat.feature.schedules.screen.EventEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
@@ -26,11 +28,19 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object SchedulesList : SchedulesRoute
 
+/** The automations of one agent; what is created there starts on it. */
+@Serializable data class AgentAutomations(val agentId: String, val agentName: String) : SchedulesRoute
+
 /**
  * [scheduleId] null = create a new schedule; non-null = edit an existing one. [inConversationId] creates
- * one that posts into that chat on every run.
+ * one that posts into that chat on every run, and [agentId] is the agent a new one starts on.
  */
-@Serializable data class ScheduleEditor(val scheduleId: String? = null, val inConversationId: String? = null) : SchedulesRoute
+@Serializable
+data class ScheduleEditor(
+    val scheduleId: String? = null,
+    val inConversationId: String? = null,
+    val agentId: String? = null,
+) : SchedulesRoute
 
 /** Activity; [scheduleId] or [automationId] narrows it to one schedule or event automation. */
 @Serializable data class ScheduleRunHistory(val scheduleId: String? = null, val automationId: String? = null) : SchedulesRoute
@@ -46,8 +56,13 @@ data class FixedRunReview(
 /** One event automation (0.9.0-rc1), by its server id. */
 @Serializable data class EventAutomation(val automationId: String) : SchedulesRoute
 
-/** Edits [automationId], or creates an event automation on one of [provider]'s connections. */
-@Serializable data class EventEditor(val automationId: String? = null, val provider: String = "") : SchedulesRoute
+/** Edits [automationId], or creates an event automation on one of [provider]'s connections, on [agentId] to begin with. */
+@Serializable
+data class EventEditor(
+    val automationId: String? = null,
+    val provider: String = "",
+    val agentId: String? = null,
+) : SchedulesRoute
 
 /**
  * [runHistoryReloads] fires when a link opens the run history while it is already on top;
@@ -65,18 +80,21 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
     val review: (ScheduleRunRow) -> Unit = { row ->
         row.conversationId?.let { onNavigate(FixedRunReview(row.scheduleId, it, row.id)) }
     }
-    entry<SchedulesList> {
+    val list = @Composable { agent: AutomationsAgent? ->
         SchedulesListScreen(
             onBack = onBack,
-            onCreate = { onNavigate(ScheduleEditor(scheduleId = null)) },
+            onCreate = { onNavigate(ScheduleEditor(agentId = agent?.id)) },
             onEdit = { id -> onNavigate(ScheduleEditor(scheduleId = id)) },
             onOpenConversation = onOpenConversation,
             onOpenRuns = { onNavigate(ScheduleRunHistory()) },
             onOpenAgent = onOpenAgent,
             onOpenEvent = { id -> onNavigate(EventAutomation(id)) },
-            onCreateEvent = { provider -> onNavigate(EventEditor(provider = provider)) },
+            onCreateEvent = { provider -> onNavigate(EventEditor(provider = provider, agentId = agent?.id)) },
+            agent = agent,
         )
     }
+    entry<SchedulesList> { list(null) }
+    entry<AgentAutomations> { key -> list(AutomationsAgent(key.agentId, key.agentName)) }
     entry<EventAutomation> { key ->
         EventAutomationScreen(
             automationId = key.automationId,
@@ -88,7 +106,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
     }
     entry<EventEditor> { key ->
         EventEditorScreen(
-            opening = EventEditorOpening(key.automationId, key.provider),
+            opening = EventEditorOpening(key.automationId, key.provider, key.agentId),
             onBack = onBack,
             onDone = { id ->
                 onBack()
@@ -101,6 +119,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
         ScheduleEditorScreen(
             scheduleId = key.scheduleId,
             inConversationId = key.inConversationId,
+            startingAgentId = key.agentId,
             onBack = onBack,
             onSaveComplete = onBack,
             onOpenConversation = onOpenConversation,
@@ -130,6 +149,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
 val schedulesSerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(SchedulesList::class, SchedulesList.serializer())
+        subclass(AgentAutomations::class, AgentAutomations.serializer())
         subclass(ScheduleEditor::class, ScheduleEditor.serializer())
         subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
         subclass(FixedRunReview::class, FixedRunReview.serializer())

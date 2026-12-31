@@ -1,16 +1,23 @@
 package com.garfiec.librechat.feature.schedules.viewmodel
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
 import com.garfiec.librechat.core.model.events.EventConnection
+import com.garfiec.librechat.core.model.events.EventFields
 import com.garfiec.librechat.core.model.events.EventShape
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.schedule.RunGrantRenewal
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
+import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineChoice
+import com.garfiec.librechat.feature.chat.viewmodel.CodeMachineSection
 
-/** How the editor was opened: on [automationId], or for a new automation on one of [provider]'s connections. */
-data class EventEditorOpening(val automationId: String? = null, val provider: String = "")
+/**
+ * How the editor was opened: on [automationId], or for a new automation on one of [provider]'s
+ * connections, with [agentId] already picked when it was opened from that agent.
+ */
+data class EventEditorOpening(val automationId: String? = null, val provider: String = "", val agentId: String? = null)
 
 @Immutable
 data class EventEditorUiState(
@@ -27,6 +34,15 @@ data class EventEditorUiState(
     val agents: List<AgentChoice> = emptyList(),
     /** The rules for who may start a run that the deployment can check; null when it doesn't say. */
     val decidedActors: List<String>? = null,
+    /** The server fills in the fields that instructions insert, so they can be offered. */
+    val insertsFields: Boolean = false,
+    /** Most conditions the server takes. */
+    val conditionLimit: Int = EventFields.RULES_DEFAULT,
+    /** The projects new chats can go to; null while unread. */
+    val projects: List<ProjectChoice>? = null,
+    /** The role may use projects. */
+    val canUseProjects: Boolean = false,
+    val workspaces: EventWorkspaces = EventWorkspaces(),
     /** An edited automation's tool access; null when it couldn't be read. */
     val grant: ScheduleMcpConsentView? = null,
     val isLoading: Boolean = true,
@@ -59,7 +75,12 @@ data class EventEditorUiState(
 
     val hasUnsavedChanges: Boolean get() = !isLoading && savedId == null && draft.settled != loadedDraft.settled
 
-    val problems: List<EventDraftProblem> get() = draft.problems(connection, loadedDraft)
+    val problems: List<EventDraftProblem> get() = draft.problems(connection, loadedDraft, insertsFields)
+
+    /** A server that no longer takes a project still lets a stored one be taken off. */
+    val offersProject: Boolean get() = canPickProject || loadedDraft.projectId != null
+
+    val canPickProject: Boolean get() = shape.projectSelection && canUseProjects
 
     /** Nothing to pick from, or the automation's own connection is out of reach. */
     val connectionMissing: Boolean get() = !isLoading && connections.isEmpty()
@@ -78,12 +99,54 @@ data class EventEditorUiState(
             val active = view.state == ScheduleMcpConsentState.ACTIVE
             return when {
                 // The server also renews access that has ended, which would bring it back unasked.
-                active && renewal != null && !draft.letsMoreInThan(loadedDraft) -> EventAccessOnSave.Kept(renewal, view.tools.servers)
+                // It takes no renewal together with other workspaces either.
+                active && renewal != null && !draft.letsMoreInThan(loadedDraft) && draft.workspaces == loadedDraft.workspaces ->
+                    EventAccessOnSave.Kept(renewal, view.tools.servers)
                 active || renewal != null -> EventAccessOnSave.AsksAgain
                 else -> null
             }
         }
 }
+
+@Immutable
+data class ProjectChoice(val id: String, val name: String)
+
+/** The code workspaces new chats start with. */
+@Immutable
+data class EventWorkspaces(
+    /** Its agent runs code on machines with workspaces to pick, or some are already picked. */
+    val isOffered: Boolean = false,
+    /** Workspace names by [key], for the machines read so far. */
+    val names: Map<String, String> = emptyMap(),
+    /** The open picker. */
+    val sheet: EventWorkspacesSheet? = null,
+) {
+    /** Every workspace [selections] holds, by name where it is known. */
+    fun labels(selections: List<CodeWorkspaceSelection>): List<String> = selections.flatMap { selection ->
+        (listOf(selection.workspaceId) + selection.additionalWorkspaceIds.orEmpty())
+            .map { names[key(selection.environmentId, it)] ?: it }
+    }
+
+    companion object {
+        fun key(environmentId: String, workspaceId: String) = "$environmentId/$workspaceId"
+    }
+}
+
+@Immutable
+data class EventWorkspacesSheet(
+    /** The machines to choose between; empty where the agent has no choice. */
+    val machines: List<CodeMachineChoice> = emptyList(),
+    val sections: List<EventWorkspaceSection> = emptyList(),
+    /** Every machine has its workspace. */
+    val canApply: Boolean = false,
+)
+
+@Immutable
+data class EventWorkspaceSection(val machine: CodeMachineSection, val additional: List<EventAdditionalWorkspace> = emptyList())
+
+/** Another workspace on a machine that the agent may also work in. */
+@Immutable
+data class EventAdditionalWorkspace(val id: String, val name: String, val isOn: Boolean, val canChange: Boolean = true)
 
 sealed interface EventAccessOnSave {
     /** The save renews them. [servers] tells an MCP tool's name from its server's. */
@@ -109,6 +172,9 @@ data class EventEditorError(val reason: Reason, val target: String? = null, val 
         HOOKS,
         PROVIDER_UNREACHABLE,
         PROJECT,
+
+        /** The server doesn't take a project for event automations. */
+        PROJECT_NOT_OFFERED,
         GRANT_CHANGED,
 
         /** No answer to a create, which may have gone through. */

@@ -23,10 +23,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.events.EventAction
 import com.garfiec.librechat.core.model.events.EventProviders
 import com.garfiec.librechat.core.model.events.EventRun
 import com.garfiec.librechat.core.model.events.EventRunReceipt
 import com.garfiec.librechat.core.model.events.EventSubscription
+import com.garfiec.librechat.core.model.events.EventWindow
 import com.garfiec.librechat.core.model.events.manualBlock
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
@@ -48,6 +50,7 @@ import com.garfiec.librechat.core.ui.grant.asConsentDeadline
 import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.eventActorsLabel
 import com.garfiec.librechat.feature.schedules.components.eventAutomationTitle
+import com.garfiec.librechat.feature.schedules.components.eventConditionLabel
 import com.garfiec.librechat.feature.schedules.components.eventGroupLabel
 import com.garfiec.librechat.feature.schedules.components.eventManualBlockLabel
 import com.garfiec.librechat.feature.schedules.components.eventReplyLabel
@@ -67,7 +70,9 @@ import com.garfiec.librechat.feature.schedules.resources.event_automation
 import com.garfiec.librechat.feature.schedules.resources.event_bots_allowed
 import com.garfiec.librechat.feature.schedules.resources.event_bots_ignored
 import com.garfiec.librechat.feature.schedules.resources.event_cap_per_hour
-import com.garfiec.librechat.feature.schedules.resources.event_conditions_count
+import com.garfiec.librechat.feature.schedules.resources.event_conditions_kept
+import com.garfiec.librechat.feature.schedules.resources.event_conditions_match_all
+import com.garfiec.librechat.feature.schedules.resources.event_conditions_match_any
 import com.garfiec.librechat.feature.schedules.resources.event_delete_confirm_body
 import com.garfiec.librechat.feature.schedules.resources.event_delete_confirm_title
 import com.garfiec.librechat.feature.schedules.resources.event_edit
@@ -82,6 +87,8 @@ import com.garfiec.librechat.feature.schedules.resources.event_field_source
 import com.garfiec.librechat.feature.schedules.resources.event_field_window
 import com.garfiec.librechat.feature.schedules.resources.event_gone
 import com.garfiec.librechat.feature.schedules.resources.event_group_only
+import com.garfiec.librechat.feature.schedules.resources.event_kept_watch
+import com.garfiec.librechat.feature.schedules.resources.event_kept_workspaces
 import com.garfiec.librechat.feature.schedules.resources.event_load_failed
 import com.garfiec.librechat.feature.schedules.resources.event_not_offered
 import com.garfiec.librechat.feature.schedules.resources.event_not_recorded
@@ -95,18 +102,23 @@ import com.garfiec.librechat.feature.schedules.resources.event_section_then
 import com.garfiec.librechat.feature.schedules.resources.event_section_try
 import com.garfiec.librechat.feature.schedules.resources.event_section_when
 import com.garfiec.librechat.feature.schedules.resources.event_test
+import com.garfiec.librechat.feature.schedules.resources.event_watch_note
+import com.garfiec.librechat.feature.schedules.resources.event_window_across
 import com.garfiec.librechat.feature.schedules.resources.event_window_seconds
 import com.garfiec.librechat.feature.schedules.resources.schedule_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
 import com.garfiec.librechat.feature.schedules.resources.schedule_consent_retry
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete
+import com.garfiec.librechat.feature.schedules.resources.schedule_project
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_load_failed
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_recent
 import com.garfiec.librechat.feature.schedules.resources.schedule_tool_access
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationRow
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsUiState
+import com.garfiec.librechat.feature.schedules.viewmodel.EventDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.EventManualRun
+import com.garfiec.librechat.feature.schedules.viewmodel.EventWorkspaces
 import org.jetbrains.compose.resources.stringResource
 
 /** One event automation: what starts it, what it does, its tool access and last runs, with a way to edit and try it. */
@@ -196,7 +208,7 @@ private fun LazyListScope.page(
         Section(stringResource(Res.string.event_section_when)) { WhenFields(row) }
     }
     item(key = "then") {
-        Section(stringResource(Res.string.event_section_then)) { ThenFields(row) }
+        Section(stringResource(Res.string.event_section_then)) { ThenFields(row, uiState) }
     }
     item(key = "access") {
         Section(stringResource(Res.string.schedule_tool_access)) { ToolAccess(automation, uiState, actions) }
@@ -251,13 +263,22 @@ private fun ColumnScope.WhenFields(row: EventAutomationRow) {
         stringResource(if (automation.bots) Res.string.event_bots_allowed else Res.string.event_bots_ignored)
     }
     Field(stringResource(Res.string.event_field_actors), eventActorsLabel(automation.actors, row.connection?.provider), note = bots)
-    automation.conditionCount.takeIf { it > 0 }?.let {
-        Field(stringResource(Res.string.event_field_conditions), stringResource(Res.string.event_conditions_count, it))
+    val draft = remember(automation) { EventDraft.of(automation) }
+    if (draft.ruleCount > 0) {
+        Field(
+            stringResource(Res.string.event_field_conditions),
+            draft.conditions.map { eventConditionLabel(it) }.joinToString("\n").ifEmpty { null },
+            note = listOfNotNull(
+                stringResource(if (draft.matchesAny) Res.string.event_conditions_match_any else Res.string.event_conditions_match_all)
+                    .takeIf { draft.ruleCount > 1 },
+                draft.keptRules.size.takeIf { it > 0 }?.let { stringResource(Res.string.event_conditions_kept, it) },
+            ).joinToString(" ").ifEmpty { null },
+        )
     }
 }
 
 @Composable
-private fun ColumnScope.ThenFields(row: EventAutomationRow) {
+private fun ColumnScope.ThenFields(row: EventAutomationRow, uiState: EventAutomationsUiState) {
     val automation = row.automation
     Field(
         stringResource(Res.string.schedule_agent),
@@ -266,10 +287,10 @@ private fun ColumnScope.ThenFields(row: EventAutomationRow) {
     Field(stringResource(Res.string.event_field_instructions), automation.prompt.trim())
     Field(
         stringResource(Res.string.event_field_chats),
-        eventGroupLabel(automation.group, row.connection?.provider),
+        eventGroupLabel(automation.group?.by, row.connection?.provider),
         note = stringResource(Res.string.event_group_only).takeIf { automation.group?.only == true },
     )
-    if (automation.after.any { it.kind == REPLY }) {
+    if (automation.after.any { it.kind == EventAction.REPLY }) {
         Field(stringResource(Res.string.event_field_reply), stringResource(Res.string.event_reply_on))
     }
     automation.cap?.let {
@@ -278,9 +299,15 @@ private fun ColumnScope.ThenFields(row: EventAutomationRow) {
     automation.window?.takeIf { it.ms > 0 }?.let {
         Field(
             stringResource(Res.string.event_field_window),
-            stringResource(Res.string.event_window_seconds, (it.ms / MILLIS_PER_SECOND).toInt()),
+            stringResource(Res.string.event_window_seconds, EventDraft.of(automation).wait),
+            note = stringResource(Res.string.event_window_across).takeIf { _ -> it.scope == EventWindow.ACROSS },
         )
     }
+    if (automation.watch) Field(stringResource(Res.string.event_kept_watch), stringResource(Res.string.event_watch_note))
+    automation.chatProjectId?.let {
+        Field(stringResource(Res.string.schedule_project), eventProjectLabel(it, uiState.project))
+    }
+    Field(stringResource(Res.string.event_kept_workspaces), EventWorkspaces().labels(automation.codeWorkspaces).joinToString(", "))
 }
 
 @Composable
@@ -376,11 +403,11 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun Field(label: String, value: String, note: String? = null) {
-    if (value.isEmpty()) return
+private fun Field(label: String, value: String?, note: String? = null) {
+    if (value.isNullOrEmpty() && note == null) return
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SelectionContainer { Text(value, style = MaterialTheme.typography.bodyMedium) }
+        value?.takeIf(String::isNotEmpty)?.let { SelectionContainer { Text(it, style = MaterialTheme.typography.bodyMedium) } }
         note?.let { Body(it, quiet = true) }
     }
 }
@@ -424,6 +451,3 @@ private fun DeleteEventDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         text = { Text(stringResource(Res.string.event_delete_confirm_body)) },
     )
 }
-
-private const val REPLY = "reply"
-private const val MILLIS_PER_SECOND = 1000

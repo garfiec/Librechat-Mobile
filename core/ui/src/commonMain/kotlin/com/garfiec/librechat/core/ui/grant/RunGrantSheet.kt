@@ -378,7 +378,7 @@ data class RunGrantSheetState(
 
     val canSubmitConfirm: Boolean
         get() = showsConfirm && validHours != null && !isWriting && !isLoading &&
-            (!grantChoices || choice?.allowsSomething == true)
+            (!grantChoices || (choice != null && choice.allowsSomething && view != null && !choice.lacksCode(view)))
 
     /** Web parity: any viewer may revoke a recorded authorization that isn't already revoked. */
     val showsRevoke: Boolean

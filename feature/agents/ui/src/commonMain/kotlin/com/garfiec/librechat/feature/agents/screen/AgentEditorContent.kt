@@ -23,7 +23,7 @@ import com.garfiec.librechat.feature.agents.viewmodel.McpToolRowDisplay
  * The agent editor: its dialogs, top bar and form. [toolCatalog] and [selectedToolKeys] feed the tools
  * picker while it is open. [avatarPicker] draws the avatar (the platform's image picker; without one,
  * the agent's initial). [aclSection] is the sharing section, drawn only for a saved agent on a server
- * with ACL sharing.
+ * with ACL sharing; [automationsSection] is likewise for a saved agent.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +42,7 @@ fun AgentEditorContent(
         AgentAvatarTile(agentName = agentName)
     },
     aclSection: @Composable () -> Unit = {},
+    automationsSection: @Composable () -> Unit = {},
 ) {
     uiState.pdfPasswordPrompt?.let { prompt ->
         // Keyed so a re-prompt after a wrong password starts from an empty field.
@@ -90,6 +91,7 @@ fun AgentEditorContent(
                     actions = actions,
                     avatarPicker = avatarPicker,
                     aclSection = aclSection,
+                    automationsSection = automationsSection,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),

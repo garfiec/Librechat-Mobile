@@ -45,7 +45,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.CodeWorkspaceUiState
  * decision check web shows after a failed turn.
  */
 @Suppress("CyclomaticComplexMethod", "LongMethod", "ComplexCondition") // web's menu layout in one mapping
-internal fun codeWorkspaceUiState(
+fun codeWorkspaceUiState(
     resolution: CodeWorkspaceResolver.Resolution,
     draftMode: String?,
     browsingMachineId: String?,
@@ -372,20 +372,20 @@ private fun rowsFor(
     }
 }
 
-internal fun checkoutModeOf(checkout: String?): CodeCheckoutMode = when (checkout) {
+fun checkoutModeOf(checkout: String?): CodeCheckoutMode = when (checkout) {
     CodeWorkspaceCheckout.ISOLATED -> CodeCheckoutMode.WORKTREE
     CodeWorkspaceCheckout.SOURCE -> CodeCheckoutMode.REGISTERED
     else -> CodeCheckoutMode.AUTO
 }
 
-internal fun CodeCheckoutMode.wire(): String? = when (this) {
+fun CodeCheckoutMode.wire(): String? = when (this) {
     CodeCheckoutMode.AUTO -> null
     CodeCheckoutMode.WORKTREE -> CodeWorkspaceCheckout.ISOLATED
     CodeCheckoutMode.REGISTERED -> CodeWorkspaceCheckout.SOURCE
 }
 
 /** The approval-mode chip for [picker]: shown only while the picker is available. */
-internal fun approvalChip(picker: CodeApproval.Picker, appliesMidRun: Boolean = false): CodeApprovalChip? {
+fun approvalChip(picker: CodeApproval.Picker, appliesMidRun: Boolean = false): CodeApprovalChip? {
     val selected = picker.selected?.takeIf { picker.available }?.let(::approvalOption) ?: return null
     return CodeApprovalChip(selected, picker.modes.mapNotNull(::approvalOption), appliesMidRun)
 }
@@ -397,7 +397,7 @@ private fun approvalOption(mode: String): CodeApprovalOption? = when (mode) {
     else -> null
 }
 
-internal fun CodeApprovalOption.wire(): String = when (this) {
+fun CodeApprovalOption.wire(): String = when (this) {
     CodeApprovalOption.ASK -> CodeApprovalMode.ASK
     CodeApprovalOption.ACCEPT_EDITS -> CodeApprovalMode.ACCEPT_EDITS
     CodeApprovalOption.FULL_ACCESS -> CodeApprovalMode.FULL_ACCESS

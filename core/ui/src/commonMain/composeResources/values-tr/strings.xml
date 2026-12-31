@@ -461,6 +461,7 @@
     <string name="run_grant_changed_tools">İzin verildikten sonra değişti, artık reddediliyor: %1$s</string>
     <string name="run_grant_other_allowed">İzin verilen diğer araçlar: %1$s</string>
     <string name="run_grant_none_selected">Onaylamak için en az bir araç seçin.</string>
+    <string name="run_grant_needs_code">Onaylamak için kod çalıştırmaya izin verin. Kod çalışma alanları buna ihtiyaç duyar.</string>
     <string name="run_grant_hours">Yetkilendirme ömrü (saat)</string>
     <string name="run_grant_hours_range">1 ile %1$d arası</string>
     <string name="run_grant_retry">Tekrar dene</string>

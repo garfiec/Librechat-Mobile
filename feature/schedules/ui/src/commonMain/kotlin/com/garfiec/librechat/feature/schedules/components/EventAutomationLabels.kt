@@ -33,6 +33,7 @@ import com.garfiec.librechat.feature.schedules.resources.event_allow_tools
 import com.garfiec.librechat.feature.schedules.resources.event_connection_gone
 import com.garfiec.librechat.feature.schedules.resources.event_group_event
 import com.garfiec.librechat.feature.schedules.resources.event_group_item
+import com.garfiec.librechat.feature.schedules.resources.event_group_item_linear
 import com.garfiec.librechat.feature.schedules.resources.event_group_repository
 import com.garfiec.librechat.feature.schedules.resources.event_group_single
 import com.garfiec.librechat.feature.schedules.resources.event_group_team
@@ -187,13 +188,13 @@ internal fun eventActorsLabel(actors: String, provider: String?): String = when 
     else -> actors
 }
 
-/** Which chat a run lands in. An issue tracker's repository is its team. */
+/** Which chat a run lands in, by [EventGroup.by]. An issue tracker's repository is its team. */
 @Composable
-internal fun eventGroupLabel(group: EventGroup?, provider: String?): String = stringResource(
-    when (group?.by) {
-        "item" -> Res.string.event_group_item
-        "repository" -> if (provider == EventProviders.LINEAR) Res.string.event_group_team else Res.string.event_group_repository
-        "single" -> Res.string.event_group_single
+internal fun eventGroupLabel(by: String?, provider: String?): String = stringResource(
+    when (by) {
+        EventGroup.ITEM -> if (provider == EventProviders.LINEAR) Res.string.event_group_item_linear else Res.string.event_group_item
+        EventGroup.REPOSITORY -> if (provider == EventProviders.LINEAR) Res.string.event_group_team else Res.string.event_group_repository
+        EventGroup.SINGLE -> Res.string.event_group_single
         else -> Res.string.event_group_event
     },
 )

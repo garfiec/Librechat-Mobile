@@ -1,6 +1,7 @@
 package com.garfiec.librechat.core.ui.grant
 
 import androidx.compose.runtime.Immutable
+import com.garfiec.librechat.core.model.code.CodeWorkspaceAgents
 import com.garfiec.librechat.core.model.schedule.MCP_ALL
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
@@ -25,6 +26,10 @@ data class GrantChoice(
 ) {
     /** A grant allows something: the whole agent, or at least one tool. */
     val allowsSomething: Boolean get() = everything || allow.values.any { it.isNotEmpty() } || other.isNotEmpty()
+
+    /** The subject's code workspaces need code execution, which this choice leaves out. */
+    fun lacksCode(view: ScheduleMcpConsentView): Boolean =
+        view.codeWorkspaces != null && !everything && CodeWorkspaceAgents.EXECUTE_CODE !in other
 
     /** Nothing ticked, unticked or asked about differently from where [view]'s offer starts. */
     fun isWhereItStarts(view: ScheduleMcpConsentView): Boolean = normalized() == from(view).normalized()

@@ -455,6 +455,7 @@
     <string name="run_grant_changed_tools">自允許後已變更，現已拒絕：%1$s</string>
     <string name="run_grant_other_allowed">其他已允許的工具：%1$s</string>
     <string name="run_grant_none_selected">請至少選擇一個工具才能確認。</string>
+    <string name="run_grant_needs_code">請允許程式碼執行後再確認，程式碼工作區需要此權限。</string>
     <string name="run_grant_hours">授權有效期（小時）</string>
     <string name="run_grant_hours_range">1 到 %1$d</string>
     <string name="run_grant_retry">重試</string>

@@ -31,6 +31,7 @@ val schedulesFeatureModule = module {
             scheduleId = opening.scheduleId,
             conversationRepository = get(),
             inConversationId = opening.inConversationId,
+            startingAgentId = opening.agentId,
         )
     }
     viewModel { params ->
@@ -47,6 +48,7 @@ val schedulesFeatureModule = module {
         EventAutomationsViewModel(
             repository = get(),
             agentRepository = get(),
+            projectRepository = get(),
             configRepository = get(),
             roleRepository = get(),
             automationId = params.getOrNull(),
@@ -56,6 +58,10 @@ val schedulesFeatureModule = module {
         EventEditorViewModel(
             repository = get(),
             agentRepository = get(),
+            projectRepository = get(),
+            roleRepository = get(),
+            configRepository = get(),
+            environments = get(),
             opening = params.getOrNull() ?: EventEditorOpening(),
         )
     }

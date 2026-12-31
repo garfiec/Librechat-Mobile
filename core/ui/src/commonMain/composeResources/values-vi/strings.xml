@@ -455,6 +455,7 @@
     <string name="run_grant_changed_tools">Đã thay đổi sau khi cho phép, hiện bị từ chối: %1$s</string>
     <string name="run_grant_other_allowed">Công cụ khác được cho phép: %1$s</string>
     <string name="run_grant_none_selected">Chọn ít nhất một công cụ để xác nhận.</string>
+    <string name="run_grant_needs_code">Hãy cho phép thực thi mã để xác nhận. Các không gian làm việc mã cần quyền này.</string>
     <string name="run_grant_hours">Thời hạn cấp quyền (giờ)</string>
     <string name="run_grant_hours_range">Từ 1 đến %1$d</string>
     <string name="run_grant_retry">Thử lại</string>

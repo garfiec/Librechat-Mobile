@@ -480,6 +480,7 @@
     <string name="run_grant_changed_tools">Изменились после разрешения, теперь отклоняются: %1$s</string>
     <string name="run_grant_other_allowed">Другие разрешённые инструменты: %1$s</string>
     <string name="run_grant_none_selected">Выберите хотя бы один инструмент для подтверждения.</string>
+    <string name="run_grant_needs_code">Чтобы подтвердить, разрешите выполнение кода. Оно нужно рабочим пространствам кода.</string>
     <string name="run_grant_hours">Срок действия авторизации (часы)</string>
     <string name="run_grant_hours_range">От 1 до %1$d</string>
     <string name="run_grant_retry">Повторить</string>

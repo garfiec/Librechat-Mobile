@@ -39,6 +39,8 @@ data class EventAutomationsUiState(
     val runsFailed: Boolean = false,
     /** One automation's page: its tool access, null until read. */
     val grant: ScheduleMcpConsentView? = null,
+    /** One automation's page: the project its new chats go to, empty where it can't be opened and null until read. */
+    val project: List<ProjectChoice>? = null,
     /** One automation's page: where the web app opens it. */
     val webUrl: String? = null,
     /** One automation's page: the open sample test. */

@@ -455,6 +455,7 @@
     <string name="run_grant_changed_tools">Berubah sejak diizinkan, kini ditolak: %1$s</string>
     <string name="run_grant_other_allowed">Alat lain yang diizinkan: %1$s</string>
     <string name="run_grant_none_selected">Pilih setidaknya satu alat untuk mengonfirmasi.</string>
+    <string name="run_grant_needs_code">Izinkan eksekusi kode untuk mengonfirmasi. Ruang kerja kode membutuhkannya.</string>
     <string name="run_grant_hours">Masa berlaku otorisasi (jam)</string>
     <string name="run_grant_hours_range">1 hingga %1$d</string>
     <string name="run_grant_retry">Coba lagi</string>

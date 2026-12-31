@@ -1,7 +1,14 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
 import com.garfiec.librechat.core.model.events.CreateEventAutomationRequest
+import com.garfiec.librechat.core.model.events.EventAction
 import com.garfiec.librechat.core.model.events.EventAutomationEdit
+import com.garfiec.librechat.core.model.events.EventChange
+import com.garfiec.librechat.core.model.events.EventCondition
+import com.garfiec.librechat.core.model.events.EventConditions
+import com.garfiec.librechat.core.model.events.EventGroup
+import com.garfiec.librechat.core.model.events.EventWindow
 import com.garfiec.librechat.core.model.events.RenewEventGrant
 import com.garfiec.librechat.core.model.events.RunEventRequest
 import com.garfiec.librechat.core.model.events.SetEventEnabledRequest
@@ -47,7 +54,7 @@ class AgentEventsApiTest {
             """{"subscriptions":[{"id":"s1","user":"u","connection":"c1","agentId":"a1","events":["new.event"],
             "filters":{"repositories":["acme/app"]},"when":{"match":"all","rules":[{"field":"bot","op":"is","value":false}]},
             "target":"new","group":{"by":"item","only":true},"after":[{"kind":"reply"}],"prompt":"Do it","actors":"write",
-            "bots":false,"cap":{"perHour":5},"window":{"ms":30000},"enabled":false,"watch":false,"revision":7,
+            "bots":false,"cap":{"perHour":5},"window":{"ms":30000,"scope":"group"},"enabled":false,"watch":false,"revision":7,
             "suspended":{"reason":"failures","at":"2026-12-01T00:00:00.000Z","failures":5}}],
             "recorded":false,"actors":["any"],"placeholders":true,"rules":20}""",
         ).subscriptions()
@@ -55,7 +62,8 @@ class AgentEventsApiTest {
         val automation = answer.subscriptions.single()
         assertThat(automation.events).containsExactly("new.event")
         assertThat(automation.filters["repositories"]).containsExactly("acme/app")
-        assertThat(automation.conditionCount).isEqualTo(1)
+        assertThat(automation.conditions?.rules).hasSize(1)
+        assertThat(automation.window?.scope).isEqualTo(EventWindow.ACROSS)
         assertThat(automation.suspended?.failures).isEqualTo(5)
         assertThat(automation.isOn).isFalse()
         assertThat(answer.recorded).isFalse()
@@ -80,20 +88,42 @@ class AgentEventsApiTest {
     }
 
     @Test
-    fun `an edit sends only what changed, and null to take every limit off`() = runTest {
+    fun `an edit sends only what changed, and null to clear a setting`() = runTest {
         val api = api("""{"id":"s1"}""")
 
         api.create(CreateEventAutomationRequest("c1", "a1", listOf("webhook.received"), "Go", "any", bots = false))
         api.update("s1", EventAutomationEdit(prompt = "New").toBody(4, RenewEventGrant("d", "r1")))
-        api.update("s1", EventAutomationEdit(filters = mapOf("labels" to listOf("bug"))).toBody(5, renewal = null))
-        api.update("s1", EventAutomationEdit(filters = emptyMap()).toBody(6, renewal = null))
+        api.update("s1", EventAutomationEdit(filters = EventChange(mapOf("labels" to listOf("bug")))).toBody(5, renewal = null))
+        val delivery = EventAutomationEdit(
+            conditions = EventChange(EventConditions(rules = listOf(EventCondition("bot", "is", "true").toRule()!!))),
+            group = EventGroup(EventGroup.EVENT),
+            after = EventChange(listOf(EventAction(EventAction.REPLY))),
+            window = EventChange(EventWindow(0)),
+            watch = true,
+            chatProjectId = EventChange("p1"),
+            codeWorkspaces = EventChange(listOf(CodeWorkspaceSelection("m1", "w1"))),
+        )
+        api.update("s1", delivery.toBody(6, renewal = null))
+        val cleared = EventAutomationEdit(
+            filters = EventChange(null),
+            conditions = EventChange(null),
+            after = EventChange(null),
+            window = EventChange(null),
+            chatProjectId = EventChange(null),
+            codeWorkspaces = EventChange(null),
+        )
+        api.update("s1", cleared.toBody(7, renewal = null))
 
         val path = "/api/agents/events/subscriptions"
         assertThat(sent).containsExactly(
             """POST $path {"connection":"c1","agentId":"a1","events":["webhook.received"],"prompt":"Go","actors":"any","bots":false}""",
             """PATCH $path/s1 {"expectedRevision":4,"prompt":"New","authorization":{"offerDigest":"d","expectedRevision":"r1"}}""",
             """PATCH $path/s1 {"expectedRevision":5,"filters":{"labels":["bug"]}}""",
-            """PATCH $path/s1 {"expectedRevision":6,"filters":null}""",
+            """PATCH $path/s1 {"expectedRevision":6,"when":{"match":"all","rules":[{"field":"bot","op":"is","value":true}]},""" +
+                """"group":{"by":"event"},"after":[{"kind":"reply"}],"window":{"ms":0},"watch":true,"chatProjectId":"p1",""" +
+                """"codeWorkspaces":[{"environmentId":"m1","workspaceId":"w1"}]}""",
+            """PATCH $path/s1 {"expectedRevision":7,"filters":null,"when":null,"after":null,"window":null,""" +
+                """"chatProjectId":null,"codeWorkspaces":null}""",
         ).inOrder()
     }
 

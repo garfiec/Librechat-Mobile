@@ -480,4 +480,9 @@
     <string name="artifacts_in_chat_note">Artefacten blijven in het bericht waarin ze zijn gemaakt.</string>
     <string name="artifacts_library_title">Opgeslagen in je artefactbibliotheek</string>
     <string name="artifacts_library_note">De agent kan ze later nog wijzigen. Elke versie wordt bewaard en je kunt ze delen.</string>
+    <string name="agent_automations">Automatiseringen</string>
+    <string name="agent_scheduled_chats">Geplande chats</string>
+    <string name="agent_automations_note">Laat deze agent werken zonder dat je erbij bent. Iedereen die de agent gebruikt, stelt eigen automatiseringen in.</string>
+    <string name="agent_automations_schedules">Gepland: %1$d</string>
+    <string name="agent_automations_events">Gebeurtenistriggers: %1$d</string>
 </resources>

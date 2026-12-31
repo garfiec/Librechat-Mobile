@@ -6,11 +6,16 @@ import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
+import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.events.EventErrorCode
 import com.garfiec.librechat.core.model.events.EventProviders
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.RenewEventGrant
+import com.garfiec.librechat.core.model.permissions.canUseProjects
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.ui.grant.ConsentMessage
 import com.garfiec.librechat.core.ui.grant.RunGrantActions
@@ -29,6 +34,10 @@ import kotlinx.coroutines.launch
 class EventEditorViewModel(
     private val repository: EventAutomationRepository,
     private val agentRepository: AgentRepository,
+    private val projectRepository: ProjectRepository,
+    private val roleRepository: RoleRepository,
+    configRepository: ConfigRepository,
+    environments: CodeEnvironmentRepository,
     private val opening: EventEditorOpening,
 ) : ViewModel() {
 
@@ -52,6 +61,11 @@ class EventEditorViewModel(
     )
     val consentActions: RunGrantActions get() = consent.actions
 
+    val workspacePicker =
+        EventWorkspacePicker(viewModelScope, configRepository, roleRepository, environments) { workspaces ->
+            _uiState.update { it.copy(workspaces = workspaces) }
+        }
+
     init {
         load()
     }
@@ -68,7 +82,8 @@ class EventEditorViewModel(
         val granting = id?.let { async { repository.grant(it) } }
         val listed = repository.list()
         val connections = connecting.await().getOrNull()
-        val named = agents.await().getOrNull()?.map { AgentChoice(it.id, it.name?.takeIf(String::isNotBlank) ?: it.id) }
+        val listedAgents = agents.await().getOrNull()
+        val named = listedAgents?.map { AgentChoice(it.id, it.name?.takeIf(String::isNotBlank) ?: it.id) }
         val grant = granting?.await()?.getOrNull()
         val answer = listed.getOrNull()
         _uiState.update { state ->
@@ -83,11 +98,10 @@ class EventEditorViewModel(
             }
             val shape = offered.firstOrNull()?.shape
             val draft = stored?.let(EventDraft::of) ?: EventDraft(
-                connectionId = offered.singleOrNull()?.id.orEmpty(),
-                agentId = named.singleOrNull()?.id.orEmpty(),
+                agentId = opening.agentId?.takeIf { id -> named.any { it.id == id } } ?: named.singleOrNull()?.id.orEmpty(),
                 events = if (opening.provider == EventProviders.WEBHOOK) listOf(WEBHOOK_EVENT) else emptyList(),
                 actors = firstActors(shape?.let { acceptedActors(it, answer.actors) }.orEmpty()),
-            )
+            ).let { new -> offered.singleOrNull()?.let(new::on) ?: new }
             state.copy(
                 provider = offered.firstOrNull()?.provider ?: state.provider,
                 draft = draft,
@@ -96,16 +110,53 @@ class EventEditorViewModel(
                 connections = offered,
                 agents = named,
                 decidedActors = answer.actors,
+                insertsFields = answer.placeholders,
+                conditionLimit = answer.rules,
+                canUseProjects = roleRepository.userPermissions.value.canUseProjects(),
                 grant = grant,
                 isLoading = false,
                 isGone = id != null && stored == null,
             )
         }
+        val state = _uiState.value
+        if (state.loadFailed || state.isGone) return@coroutineScope
+        workspacePicker.load(listedAgents.orEmpty())
+        showWorkspaces()
+        // A connection picked later is one of these.
+        if (!state.canUseProjects) {
+            _uiState.update { it.copy(projects = emptyList()) }
+        } else if (state.connections.any { it.shape.projectSelection } || state.offersProject) {
+            val own = projectRepository.listAllProjectsInCustomOrder().getOrNull()?.projects.orEmpty()
+            // The stored one can be somebody else's, which the list leaves out.
+            val stored = state.draft.projectId?.takeIf { id -> own.none { it.id == id } }
+                ?.let { projectRepository.getProject(it).getOrNull() }
+            val projects = own + listOfNotNull(stored)
+            _uiState.update { it.copy(projects = projects.map { project -> ProjectChoice(project.id, project.name) }) }
+        }
+    }
+
+    private fun showWorkspaces() = with(_uiState.value) {
+        workspacePicker.show(draft.agentId, draft.workspaces, supported = connection?.shape?.codeWorkspaces == true)
     }
 
     fun update(transform: (EventDraft) -> EventDraft) {
-        if (!_uiState.value.canEdit) return
-        _uiState.update { it.copy(draft = transform(it.draft), error = null) }
+        val before = _uiState.value
+        if (!before.canEdit) return
+        val draft = transform(before.draft)
+        val isOtherAgent = draft.agentId != before.draft.agentId
+        // A workspace is on a machine of the agent it was picked for.
+        _uiState.update {
+            it.copy(draft = if (isOtherAgent) draft.copy(workspaces = emptyList()) else draft, error = null)
+        }
+        if (isOtherAgent || draft.connectionId != before.draft.connectionId) showWorkspaces()
+    }
+
+    fun chooseWorkspaces() = with(_uiState.value.draft) { workspacePicker.open(agentId, workspaces) }
+
+    fun useWorkspaces() {
+        val picked = workspacePicker.picked() ?: return
+        update { it.copy(workspaces = picked) }
+        workspacePicker.close()
     }
 
     /** [title] is the automation as the screen names it, for the tool access sheet. */
@@ -122,7 +173,7 @@ class EventEditorViewModel(
             val access = state.access
             val asks = stored == null || access is EventAccessOnSave.AsksAgain
             val result = if (stored == null) {
-                repository.create(state.draft.toCreateRequest())
+                repository.create(state.draft.toCreateRequest(groups = !state.shape.groups.isNullOrEmpty()))
             } else {
                 val renewal = state.renewal().takeIf { access is EventAccessOnSave.Kept }
                 repository.update(stored, state.draft.changesTo(state.loadedDraft), renewal)

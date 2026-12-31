@@ -478,4 +478,9 @@
     <string name="artifacts_in_chat_note">Artefak berada di pesan yang membuatnya.</string>
     <string name="artifacts_library_title">Disimpan ke Pustaka Artefak Anda</string>
     <string name="artifacts_library_note">Agen dapat kembali dan mengubahnya. Setiap versi disimpan, dan Anda dapat membagikannya.</string>
+    <string name="agent_automations">Otomatisasi</string>
+    <string name="agent_scheduled_chats">Chat terjadwal</string>
+    <string name="agent_automations_note">Jalankan agen ini tanpa kehadiran Anda. Setiap orang yang menggunakan agen ini menyiapkan otomatisasinya sendiri.</string>
+    <string name="agent_automations_schedules">Terjadwal: %1$d</string>
+    <string name="agent_automations_events">Pemicu peristiwa: %1$d</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.ui.grant
 
+import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
 import com.garfiec.librechat.core.model.schedule.MCP_ALL
 import com.garfiec.librechat.core.model.schedule.RunGrantTools
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
@@ -110,5 +111,16 @@ class GrantChoiceTest {
 
         assertThat(none.allowsSomething).isFalse()
         assertThat(none.withOther("web_search", ticked = true).allowsSomething).isTrue()
+    }
+
+    @Test
+    fun workspaces_need_code_execution_or_the_whole_agent() {
+        val none = GrantChoice.from(offer, startsEmpty = true)
+        val view = offer.copy(codeWorkspaces = listOf(CodeWorkspaceSelection("office", "storefront")))
+
+        assertThat(none.lacksCode(offer)).isFalse()
+        assertThat(none.withOther("web_search", ticked = true).lacksCode(view)).isTrue()
+        assertThat(none.withOther("execute_code", ticked = true).lacksCode(view)).isFalse()
+        assertThat(none.withEverything(true).lacksCode(view)).isFalse()
     }
 }

@@ -9,18 +9,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.ui.components.PlatformBackHandler
 import com.garfiec.librechat.core.ui.components.acl.AclSharingActions
 import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.feature.agents.components.AgentAclSharingSection
+import com.garfiec.librechat.feature.agents.components.AgentAutomationsSection
 import com.garfiec.librechat.feature.agents.components.AgentAvatarPicker
 import com.garfiec.librechat.feature.agents.components.approvalResetText
 import com.garfiec.librechat.feature.agents.components.rememberAgentFilePicker
 import com.garfiec.librechat.feature.agents.resources.*
 import com.garfiec.librechat.feature.agents.resources.Res
 import com.garfiec.librechat.feature.agents.viewmodel.AgentAclViewModel
+import com.garfiec.librechat.feature.agents.viewmodel.AgentAutomationsViewModel
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorEvent
 import com.garfiec.librechat.feature.agents.viewmodel.AgentEditorViewModel
 import com.garfiec.librechat.feature.agents.viewmodel.AgentFileSlot
@@ -39,6 +43,7 @@ fun AgentEditorScreen(
     agentId: String? = null,
     onDelete: () -> Unit = onBack,
     onDuplicate: (String) -> Unit = onSave,
+    onOpenAutomations: (agentId: String, name: String) -> Unit = { _, _ -> },
     viewModel: AgentEditorViewModel = koinViewModel { parametersOf(agentId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -241,7 +246,18 @@ fun AgentEditorScreen(
             )
         },
         aclSection = { AgentAclSharing(loadedAgent = uiState.loadedAgent) },
+        automationsSection = { uiState.loadedAgent?.let { AgentAutomations(it, onOpenAutomations) } },
     )
+}
+
+/** What runs the agent on its own, over its own ViewModel. */
+@Composable
+private fun AgentAutomations(agent: Agent, onOpen: (agentId: String, name: String) -> Unit) {
+    val viewModel: AgentAutomationsViewModel = koinViewModel { parametersOf(agent.id) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // They are added and removed on the page this opens.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    AgentAutomationsSection(uiState, onOpen = { onOpen(agent.id, agent.name?.takeIf(String::isNotBlank) ?: agent.id) })
 }
 
 /** The ACL sharing section, over its own ViewModel; created only where the section is drawn. */

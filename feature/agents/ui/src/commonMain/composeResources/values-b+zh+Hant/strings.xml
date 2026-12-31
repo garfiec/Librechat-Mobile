@@ -478,4 +478,9 @@
     <string name="artifacts_in_chat_note">成品保留在產生它的訊息中。</string>
     <string name="artifacts_library_title">儲存到您的成品庫</string>
     <string name="artifacts_library_note">代理之後可以再次變更。每個版本都會保留，您也可以分享。</string>
+    <string name="agent_automations">自動化</string>
+    <string name="agent_scheduled_chats">排程對話</string>
+    <string name="agent_automations_note">無需您操作即可執行此代理。每位使用此代理的人都要設定自己的自動化。</string>
+    <string name="agent_automations_schedules">已排程：%1$d</string>
+    <string name="agent_automations_events">事件觸發器：%1$d</string>
 </resources>

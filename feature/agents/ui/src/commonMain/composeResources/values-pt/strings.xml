@@ -532,4 +532,9 @@
     <string name="artifacts_in_chat_note">Os artefatos ficam na mensagem que os criou.</string>
     <string name="artifacts_library_title">Salvos na sua biblioteca de artefatos</string>
     <string name="artifacts_library_note">O agente pode voltar a eles e alterá-los. Todas as versões são mantidas, e você pode compartilhá-los.</string>
+    <string name="agent_automations">Automações</string>
+    <string name="agent_scheduled_chats">Conversas agendadas</string>
+    <string name="agent_automations_note">Execute este agente sem estar presente. Cada pessoa que usa o agente configura as próprias automações.</string>
+    <string name="agent_automations_schedules">Agendadas: %1$d</string>
+    <string name="agent_automations_events">Gatilhos de evento: %1$d</string>
 </resources>

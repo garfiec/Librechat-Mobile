@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.events
 
+import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
@@ -7,15 +8,20 @@ import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.permissions.hasAccessStrictOrDenied
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleRunStatus
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import kotlinx.serialization.json.putJsonObject
 
 /**
  * An event automation (0.9.0-rc1, upstream `Subscription`): when [events] arrive on [connection], run
@@ -42,8 +48,8 @@ data class EventSubscription(
     val chatProjectId: String? = null,
     /** The agent may follow a pull request from its chat. */
     val watch: Boolean = false,
-    /** Only whether any is set is read here. */
-    val codeWorkspaces: List<JsonObject> = emptyList(),
+    /** Where its agent's code runs in the chats it starts. */
+    val codeWorkspaces: List<CodeWorkspaceSelection> = emptyList(),
     val enabled: Boolean = false,
     /** Sent back as `expectedRevision`, so an edit from a stale copy is refused. */
     val revision: Int = 0,
@@ -51,10 +57,6 @@ data class EventSubscription(
     val suspended: EventSuspension? = null,
 ) {
     val isOn: Boolean get() = enabled && suspended == null
-
-    val conditionCount: Int get() = conditions?.rules?.size ?: 0
-
-    val hasCodeWorkspaces: Boolean get() = codeWorkspaces.isNotEmpty()
 }
 
 /** What an automation can be limited to: each a list of values, any of which an event may match. */
@@ -67,22 +69,54 @@ object EventLimit {
     const val STATES = "states"
 }
 
-/** Only how many there are is read here. */
+/** Tested on an event after the limits. [match] is [ALL] or [ANY] of [rules]. */
 @Serializable
-data class EventConditions(val match: String = "", val rules: List<JsonObject> = emptyList())
+data class EventConditions(@EncodeDefault val match: String = ALL, val rules: List<EventRule> = emptyList()) {
+    companion object {
+        const val ALL = "all"
+        const val ANY = "any"
+    }
+}
 
-/** [by] is `item`, `event`, `repository` or `single`; [only] never starts a chat, it only continues one. */
+/** Which chat an event's run lands in. [only] never starts a chat, it only continues one. */
 @Serializable
-data class EventGroup(val by: String = "", val only: Boolean = false)
+data class EventGroup(@EncodeDefault val by: String = EVENT, val only: Boolean = false) {
+    companion object {
+        const val ITEM = "item"
+        const val EVENT = "event"
 
+        /** An issue tracker's repository is its team. */
+        const val REPOSITORY = "repository"
+        const val SINGLE = "single"
+
+        /** Upstream `supportsGroupWindow` (scripts/mirrors.json: event-group-window). */
+        fun canGatherAcross(by: String): Boolean = by == REPOSITORY || by == SINGLE
+    }
+}
+
+/** What follows a run. */
 @Serializable
-data class EventAction(val kind: String = "")
+data class EventAction(@EncodeDefault val kind: String = "") {
+    companion object {
+        /** Posts the answer back where the event came from. */
+        const val REPLY = "reply"
+    }
+}
 
 @Serializable
 data class EventCap(val perHour: Int = 0)
 
+/**
+ * How long the first event waits for more, so they start one run together; 0 never waits. [scope]
+ * [ACROSS] gathers every event of the group's chat, not only those about one item.
+ */
 @Serializable
-data class EventWindow(val ms: Long = 0)
+data class EventWindow(@EncodeDefault val ms: Long = 0, val scope: String? = null) {
+    companion object {
+        const val ACROSS = "group"
+        const val MAX_MS = 3_600_000L
+    }
+}
 
 /** [failures] runs in a row had failed when the server turned it off. */
 @Serializable
@@ -104,6 +138,10 @@ data class EventSubscriptionsResponse(
     val actors: List<String>? = null,
     /** The deployment lets an owner start a run by hand. */
     val manualRuns: Boolean = false,
+    /** The server fills in the fields instructions insert. One that doesn't leaves them as written. */
+    val placeholders: Boolean = false,
+    /** Most conditions one automation may hold. */
+    val rules: Int = EventFields.RULES_DEFAULT,
 )
 
 /** A source of events someone connected and shared with the caller. */
@@ -141,6 +179,18 @@ data class EventShape(
     /** The [EventActors] rules it accepts. */
     val actors: List<String> = listOf(EventActors.LINKED, EventActors.WRITE, EventActors.ANY),
     val bots: Boolean = true,
+    /** What its runs may share a chat by ([EventGroup.by]), a new automation's first; null offers none. */
+    val groups: List<String>? = null,
+    val window: Boolean = true,
+    /** A window may gather across items ([EventWindow.ACROSS]). */
+    val groupWindow: Boolean = false,
+    val watch: Boolean = true,
+    val conditions: Boolean = false,
+    val codeWorkspaces: Boolean = false,
+    /** New chats may go to a project. */
+    val projectSelection: Boolean = false,
+    /** Whether its events have somewhere to reply to; null for a server that posts no replies. */
+    val reply: Boolean? = null,
 )
 
 object EventProviders {
@@ -242,6 +292,13 @@ data class CreateEventAutomationRequest(
     val actors: String,
     val bots: Boolean,
     val filters: Map<String, List<String>>? = null,
+    @SerialName("when") val conditions: EventConditions? = null,
+    val group: EventGroup? = null,
+    val after: List<EventAction>? = null,
+    val window: EventWindow? = null,
+    val watch: Boolean? = null,
+    val chatProjectId: String? = null,
+    val codeWorkspaces: List<CodeWorkspaceSelection>? = null,
 )
 
 /** Renews, in the same write, the tool access an edit would otherwise end. */
@@ -253,43 +310,52 @@ data class RenewEventGrant(
     val workspaceDigest: String? = null,
 )
 
+/** A setting an edit writes; a null [value] clears it. */
+data class EventChange<out T : Any>(val value: T?)
+
 /** Only what an edit changes; null keeps what is stored. */
 data class EventAutomationEdit(
     val events: List<String>? = null,
     val prompt: String? = null,
     val actors: String? = null,
     val bots: Boolean? = null,
-    /** Every limit as it will stand; empty takes them all off. */
-    val filters: Map<String, List<String>>? = null,
+    /** Every limit as it will stand. */
+    val filters: EventChange<Map<String, List<String>>>? = null,
+    val conditions: EventChange<EventConditions>? = null,
+    val group: EventGroup? = null,
+    val after: EventChange<List<EventAction>>? = null,
+    val window: EventChange<EventWindow>? = null,
+    val watch: Boolean? = null,
+    val chatProjectId: EventChange<String>? = null,
+    val codeWorkspaces: EventChange<List<CodeWorkspaceSelection>>? = null,
 ) {
     /**
      * Body of `PATCH /api/agents/events/subscriptions/:id`, fenced by the [revision] it was made from.
-     * Taking every limit off needs `"filters": null`, which `explicitNulls = false` would drop.
+     * Built by hand: `explicitNulls = false` would drop the nulls that clear a setting.
      */
     fun toBody(revision: Int, renewal: RenewEventGrant?): JsonObject = buildJsonObject {
         put("expectedRevision", revision)
+        fun <T : Any> put(key: String, change: EventChange<T>?, serializer: KSerializer<T>) {
+            change ?: return
+            put(key, change.value?.let { editJson.encodeToJsonElement(serializer, it) } ?: JsonNull)
+        }
         events?.let { types -> putJsonArray("events") { types.forEach { add(it) } } }
         prompt?.let { put("prompt", it) }
         actors?.let { put("actors", it) }
         bots?.let { put("bots", it) }
-        filters?.let { limits ->
-            if (limits.isEmpty()) {
-                put("filters", JsonNull)
-            } else {
-                putJsonObject("filters") {
-                    limits.forEach { (key, values) -> putJsonArray(key) { values.forEach { add(it) } } }
-                }
-            }
-        }
-        renewal?.let {
-            putJsonObject("authorization") {
-                put("offerDigest", it.offerDigest)
-                put("expectedRevision", it.expectedRevision)
-                it.workspaceDigest?.let { digest -> put("workspaceDigest", digest) }
-            }
-        }
+        put("filters", filters, MapSerializer(String.serializer(), ListSerializer(String.serializer())))
+        put("when", conditions, EventConditions.serializer())
+        group?.let { put("group", editJson.encodeToJsonElement(EventGroup.serializer(), it)) }
+        put("after", after, ListSerializer(EventAction.serializer()))
+        put("window", window, EventWindow.serializer())
+        watch?.let { put("watch", it) }
+        put("chatProjectId", chatProjectId, String.serializer())
+        put("codeWorkspaces", codeWorkspaces, ListSerializer(CodeWorkspaceSelection.serializer()))
+        renewal?.let { put("authorization", editJson.encodeToJsonElement(RenewEventGrant.serializer(), it)) }
     }
 }
+
+private val editJson = Json { explicitNulls = false }
 
 /** Body of `POST …/:id/test`: one of the automation's own event types. */
 @Serializable
@@ -337,7 +403,7 @@ fun EventSubscription.manualBlock(grantState: String?): EventManualBlock? = when
     !isOn -> EventManualBlock.OFF
     filters.isNotEmpty() -> EventManualBlock.LIMITED
     conditions != null -> EventManualBlock.CONDITIONS
-    group?.let { it.by != "event" || it.only } == true -> EventManualBlock.GROUPED
+    group?.let { it.by != EventGroup.EVENT || it.only } == true -> EventManualBlock.GROUPED
     after.isNotEmpty() -> EventManualBlock.REPLIES
     watch -> EventManualBlock.FOLLOWS
     window != null -> EventManualBlock.GATHERS
@@ -345,9 +411,6 @@ fun EventSubscription.manualBlock(grantState: String?): EventManualBlock? = when
     grantState != ScheduleMcpConsentState.ACTIVE -> EventManualBlock.TOOLS
     else -> null
 }
-
-/** Upstream `PLACEHOLDER` (scripts/mirrors.json: event-placeholder). The closing braces are escaped: Android's regex engine rejects them bare. */
-private val INSERTED_FIELD = Regex("""\{\{\s*[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*\s*\}\}""")
 
 /** The codes an event automation's own refusals carry that the app words. */
 object EventErrorCode {
@@ -363,6 +426,7 @@ object EventErrorCode {
     const val AGENT_UNAVAILABLE = "agent_unavailable"
     const val CONNECTION_NOT_FOUND = "connection_not_found"
     const val PROJECT_UNAVAILABLE = "project_unavailable"
+    const val PROJECT_SELECTION_UNAVAILABLE = "project_selection_unavailable"
 }
 
 /**
