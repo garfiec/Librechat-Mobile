@@ -65,9 +65,21 @@ fun windowAutomaticArtifactPresentation(): ArtifactPresentation {
     return with(LocalDensity.current) { automaticArtifactPresentation(window.width.toDp(), window.height.toDp()) }
 }
 
+/** The narrowest either side of a split may be before the sidebar gives up its room to them. */
+private val ComfortableSplitPaneWidth = 480.dp
+
+/** What a split does with the sidebar: shows it, hides it until the user asks for it, or hides it. */
+enum class SplitSidebar { SHOWN, RECALLABLE, HIDDEN }
+
 /**
- * Whether a split in a window this wide leaves room for a sidebar [sidebarWidth] wide too. If not,
- * the sidebar steps aside while the split is up.
+ * [SplitSidebar] for a split in a window this wide, beside a sidebar [sidebarWidth] wide. Judged as if
+ * the panes were even, wherever the divider stands.
  */
-fun splitKeepsSidebar(windowWidth: Dp, sidebarWidth: Dp = SidebarWidth): Boolean =
-    windowWidth - sidebarWidth >= MinSplitWindowWidth
+fun splitSidebarFor(windowWidth: Dp, sidebarWidth: Dp = SidebarWidth): SplitSidebar {
+    val room = windowWidth - sidebarWidth
+    return when {
+        room >= ComfortableSplitPaneWidth * 2 + SplitGutterWidth -> SplitSidebar.SHOWN
+        room >= MinSplitWindowWidth -> SplitSidebar.RECALLABLE
+        else -> SplitSidebar.HIDDEN
+    }
+}

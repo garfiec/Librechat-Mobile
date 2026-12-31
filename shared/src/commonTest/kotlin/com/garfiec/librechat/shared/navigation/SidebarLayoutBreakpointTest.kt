@@ -5,8 +5,9 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.ArtifactPresentation
+import com.garfiec.librechat.core.ui.components.SplitSidebar
 import com.garfiec.librechat.core.ui.components.automaticArtifactPresentation
-import com.garfiec.librechat.core.ui.components.splitKeepsSidebar
+import com.garfiec.librechat.core.ui.components.splitSidebarFor
 import com.garfiec.librechat.core.ui.components.usesSidebarLayout
 import com.garfiec.librechat.core.ui.platform.FoldRegion
 import kotlin.test.Test
@@ -79,11 +80,14 @@ class SidebarLayoutBreakpointTest {
     }
 
     @Test
-    fun split_keepsTheSidebarOnlyWhenBothPanesFitBesideIt() {
-        assertTrue(splitKeepsSidebar(1280.dp))
-        assertTrue(splitKeepsSidebar(984.dp))
-        assertFalse(splitKeepsSidebar(983.dp))
-        assertFalse(splitKeepsSidebar(800.dp))
+    fun split_showsTheSidebarOnlyWhenBothPanesStayComfortableBesideIt() {
+        assertEquals(SplitSidebar.SHOWN, splitSidebarFor(1376.dp)) // iPad Pro 13", landscape
+        assertEquals(SplitSidebar.SHOWN, splitSidebarFor(1304.dp))
+        assertEquals(SplitSidebar.RECALLABLE, splitSidebarFor(1303.dp))
+        assertEquals(SplitSidebar.RECALLABLE, splitSidebarFor(1280.dp)) // tablet, landscape
+        assertEquals(SplitSidebar.RECALLABLE, splitSidebarFor(984.dp))
+        assertEquals(SplitSidebar.HIDDEN, splitSidebarFor(983.dp))
+        assertEquals(SplitSidebar.HIDDEN, splitSidebarFor(800.dp)) // tablet, portrait
     }
 
     @Test
