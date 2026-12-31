@@ -2,7 +2,7 @@ package com.garfiec.librechat.feature.conversations.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.garfiec.librechat.core.ui.navigation.FullWidthRoute
+import com.garfiec.librechat.core.ui.navigation.SidebarRoute
 import com.garfiec.librechat.feature.conversations.screen.ArchivedConversationsScreen
 import com.garfiec.librechat.feature.conversations.screen.BookmarkChatsScreen
 import com.garfiec.librechat.feature.conversations.screen.BookmarksScreen
@@ -20,7 +20,7 @@ import kotlinx.serialization.modules.subclass
 @Serializable data object ArchivedConversations : ConversationsRoute
 
 /** Browse-all-folders index (v0.8.7). */
-@Serializable data object Projects : ConversationsRoute
+@Serializable data object Projects : ConversationsRoute, SidebarRoute
 
 /** The Bookmarks index (conversation tags), opened from the drawer's footer. */
 @Serializable data object Bookmarks : ConversationsRoute
@@ -36,18 +36,18 @@ import kotlinx.serialization.modules.subclass
 /** Full message search, opened from the drawer with its query (or empty). */
 @Serializable data class Search(
     val query: String = "",
-) : ConversationsRoute, FullWidthRoute
+) : ConversationsRoute
 
 /** Per-project filtered conversation list ("Show all" / folder tap) — v0.8.7. */
 @Serializable data class ProjectChats(
     val projectId: String,
     val projectName: String,
-) : ConversationsRoute
+) : ConversationsRoute, SidebarRoute
 
 /** A project's instructions editor (v0.8.9-rc1), opened from its Instructions card. */
 @Serializable data class ProjectInstructions(
     val projectId: String,
-) : ConversationsRoute
+) : ConversationsRoute, SidebarRoute
 
 fun EntryProviderScope<NavKey>.conversationsEntries(
     onConversationClick: (String) -> Unit,

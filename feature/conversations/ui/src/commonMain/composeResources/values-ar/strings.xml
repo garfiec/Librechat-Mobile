@@ -289,7 +289,6 @@
     <string name="bookmark_chats_empty_description">أضف محادثة إليها من قائمة المحادثة، ضمن الإشارات المرجعية…</string>
     <string name="bookmark_chats_load_error">تعذّر تحميل هذه المحادثات</string>
     <string name="workspace">مساحة العمل</string>
-    <string name="workspace_current">مساحة العمل · %1$s</string>
     <string name="workspace_expanded">موسّع</string>
     <string name="workspace_collapsed">مطوي</string>
     <string name="workspace_group_build">الإنشاء والأتمتة</string>

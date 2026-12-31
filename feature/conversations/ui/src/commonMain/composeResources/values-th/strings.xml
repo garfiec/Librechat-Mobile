@@ -248,7 +248,6 @@
     <string name="bookmark_chats_empty_description">เพิ่มแชทลงในบุ๊กมาร์กนี้ได้จากเมนูของแชท ที่ "บุ๊กมาร์ก…"</string>
     <string name="bookmark_chats_load_error">ไม่สามารถโหลดแชทเหล่านี้ได้</string>
     <string name="workspace">พื้นที่ทำงาน</string>
-    <string name="workspace_current">พื้นที่ทำงาน · %1$s</string>
     <string name="workspace_expanded">ขยายแล้ว</string>
     <string name="workspace_collapsed">ยุบแล้ว</string>
     <string name="workspace_group_build">สร้างและทำงานอัตโนมัติ</string>

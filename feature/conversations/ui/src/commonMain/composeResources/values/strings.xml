@@ -270,7 +270,6 @@
     <string name="bookmark_chats_empty_description">Add a chat to it from the chat's menu, under Bookmarks…</string>
     <string name="bookmark_chats_load_error">Couldn't load these chats</string>
     <string name="workspace">Workspace</string>
-    <string name="workspace_current">Workspace · %1$s</string>
     <string name="workspace_expanded">Expanded</string>
     <string name="workspace_collapsed">Collapsed</string>
     <string name="workspace_group_build">Build and automate</string>

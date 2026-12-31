@@ -264,7 +264,6 @@
     <string name="bookmark_chats_empty_description">채팅 메뉴의 북마크…에서 채팅을 추가하세요</string>
     <string name="bookmark_chats_load_error">이 채팅을 불러오지 못했습니다</string>
     <string name="workspace">워크스페이스</string>
-    <string name="workspace_current">워크스페이스 · %1$s</string>
     <string name="workspace_expanded">펼침</string>
     <string name="workspace_collapsed">접힘</string>
     <string name="workspace_group_build">만들기 및 자동화</string>

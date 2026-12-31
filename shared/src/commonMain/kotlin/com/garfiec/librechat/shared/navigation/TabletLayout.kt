@@ -53,7 +53,6 @@ import com.garfiec.librechat.core.ui.components.topbar.AdaptiveRailPane
 import com.garfiec.librechat.core.ui.components.topbar.LocalSidebarOpen
 import com.garfiec.librechat.core.ui.glass.GlassSidebarPanel
 import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
-import com.garfiec.librechat.core.ui.navigation.FullWidthRoute
 import com.garfiec.librechat.core.ui.navigation.LocalSidebarAsideRequests
 import com.garfiec.librechat.core.ui.navigation.SidebarAsideRequests
 import com.garfiec.librechat.core.ui.platform.FoldRegion
@@ -126,11 +125,10 @@ fun TabletLayout(
     // The sidebar is an authenticated surface, same rule as PhoneLayout's drawer gestures: a
     // logged-out deep link (artifact viewer atop the auth base) is not in the auth flow either.
     val showSidebar = isLoggedIn && !navigator.isInAuthFlow
-    // An unfolded Fold leaves a two-pane screen under its threshold beside the sidebar. Nothing is
-    // persisted: leaving brings the sidebar back as it was.
-    // A screen can also ask for the room while it shows something wide (an artifact beside the chat).
+    // Nothing is persisted: going back to a screen that offers the sidebar brings it back as it was.
+    // Such a screen can also ask for the room while it shows something wide (an artifact beside the chat).
     val asideRequests = remember { SidebarAsideRequests() }
-    val sidebarAside = navigator.currentRoute is FullWidthRoute || asideRequests.requested
+    val sidebarAside = !navigator.offersSidebar || asideRequests.requested
     val sidebarReveal by animateFloatAsState(
         targetValue = if (sidebarAside) 0f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
@@ -259,7 +257,6 @@ fun TabletLayout(
                             onWorkspaceClick = { destination ->
                                 navigator.navigate(destination.route())
                             },
-                            currentWorkspace = navigator.currentRoute.workspaceDestination(),
                             onOpenProjectsIndex = {
                                 navigator.navigate(Projects)
                             },

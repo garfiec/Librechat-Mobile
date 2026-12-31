@@ -8,10 +8,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** A route whose screen needs the window's whole width: the tablet sidebar steps aside while it is on top. */
-interface FullWidthRoute
+/**
+ * A route whose screen offers the chats sidebar: the tablet shows it beside the screen, and a swipe opens
+ * the phone's drawer. Any other route goes without it.
+ */
+interface SidebarRoute
 
-/** Screens that need the window's whole width for a while, as a [FullWidthRoute] does for its stay. */
+/** [SidebarRoute] screens that need the window's whole width for a while. */
 @Stable
 class SidebarAsideRequests {
     private var count by mutableIntStateOf(0)

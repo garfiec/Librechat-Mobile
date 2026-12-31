@@ -258,7 +258,6 @@
     <string name="bookmark_chats_empty_description">Pokalbio meniu pasirinkite „Žymelės…“ ir pridėkite šią žymelę.</string>
     <string name="bookmark_chats_load_error">Nepavyko įkelti šių pokalbių</string>
     <string name="workspace">Darbo sritis</string>
-    <string name="workspace_current">Darbo sritis · %1$s</string>
     <string name="workspace_expanded">Išskleista</string>
     <string name="workspace_collapsed">Suskleista</string>
     <string name="workspace_group_build">Kūrimas ir automatizavimas</string>

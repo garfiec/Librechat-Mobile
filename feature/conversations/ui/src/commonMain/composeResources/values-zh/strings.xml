@@ -264,7 +264,6 @@
     <string name="bookmark_chats_empty_description">可在对话菜单的“书签…”中添加</string>
     <string name="bookmark_chats_load_error">无法加载这些对话</string>
     <string name="workspace">工作区</string>
-    <string name="workspace_current">工作区 · %1$s</string>
     <string name="workspace_expanded">已展开</string>
     <string name="workspace_collapsed">已收起</string>
     <string name="workspace_group_build">构建与自动化</string>

@@ -264,7 +264,6 @@
     <string name="bookmark_chats_empty_description">チャットのメニューの「ブックマーク…」から追加できます</string>
     <string name="bookmark_chats_load_error">これらのチャットを読み込めませんでした</string>
     <string name="workspace">ワークスペース</string>
-    <string name="workspace_current">ワークスペース · %1$s</string>
     <string name="workspace_expanded">展開</string>
     <string name="workspace_collapsed">折りたたみ</string>
     <string name="workspace_group_build">作成と自動化</string>
