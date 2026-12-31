@@ -53,6 +53,7 @@ import com.garfiec.librechat.core.data.repository.SpeechRepository
 import com.garfiec.librechat.core.data.repository.SubagentRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
+import com.garfiec.librechat.core.data.repository.UsageRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
@@ -145,6 +146,7 @@ class ChatModuleVerificationTest {
                 CodeRunRepository::class,
                 SideChatRepository::class,
                 SkillsRepository::class,
+                UsageRepository::class,
                 UserRepository::class,
                 ConnectivityObserver::class,
                 ActiveAccountProvider::class,

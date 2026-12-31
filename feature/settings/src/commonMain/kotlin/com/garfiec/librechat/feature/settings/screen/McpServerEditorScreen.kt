@@ -6,10 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.insights.UsageItem
+import com.garfiec.librechat.core.model.insights.UsageKind
 import com.garfiec.librechat.core.model.marketplace.ListingKind
 import com.garfiec.librechat.core.ui.components.marketplace.MarketplacePublishSheet
 import com.garfiec.librechat.feature.settings.viewmodel.McpPublishViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.McpUsageViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -28,6 +31,9 @@ fun McpServerEditorScreen(
     val canPublish by publish.available.collectAsStateWithLifecycle()
     val publishState by publish.state.collectAsStateWithLifecycle()
     LaunchedEffect(uiState.dbId) { publish.bind(ListingKind.MCP_SERVER, uiState.dbId) }
+    val usageViewModel: McpUsageViewModel = koinViewModel()
+    val usage by usageViewModel.usage.state.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState.dbId) { usageViewModel.usage.follow(uiState.dbId?.let { UsageItem(UsageKind.MCP, it) }) }
     val currentOnSaveComplete by rememberUpdatedState(onSaveComplete)
     val currentOnBack by rememberUpdatedState(onBack)
 
@@ -52,6 +58,9 @@ fun McpServerEditorScreen(
                 publish.open(ListingKind.MCP_SERVER, id, draft.name, draft.description)
             }
         },
+        usage = usage,
+        onUsagePeriodChange = usageViewModel.usage::setPeriod,
+        onRetryUsage = usageViewModel.usage::retry,
     )
     MarketplacePublishSheet(publishState, publishViewModel.actions)
 }

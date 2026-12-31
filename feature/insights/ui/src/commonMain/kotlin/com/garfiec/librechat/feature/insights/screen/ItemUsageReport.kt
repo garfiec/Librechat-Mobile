@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,9 +30,11 @@ import com.garfiec.librechat.core.common.datetime.listLabel
 import com.garfiec.librechat.core.model.insights.ItemUsageState
 import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
+import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LowProfileDragHandle
+import com.garfiec.librechat.core.ui.components.adaptiveSection
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
@@ -41,6 +44,7 @@ import com.garfiec.librechat.feature.insights.resources.insights_people
 import com.garfiec.librechat.feature.insights.resources.insights_period_month
 import com.garfiec.librechat.feature.insights.resources.insights_period_quarter
 import com.garfiec.librechat.feature.insights.resources.insights_period_week
+import com.garfiec.librechat.feature.insights.resources.insights_usage
 import com.garfiec.librechat.feature.insights.resources.insights_usage_failed
 import com.garfiec.librechat.feature.insights.resources.insights_usage_gone
 import com.garfiec.librechat.feature.insights.resources.insights_usage_limited
@@ -70,6 +74,33 @@ fun ItemUsageSheet(
         }
     }
 }
+
+/** An item's usage on its own page, for its owner; draws nothing for anyone the server refuses. */
+@Composable
+fun ItemUsageCard(
+    state: ItemUsageState?,
+    onPeriodChange: (UsagePeriod) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (state == null || !state.isShown) return
+    InsightsCard(stringResource(Res.string.insights_usage), modifier) { ItemUsageReport(state, onPeriodChange, onRetry) }
+}
+
+/** [ItemUsageCard] for a page made of grouped sections. */
+fun LazyListScope.itemUsageSection(state: ItemUsageState?, onPeriodChange: (UsagePeriod) -> Unit, onRetry: () -> Unit) {
+    if (state == null || !state.isShown) return
+    item(key = "usage_header", contentType = "section_header") { AdaptiveSectionHeader(stringResource(Res.string.insights_usage)) }
+    adaptiveSection {
+        row("usage", contentType = "usage") {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ItemUsageReport(state, onPeriodChange, onRetry)
+            }
+        }
+    }
+}
+
+private val ItemUsageState.isShown: Boolean get() = answered && !unavailable
 
 @Composable
 internal fun SheetColumn(content: @Composable ColumnScope.() -> Unit) = Column(

@@ -44,6 +44,7 @@ import com.garfiec.librechat.core.data.repository.SearchCapabilityRepository
 import com.garfiec.librechat.core.data.repository.ServerRepository
 import com.garfiec.librechat.core.data.repository.ShareRepository
 import com.garfiec.librechat.core.data.repository.SpeechRepository
+import com.garfiec.librechat.core.data.repository.UsageRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.share.ShareLinkControllerFactory
 import com.garfiec.librechat.core.data.update.AppInstallSource
@@ -81,6 +82,7 @@ class SettingsModuleVerificationTest {
                 PlatformInfo::class,
                 ArtifactLibraryConsentStore::class,
                 McpAppLocationConsentStore::class,
+                UsageRepository::class,
                 UserRepository::class,
                 PasskeyRepository::class,
                 PullRequestConnectionRepository::class,

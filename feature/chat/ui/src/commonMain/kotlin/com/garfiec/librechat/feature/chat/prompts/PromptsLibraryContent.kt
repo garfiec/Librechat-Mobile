@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.insights.ItemUsageState
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
@@ -66,6 +68,9 @@ fun PromptsLibraryContent(
     onUseInChat: (text: String, groupId: String?) -> Unit,
     onNavigateToEditor: (groupId: String?) -> Unit,
     modifier: Modifier = Modifier,
+    usage: ItemUsageState? = null,
+    onUsagePeriodChange: (UsagePeriod) -> Unit = {},
+    onRetryUsage: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val errorMessage = uiState.error?.message()
@@ -103,6 +108,9 @@ fun PromptsLibraryContent(
             },
             onShare = { onShare(selectedGroup.id) }.takeIf { share.canShare(selectedGroup.id, selectedGroup.authorId) },
             isDeleting = uiState.isDeleting,
+            usage = usage,
+            onUsagePeriodChange = onUsagePeriodChange,
+            onRetryUsage = onRetryUsage,
         )
 
         if (uiState.pendingDeleteGroupId == selectedGroup.id) {

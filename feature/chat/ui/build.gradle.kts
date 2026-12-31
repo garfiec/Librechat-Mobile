@@ -28,6 +28,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":feature:insights:ui"))
             implementation(project(":feature:settings:ui"))
             implementation(libs.lifecycle.runtime.compose.kmp)
             implementation(libs.atomicfu)

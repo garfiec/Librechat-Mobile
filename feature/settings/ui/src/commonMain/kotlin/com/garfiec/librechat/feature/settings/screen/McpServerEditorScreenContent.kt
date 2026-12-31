@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.garfiec.librechat.core.model.config.resolveLocalizedConfigText
+import com.garfiec.librechat.core.model.insights.ItemUsageState
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.model.mcp.McpApiKeySource
 import com.garfiec.librechat.core.model.mcp.McpAuthMode
 import com.garfiec.librechat.core.model.mcp.McpAuthorizationType
@@ -59,6 +61,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.resources.marketplace_publish
 import com.garfiec.librechat.core.ui.theme.LocalAppLocale
+import com.garfiec.librechat.feature.insights.screen.ItemUsageCard
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerDraft
@@ -79,6 +82,9 @@ fun McpServerEditorContent(
     modifier: Modifier = Modifier,
     /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the server). */
     onPublish: (() -> Unit)? = null,
+    usage: ItemUsageState? = null,
+    onUsagePeriodChange: (UsagePeriod) -> Unit = {},
+    onRetryUsage: () -> Unit = {},
 ) {
     val publishLabel = stringResource(CoreRes.string.marketplace_publish)
     // Only while dirty, saving or saved, so a clean form keeps the predictive-back preview. A saved
@@ -125,6 +131,7 @@ fun McpServerEditorContent(
             onChange = onChange,
             onReload = onReload,
             modifier = Modifier.fillMaxSize().padding(padding),
+            footer = { ItemUsageCard(usage, onUsagePeriodChange, onRetryUsage, Modifier.padding(top = 12.dp)) },
         )
     }
 }
@@ -135,6 +142,7 @@ internal fun McpServerEditorForm(
     onChange: ((McpServerDraft) -> McpServerDraft) -> Unit,
     onReload: () -> Unit,
     modifier: Modifier = Modifier,
+    footer: @Composable () -> Unit = {},
 ) {
     val draft = uiState.draft
     val enabled = !uiState.loadFailed && !uiState.isSaving
@@ -242,6 +250,7 @@ internal fun McpServerEditorForm(
         if (!uiState.isEditing) {
             TrustRow(uiState, onChange, enabled)
         }
+        footer()
         Spacer(Modifier.padding(bottom = 24.dp))
     }
 }

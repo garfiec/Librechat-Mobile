@@ -78,10 +78,12 @@ data class UsageDetail(
 /** One item's report. [detail] answers [period]; it is null while loading and after a failure. */
 data class ItemUsageState(
     val item: UsageItem,
-    val name: String,
+    val name: String = "",
     val period: UsagePeriod,
     val detail: UsageDetail? = null,
     val failed: Boolean = false,
     /** Gone, or not this account's to read. */
     val unavailable: Boolean = false,
+    /** Some period has been answered or has failed; a page that can't tell whether the viewer owns [item] draws nothing before. */
+    val answered: Boolean = false,
 )
