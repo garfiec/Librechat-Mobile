@@ -65,4 +65,39 @@ class TableCellMarkdownTest {
         assertEquals(listOf("Feature", "CO", "Detects", "gas"), tableCellTexts(table))
         assertEquals(0, countSegmentOccurrences(table, "**"))
     }
+
+    @Test
+    fun anEscapedBarStaysInsideItsCell() {
+        for ((row, cells) in listOf(
+            """| a \| b | c |""" to listOf("a | b", "c"),
+            """a \| b | c""" to listOf("a | b", "c"),
+            """| a | c \|""" to listOf("a", "c |"),
+            """| `x \| y` | c |""" to listOf(" x | y ", "c"),
+        )) {
+            assertEquals(cells, cellsOf(row), row)
+        }
+    }
+
+    @Test
+    fun aBarBehindAnEscapedBackslashEndsTheCell() {
+        assertEquals(listOf("a \\", "b"), cellsOf("""| a \\| b |"""))
+        assertEquals(listOf("a \\| b", "c"), cellsOf("""| a \\\| b | c |"""))
+    }
+
+    @Test
+    fun aRowWithoutEscapedBarsIsSplitAtEveryBar() {
+        for ((row, cells) in listOf(
+            "| a | b |" to listOf("a", "b"),
+            "| a | b" to listOf("a", "b"),
+            "| a | |" to listOf("a", ""),
+            """| a \* b | c\ |""" to listOf("a * b", "c\\"),
+        )) {
+            assertEquals(cells, cellsOf(row), row)
+        }
+    }
+
+    private fun cellsOf(row: String): List<String> {
+        val table = parseMarkdownSegments("| A | B |\n|---|---|\n$row").single() as MarkdownSegment.Table
+        return table.rows.single().map(::tableCellPlainText)
+    }
 }

@@ -451,9 +451,36 @@ private fun isTableRow(line: String): Boolean {
 
 private fun isTableSeparator(line: String): Boolean = TABLE_SEPARATOR_REGEX.matches(line.trim())
 
+/**
+ * Splits a row where web does: `\|` is a bar inside the cell, in code spans too, and any other backslash
+ * is left to the cell's own Markdown. `\\` is read as a pair, so a bar behind it still ends the cell.
+ */
 internal fun parseTableRow(line: String): List<String> {
-    val inner = line.trim().removePrefix("|").removeSuffix("|")
-    return inner.split('|').map { it.trim() }
+    val row = line.trim().removePrefix("|")
+    val cells = mutableListOf<String>()
+    val cell = StringBuilder()
+    var endsWithBar = false
+    var i = 0
+    while (i < row.length) {
+        val char = row[i]
+        endsWithBar = char == '|'
+        when (char) {
+            '\\' -> {
+                val escaped = row.getOrNull(++i)
+                if (escaped != '|') cell.append(char)
+                escaped?.let(cell::append)
+            }
+            '|' -> {
+                cells += cell.toString().trim()
+                cell.clear()
+            }
+            else -> cell.append(char)
+        }
+        i++
+    }
+    // A bar at the end of the row closes the last cell and opens none.
+    if (!endsWithBar) cells += cell.toString().trim()
+    return cells
 }
 
 internal fun parseAlignments(separatorLine: String, columnCount: Int): List<TableCellAlignment> {
