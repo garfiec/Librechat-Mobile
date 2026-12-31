@@ -623,6 +623,8 @@
     <string name="acl_grant_as">%1$s として</string>
     <string name="acl_add">追加</string>
     <string name="acl_remove_access">アクセスを削除</string>
+    <string name="acl_insights">インサイトを閲覧可能</string>
+    <string name="acl_insights_admin">管理者は常に閲覧できます</string>
     <string name="acl_own_title">自分のアクセス権を変更しますか？</string>
     <string name="acl_own_role_body">あなたのロールは「%1$s」になります。元に戻すには、ほかの人に変更してもらう必要があるかもしれません。</string>
     <string name="acl_own_role_confirm">ロールを変更</string>

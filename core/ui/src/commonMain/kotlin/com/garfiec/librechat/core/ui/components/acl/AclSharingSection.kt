@@ -69,6 +69,7 @@ import com.garfiec.librechat.core.ui.resources.acl_error_not_granted
 import com.garfiec.librechat.core.ui.resources.acl_error_owner_protected
 import com.garfiec.librechat.core.ui.resources.acl_error_principal_preparation_failed
 import com.garfiec.librechat.core.ui.resources.acl_error_unavailable
+import com.garfiec.librechat.core.ui.resources.acl_insights
 import com.garfiec.librechat.core.ui.resources.acl_people_and_groups
 import com.garfiec.librechat.core.ui.resources.acl_people_empty
 import com.garfiec.librechat.core.ui.resources.acl_people_title
@@ -99,6 +100,8 @@ class AclSharingActions(
     val onRevoke: (Principal) -> Unit = {},
     val onRoleChange: (principal: Principal, accessRoleId: String) -> Unit = { _, _ -> },
     val onGrantRoleChange: (String) -> Unit = {},
+    /** Lets someone read the resource's Insights; null where the server has none to read. */
+    val onInsightsChange: ((principal: Principal, enabled: Boolean) -> Unit)? = null,
     val onRetry: () -> Unit = {},
 ) {
     companion object {
@@ -219,6 +222,8 @@ private fun ReadyBody(
                         else -> actions.onRoleChange(principal, role)
                     }
                 },
+                onInsightsChange = actions.onInsightsChange?.takeIf { principal.viewInsights != null }
+                    ?.let { change -> { enabled -> change(principal, enabled) } },
             )
         }
         ownChange?.let { change ->
@@ -287,28 +292,31 @@ private fun EntryRow(
     isSelf: Boolean,
     onRevoke: () -> Unit,
     onRoleChange: (String) -> Unit,
+    onInsightsChange: ((Boolean) -> Unit)?,
 ) {
     val principal = entry.principal
     val name = principal.displayName()
+    val hasMenu = entry.roles.isNotEmpty() || onInsightsChange != null
     PrincipalRow(
         principal = principal,
-        subtitle = when {
-            isSelf -> stringResource(Res.string.acl_you)
-            entry.roles.isNotEmpty() -> principal.emailOrType()
-            else -> listOfNotNull(
-                principalTypeLabel(principal.type),
-                principal.accessRoleId?.let { roleLabel(it) },
-            ).joinToString(" · ")
-        },
+        subtitle = listOfNotNull(
+            when {
+                isSelf -> stringResource(Res.string.acl_you)
+                hasMenu -> principal.emailOrType()
+                else -> principalTypeLabel(principal.type)
+            },
+            principal.accessRoleId?.takeIf { !isSelf && !hasMenu }?.let { roleLabel(it) },
+            stringResource(Res.string.acl_insights).takeIf { onInsightsChange != null && principal.readsInsights },
+        ).joinToString(" · "),
     ) {
         when {
+            hasMenu -> RoleMenu(entry, name, enabled, onRoleChange, onRevoke, onInsightsChange)
             entry.locked -> Icon(
                 imageVector = Icons.Outlined.Lock,
                 contentDescription = principal.accessRoleId?.let { roleLabel(it) },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(12.dp).size(20.dp),
             )
-            entry.roles.isNotEmpty() -> RoleMenu(entry, name, enabled, onRoleChange, onRevoke)
             else -> AdaptiveIconButton(onClick = onRevoke, enabled = enabled) {
                 Icon(
                     imageVector = Icons.Outlined.Close,

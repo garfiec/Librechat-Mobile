@@ -616,6 +616,8 @@
     <string name="acl_grant_as">作為%1$s</string>
     <string name="acl_add">新增</string>
     <string name="acl_remove_access">移除存取權</string>
+    <string name="acl_insights">可查看數據洞察</string>
+    <string name="acl_insights_admin">管理員一律可以查看</string>
     <string name="acl_own_title">要變更您自己的存取權嗎？</string>
     <string name="acl_own_role_body">您的角色將變為%1$s。之後可能需要其他人幫您改回來。</string>
     <string name="acl_own_role_confirm">變更角色</string>

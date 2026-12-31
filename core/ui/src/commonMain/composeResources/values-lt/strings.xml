@@ -636,6 +636,8 @@
     <string name="acl_grant_as">vaidmuo: %1$s</string>
     <string name="acl_add">Pridėti</string>
     <string name="acl_remove_access">Atšaukti prieigą</string>
+    <string name="acl_insights">Gali matyti statistiką</string>
+    <string name="acl_insights_admin">Administratoriai gali visada</string>
     <string name="acl_own_title">Pakeisti savo paties prieigą?</string>
     <string name="acl_own_role_body">Jūsų naujas vaidmuo: %1$s. Ankstesnį gali tekti grąžinti kam nors kitam.</string>
     <string name="acl_own_role_confirm">Keisti vaidmenį</string>

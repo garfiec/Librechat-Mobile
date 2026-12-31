@@ -643,6 +643,8 @@
     <string name="acl_grant_as">como %1$s</string>
     <string name="acl_add">Adicionar</string>
     <string name="acl_remove_access">Remover acesso</string>
+    <string name="acl_insights">Pode ver as estatísticas</string>
+    <string name="acl_insights_admin">Administradores sempre podem</string>
     <string name="acl_own_title">Alterar seu próprio acesso?</string>
     <string name="acl_own_role_body">Sua função será %1$s. Talvez outra pessoa precise alterá-la de volta.</string>
     <string name="acl_own_role_confirm">Alterar função</string>

@@ -616,6 +616,8 @@
     <string name="acl_grant_as">เป็น%1$s</string>
     <string name="acl_add">เพิ่ม</string>
     <string name="acl_remove_access">นำสิทธิ์เข้าถึงออก</string>
+    <string name="acl_insights">ดูข้อมูลเชิงลึกได้</string>
+    <string name="acl_insights_admin">ผู้ดูแลระบบดูได้เสมอ</string>
     <string name="acl_own_title">เปลี่ยนสิทธิ์เข้าถึงของคุณเองไหม</string>
     <string name="acl_own_role_body">บทบาทของคุณจะเป็น%1$s คุณอาจต้องให้ผู้อื่นเปลี่ยนกลับให้</string>
     <string name="acl_own_role_confirm">เปลี่ยนบทบาท</string>

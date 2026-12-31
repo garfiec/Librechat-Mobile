@@ -327,6 +327,8 @@
     <string name="acl_grant_as">as %1$s</string>
     <string name="acl_add">Add</string>
     <string name="acl_remove_access">Remove access</string>
+    <string name="acl_insights">Can see Insights</string>
+    <string name="acl_insights_admin">Administrators always can</string>
     <string name="acl_own_title">Change your own access?</string>
     <string name="acl_own_role_body">Your role will be %1$s. You may need someone else to change it back.</string>
     <string name="acl_own_role_confirm">Change role</string>

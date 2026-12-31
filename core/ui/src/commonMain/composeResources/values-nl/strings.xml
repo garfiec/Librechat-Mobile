@@ -626,6 +626,8 @@
     <string name="acl_grant_as">als %1$s</string>
     <string name="acl_add">Toevoegen</string>
     <string name="acl_remove_access">Toegang verwijderen</string>
+    <string name="acl_insights">Kan inzichten bekijken</string>
+    <string name="acl_insights_admin">Beheerders kunnen dit altijd</string>
     <string name="acl_own_title">Je eigen toegang wijzigen?</string>
     <string name="acl_own_role_body">Je rol wordt %1$s. Mogelijk kan alleen iemand anders dit weer terugzetten.</string>
     <string name="acl_own_role_confirm">Rol wijzigen</string>

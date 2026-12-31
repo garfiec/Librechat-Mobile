@@ -257,10 +257,11 @@ private fun AgentAclSharing(loadedAgent: Agent?) {
     }
     val uiState by aclViewModel.uiState.collectAsState()
     val access by aclViewModel.access.state.collectAsState()
+    val insightsShared by aclViewModel.insightsShared.collectAsState()
     AgentAclSharingSection(
         uiState = uiState,
         access = access,
-        actions = remember(aclViewModel) {
+        actions = remember(aclViewModel, insightsShared) {
             AclSharingActions(
                 onPublicChange = aclViewModel::setPublic,
                 onPublicRoleChange = aclViewModel.access::setPublicRole,
@@ -269,6 +270,7 @@ private fun AgentAclSharing(loadedAgent: Agent?) {
                 onRevoke = aclViewModel::revoke,
                 onRoleChange = aclViewModel::setRole,
                 onGrantRoleChange = aclViewModel.access::setGrantRole,
+                onInsightsChange = if (insightsShared) aclViewModel.access::setInsights else null,
                 onRetry = aclViewModel.access::retry,
             )
         },

@@ -26,6 +26,10 @@ data class Principal(
     val idOnTheSource: String? = null,
     val accessRoleId: String? = null,
     val memberCount: Int? = null,
+    /** May read an agent's Insights. The server sends it to administrators only, and refuses it from anyone else. */
+    val viewInsights: Boolean? = null,
+    /** An administrator, or their role: reads every agent's Insights whatever [viewInsights] says. */
+    val isAdmin: Boolean? = null,
 )
 
 /**

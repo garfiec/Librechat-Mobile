@@ -89,7 +89,8 @@ class AgentAclViewModelTest {
     @After
     fun teardown() = Dispatchers.resetMain()
 
-    private fun newViewModel() = AgentAclViewModel(permissionsRepository, roleRepository, userRepository, agentRepository)
+    private fun newViewModel() =
+        AgentAclViewModel(permissionsRepository, roleRepository, userRepository, agentRepository, mockk(relaxed = true))
 
     private fun TestScope.loaded(): AgentAclViewModel {
         val viewModel = newViewModel()

@@ -626,6 +626,8 @@
     <string name="acl_grant_as">като %1$s</string>
     <string name="acl_add">Добавяне</string>
     <string name="acl_remove_access">Отнемане на достъпа</string>
+    <string name="acl_insights">Може да вижда статистиката</string>
+    <string name="acl_insights_admin">Администраторите винаги могат</string>
     <string name="acl_own_title">Промяна на собствения ви достъп?</string>
     <string name="acl_own_role_body">Ролята ви ще бъде %1$s. Може да е нужен някой друг, за да я върне.</string>
     <string name="acl_own_role_confirm">Промяна на ролята</string>

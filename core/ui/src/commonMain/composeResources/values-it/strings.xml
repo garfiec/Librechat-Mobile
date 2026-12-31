@@ -636,6 +636,8 @@
     <string name="acl_grant_as">come %1$s</string>
     <string name="acl_add">Aggiungi</string>
     <string name="acl_remove_access">Rimuovi accesso</string>
+    <string name="acl_insights">Può vedere le statistiche</string>
+    <string name="acl_insights_admin">Gli amministratori possono sempre</string>
     <string name="acl_own_title">Modificare il tuo accesso?</string>
     <string name="acl_own_role_body">Il tuo ruolo sarà %1$s. Potrebbe servire qualcun altro per ripristinarlo.</string>
     <string name="acl_own_role_confirm">Cambia ruolo</string>

@@ -221,7 +221,17 @@ class AclController(
         val granted = current.principals.find { it.key == principal.key } ?: return
         if (current.busy || accessRoleId == granted.accessRoleId) return
         if (current.roleChoices(granted, currentGates()).none { it.accessRoleId == accessRoleId }) return
-        write(current, UpdateResourcePermissionsRequest(updated = listOf(granted.copy(accessRoleId = accessRoleId))), onLanded)
+        // Without viewInsights the server keeps what it has.
+        val updated = granted.copy(accessRoleId = accessRoleId, viewInsights = null)
+        write(current, UpdateResourcePermissionsRequest(updated = listOf(updated)), onLanded)
+    }
+
+    /** Lets someone with access read the agent's Insights, or stops it; only an administrator is told who may. */
+    fun setInsights(principal: Principal, enabled: Boolean) {
+        val current = phase.value as? Phase.Ready ?: return
+        val granted = current.principals.find { it.key == principal.key } ?: return
+        if (current.busy || granted.isAdmin == true || granted.viewInsights != !enabled) return
+        write(current, UpdateResourcePermissionsRequest(updated = listOf(granted.copy(viewInsights = enabled))))
     }
 
     fun onSearchQueryChange(query: String) {
@@ -410,7 +420,8 @@ class AclController(
             /** What [body] did, for when the read-back after it failed: the write itself landed. */
             fun applied(body: UpdateResourcePermissionsRequest): Ready {
                 val removed = body.removed.mapTo(HashSet()) { it.key }
-                val updated = body.updated.associateBy { it.key }
+                val before = principals.associateBy { it.key }
+                val updated = body.updated.associate { it.key to it.copy(viewInsights = it.viewInsights ?: before[it.key]?.viewInsights) }
                 val kept = principals.filterNot { it.key in removed || it.key in updated }
                 return copy(
                     principals = kept + updated.values,

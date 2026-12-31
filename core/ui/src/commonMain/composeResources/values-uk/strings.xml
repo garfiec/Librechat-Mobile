@@ -646,6 +646,8 @@
     <string name="acl_grant_as">роль: %1$s</string>
     <string name="acl_add">Додати</string>
     <string name="acl_remove_access">Відкликати доступ</string>
+    <string name="acl_insights">Може переглядати аналітику</string>
+    <string name="acl_insights_admin">Адміністраторам доступно завжди</string>
     <string name="acl_own_title">Змінити власний доступ?</string>
     <string name="acl_own_role_body">Ваша нова роль: %1$s. Можливо, повернути попередню зможе лише хтось інший.</string>
     <string name="acl_own_role_confirm">Змінити роль</string>

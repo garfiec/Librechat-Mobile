@@ -626,6 +626,8 @@
     <string name="acl_grant_as">%1$s olarak</string>
     <string name="acl_add">Ekle</string>
     <string name="acl_remove_access">Erişimi kaldır</string>
+    <string name="acl_insights">İstatistikleri görebilir</string>
+    <string name="acl_insights_admin">Yöneticiler her zaman görebilir</string>
     <string name="acl_own_title">Kendi erişiminiz değiştirilsin mi?</string>
     <string name="acl_own_role_body">Rolünüz %1$s olacak. Geri değiştirmek için başka birine ihtiyacınız olabilir.</string>
     <string name="acl_own_role_confirm">Rolü değiştir</string>

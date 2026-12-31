@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.acl.AclController
 import com.garfiec.librechat.core.data.acl.AclPolicy
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.PermissionsRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
@@ -20,8 +21,11 @@ import com.garfiec.librechat.core.model.skills.SkillViewer
 import com.garfiec.librechat.core.model.skills.toSkillViewer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The agent editor's sharing: whether the viewer may share the agent, and [access], who can use it. */
@@ -30,12 +34,18 @@ class AgentAclViewModel(
     private val roleRepository: RoleRepository,
     private val userRepository: UserRepository,
     private val agentRepository: AgentRepository,
+    configRepository: ConfigRepository,
 ) : ViewModel() {
 
     val access = AclController(AclPolicy.Agent, permissionsRepository, roleRepository, viewModelScope)
 
     private val _uiState = MutableStateFlow(AgentAclUiState())
     val uiState: StateFlow<AgentAclUiState> = _uiState.asStateFlow()
+
+    /** Whether anyone but an administrator can read Insights here, so giving access to it does something. */
+    val insightsShared: StateFlow<Boolean> = configRepository.startupConfig
+        .map { it?.insightsEnabled == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** The agent's database `_id`: the permissions routes look the ACL up by it, not by `agent_…`. */
     private var currentAgentId: String? = null
