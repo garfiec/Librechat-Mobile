@@ -1,6 +1,6 @@
 package com.garfiec.librechat.feature.schedules.screen
 
-import com.garfiec.librechat.core.model.events.EventFilters
+import com.garfiec.librechat.core.model.events.EventLimit
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
@@ -47,7 +47,7 @@ class AutomationEntriesTest {
 
     private fun event(id: String, name: String, agentId: String, attention: EventAttention? = null) = AutomationEntry.OfEvent(
         EventAutomationRow(
-            EventSubscription(id = id, agentId = agentId, filters = EventFilters(repositories = listOf("acme/app"))),
+            EventSubscription(id = id, agentId = agentId, filters = mapOf(EventLimit.REPOSITORIES to listOf("acme/app"))),
             attention = attention,
         ),
         name,

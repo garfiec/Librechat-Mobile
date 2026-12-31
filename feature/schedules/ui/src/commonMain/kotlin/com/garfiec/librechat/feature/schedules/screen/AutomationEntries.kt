@@ -58,7 +58,7 @@ internal sealed interface AutomationEntry {
         override val agentId get() = row.automation.agentId
         override val needsAttention get() = row.attention != null
         override val details get() = with(row.automation) {
-            (listOfNotNull(prompt, row.connection?.account) + filters.repositories + filters.teams + filters.types).joinToString(" ")
+            (listOfNotNull(prompt, row.connection?.account) + filters.values.flatten()).joinToString(" ")
         }
     }
 }

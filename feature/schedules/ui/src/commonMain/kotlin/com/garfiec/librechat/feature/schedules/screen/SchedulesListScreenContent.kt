@@ -74,6 +74,7 @@ import com.garfiec.librechat.feature.schedules.resources.Res
 import com.garfiec.librechat.feature.schedules.resources.automations
 import com.garfiec.librechat.feature.schedules.resources.automations_empty_body
 import com.garfiec.librechat.feature.schedules.resources.automations_empty_title
+import com.garfiec.librechat.feature.schedules.resources.automations_new
 import com.garfiec.librechat.feature.schedules.resources.automations_none_match
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
@@ -136,6 +137,7 @@ fun SchedulesListScreenContent(
     eventActions: EventAutomationActions = EventAutomationActions(),
 ) {
     val signInEndsFirst = remember(signIn, uiState.schedules) { signIn.endsBeforeNextRunOf(uiState.schedules) }
+    var choosesNew by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Schedule?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var agentId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -181,10 +183,15 @@ fun SchedulesListScreenContent(
         snackbarHost = { AdaptiveSnackbarHost(snackbarHostState) },
         // Fail-closed on CREATE, and hidden at the deployment's cap rather than offering a
         // form whose Save is a guaranteed 400.
-        primaryAction = PrimaryAction(
-            label = stringResource(Res.string.schedules_create),
-            onClick = actions.onCreate,
-        ).takeIf { uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit },
+        // With event automations there is more to create, so the button asks what first.
+        primaryAction = if (events.canWrite) {
+            PrimaryAction(label = stringResource(Res.string.automations_new), onClick = { choosesNew = true })
+        } else {
+            PrimaryAction(
+                label = stringResource(Res.string.schedules_create),
+                onClick = actions.onCreate,
+            ).takeIf { uiState.canWrite && !uiState.isDisabledOnServer && !uiState.isAtLimit }
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
@@ -243,6 +250,22 @@ fun SchedulesListScreenContent(
         }
     }
 
+    if (choosesNew) {
+        NewAutomationSheet(
+            connections = events.connections,
+            schedule = NewScheduleChoice(limit = uiState.limits.maxPerUser.takeIf { uiState.isAtLimit })
+                .takeIf { uiState.canWrite && !uiState.isDisabledOnServer },
+            onSchedule = {
+                choosesNew = false
+                actions.onCreate()
+            },
+            onEvent = { provider ->
+                choosesNew = false
+                eventActions.onCreate(provider)
+            },
+            onDismiss = { choosesNew = false },
+        )
+    }
     events.consent?.let { EventGrantSheet(it, eventActions.grant) }
     uiState.consent?.let { consent ->
         ScheduleConsentSheet(

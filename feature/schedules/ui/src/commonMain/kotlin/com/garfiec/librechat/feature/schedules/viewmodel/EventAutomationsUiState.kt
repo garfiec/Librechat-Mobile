@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.events.EventConnection
 import com.garfiec.librechat.core.model.events.EventRun
 import com.garfiec.librechat.core.model.events.EventSubscription
+import com.garfiec.librechat.core.model.events.EventTestResult
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentView
 import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
@@ -23,6 +24,10 @@ data class EventAutomationsUiState(
     val loadFailed: Boolean = false,
     /** The server can't put runs on record yet, so no event starts one. */
     val notRecorded: Boolean = false,
+    /** The connections shared with this user; null while unread. */
+    val connections: List<EventConnection>? = null,
+    /** The deployment lets an owner start a run by hand. */
+    val manualRuns: Boolean = false,
     /** The agents this user can open, by id. */
     val agentNames: Map<String, String> = emptyMap(),
     /** The automations a write is in flight for. */
@@ -36,7 +41,25 @@ data class EventAutomationsUiState(
     val grant: ScheduleMcpConsentView? = null,
     /** One automation's page: where the web app opens it. */
     val webUrl: String? = null,
+    /** One automation's page: the open sample test. */
+    val test: EventTestState? = null,
+    /** One automation's page: the run started by hand, until the page closes. */
+    val manualRun: EventManualRun? = null,
 )
+
+/** A made-up event of [type] put through the saved rules; neither [result] nor [failed] while it is read. */
+@Immutable
+data class EventTestState(val type: String, val result: EventTestResult? = null, val failed: Boolean = false)
+
+/** A run started by hand; [status] is null until the server says what came of it. */
+@Immutable
+data class EventManualRun(val status: String? = null, val chatId: String? = null) {
+    val isWaiting: Boolean get() = status == null
+
+    companion object {
+        const val UNCONFIRMED = "unconfirmed"
+    }
+}
 
 @Immutable
 data class EventAutomationRow(

@@ -34,6 +34,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
+import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.clearFocusOnTap
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.resources.Res
@@ -90,6 +91,8 @@ class RunGrantCopy(
     val confirmed: String? = null,
     val required: String? = null,
     val requiredAfter: (@Composable (deadline: String) -> String)? = null,
+    /** Offered while nothing has to be allowed now, as after creating the subject; it closes the sheet. */
+    val skip: String? = null,
 )
 
 /**
@@ -132,6 +135,11 @@ fun RunGrantSheet(
             if (state != null) {
                 ConsentBody(state, actions, copy)
                 state.message?.let { ConsentMessageText(it, copy) }
+                copy.skip?.let {
+                    AdaptiveTextButton(onClick = actions.onDismiss, enabled = !state.isWriting, modifier = Modifier.fillMaxWidth()) {
+                        Text(it)
+                    }
+                }
             }
         }
     }

@@ -44,6 +44,8 @@ data class ScheduleMcpConsentView(
     val required: Boolean = false,
     /** With no grant and not yet [required]: when the operator's deadline makes it so (epoch ms). */
     val requireAfterMs: Long? = null,
+    /** What saving the subject can renew; null where a save renews nothing. */
+    val renewal: RunGrantRenewal? = null,
 ) {
     /**
      * [state], except that an agent with nothing to allow is missing no grant. The server's own list of
@@ -57,6 +59,16 @@ data class ScheduleMcpConsentView(
             return if (hasNothing && lacksGrant) ScheduleMcpConsentState.UNSUPPORTED else state
         }
 }
+
+/** Never more than the stored grant allows, nor for longer. */
+@Serializable
+data class RunGrantRenewal(
+    val lifetimeHours: Int = 0,
+    /** The whole agent, which names no [tools]. */
+    val everything: Boolean = false,
+    /** Spelled as [RunGrantTools.allowed]. */
+    val tools: List<String> = emptyList(),
+)
 
 @Serializable
 data class RunGrantTools(

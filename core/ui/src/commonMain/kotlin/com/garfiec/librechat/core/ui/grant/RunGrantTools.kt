@@ -102,7 +102,7 @@ fun GrantToolsChoice(
             Text(stringResource(Res.string.run_grant_other_tools), style = MaterialTheme.typography.labelLarge)
             view.tools.offered.forEach { tool ->
                 CheckboxRow(checked = tool in choice.other, enabled = enabled, onChange = { onChange(choice.withOther(tool, it)) }) {
-                    Text(otherToolLabel(tool, view.tools.servers), style = MaterialTheme.typography.bodyMedium)
+                    Text(grantToolLabel(tool, view.tools.servers), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -140,7 +140,7 @@ internal fun GrantToolsSummary(view: ScheduleMcpConsentView) {
             }
         }
         if (view.tools.allowed.isNotEmpty()) {
-            val labels = view.tools.allowed.map { otherToolLabel(it, view.tools.servers) }
+            val labels = view.tools.allowed.map { grantToolLabel(it, view.tools.servers) }
             Text(stringResource(Res.string.run_grant_other_allowed, labels.joinToString(", ")), style = note, color = noteColor)
         }
     }
@@ -222,7 +222,7 @@ private fun CheckboxRow(
  * for. Its server name may contain the delimiter, so the key is read against [servers] first.
  */
 @Composable
-private fun otherToolLabel(tool: String, servers: List<String>): String {
+fun grantToolLabel(tool: String, servers: List<String>): String {
     when (tool) {
         "execute_code" -> return stringResource(Res.string.run_grant_tool_code)
         "web_search" -> return stringResource(Res.string.run_grant_tool_web)

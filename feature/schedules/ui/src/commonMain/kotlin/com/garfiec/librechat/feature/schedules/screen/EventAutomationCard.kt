@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.events.EventLimit
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
@@ -53,6 +54,13 @@ class EventAutomationActions(
     val onDelete: (EventSubscription) -> Unit = {},
     val onOpenGrant: (EventSubscription, title: String) -> Unit = { _, _ -> },
     val onRetry: () -> Unit = {},
+    /** A new one on one of a provider's connections. */
+    val onCreate: (provider: String) -> Unit = {},
+    val onEdit: (id: String) -> Unit = {},
+    val onOpenTest: (EventSubscription) -> Unit = {},
+    val onTest: (EventSubscription, type: String) -> Unit = { _, _ -> },
+    val onCloseTest: () -> Unit = {},
+    val onRunNow: (EventSubscription) -> Unit = {},
     val grant: RunGrantActions = RunGrantActions(),
 )
 
@@ -81,7 +89,7 @@ internal fun EventAutomationCard(row: EventAutomationRow, canWrite: Boolean, isB
             }
             val limits = automation.filters.limits().flatMap { (_, values) -> values }
             // A repository's name already starts with the account.
-            val account = row.connection?.account?.takeIf { it.isNotBlank() && automation.filters.repositories.isEmpty() }
+            val account = row.connection?.account?.takeIf { it.isNotBlank() && automation.filters[EventLimit.REPOSITORIES].isNullOrEmpty() }
             val source = listOfNotNull(account) + limits
             CardLine(source.joinToString(" · "))
             row.agentName?.let { CardLine(it) }
@@ -167,7 +175,7 @@ private fun CardLine(text: String, maxLines: Int = 1) {
 
 /** Tool access for an event automation, in the shared sheet (web `EventGrant.tsx`). */
 @Composable
-internal fun EventGrantSheet(state: RunGrantSheetState, actions: RunGrantActions) {
+internal fun EventGrantSheet(state: RunGrantSheetState, actions: RunGrantActions, skip: String? = null) {
     RunGrantSheet(
         state = state,
         actions = actions,
@@ -178,6 +186,7 @@ internal fun EventGrantSheet(state: RunGrantSheetState, actions: RunGrantActions
             unsupported = stringResource(Res.string.event_access_nothing),
             confirmed = stringResource(Res.string.event_grant_confirmed),
             required = stringResource(Res.string.event_tools_not_allowed),
+            skip = skip,
         ),
     )
 }

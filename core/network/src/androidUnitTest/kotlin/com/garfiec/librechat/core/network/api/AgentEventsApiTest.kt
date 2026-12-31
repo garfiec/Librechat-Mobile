@@ -1,6 +1,11 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.events.CreateEventAutomationRequest
+import com.garfiec.librechat.core.model.events.EventAutomationEdit
+import com.garfiec.librechat.core.model.events.RenewEventGrant
+import com.garfiec.librechat.core.model.events.RunEventRequest
 import com.garfiec.librechat.core.model.events.SetEventEnabledRequest
+import com.garfiec.librechat.core.model.events.TestEventRequest
 import com.garfiec.librechat.core.model.schedule.RevokeScheduleMcpConsentRequest
 import com.garfiec.librechat.core.model.schedule.ScheduleAuthorization
 import com.garfiec.librechat.core.model.schedule.confirmRunGrantBody
@@ -49,7 +54,7 @@ class AgentEventsApiTest {
 
         val automation = answer.subscriptions.single()
         assertThat(automation.events).containsExactly("new.event")
-        assertThat(automation.filters.repositories).containsExactly("acme/app")
+        assertThat(automation.filters["repositories"]).containsExactly("acme/app")
         assertThat(automation.conditionCount).isEqualTo(1)
         assertThat(automation.suspended?.failures).isEqualTo(5)
         assertThat(automation.isOn).isFalse()
@@ -71,6 +76,41 @@ class AgentEventsApiTest {
             """POST /api/agents/events/subscriptions/s1/grant {"offerDigest":"d","lifetimeHours":24,"allow":{},"expectedRevision":null}""",
             """DELETE /api/agents/events/subscriptions/s1/grant {"expectedRevision":"r1"}""",
             "DELETE /api/agents/events/subscriptions/s1",
+        ).inOrder()
+    }
+
+    @Test
+    fun `an edit sends only what changed, and null to take every limit off`() = runTest {
+        val api = api("""{"id":"s1"}""")
+
+        api.create(CreateEventAutomationRequest("c1", "a1", listOf("webhook.received"), "Go", "any", bots = false))
+        api.update("s1", EventAutomationEdit(prompt = "New").toBody(4, RenewEventGrant("d", "r1")))
+        api.update("s1", EventAutomationEdit(filters = mapOf("labels" to listOf("bug"))).toBody(5, renewal = null))
+        api.update("s1", EventAutomationEdit(filters = emptyMap()).toBody(6, renewal = null))
+
+        val path = "/api/agents/events/subscriptions"
+        assertThat(sent).containsExactly(
+            """POST $path {"connection":"c1","agentId":"a1","events":["webhook.received"],"prompt":"Go","actors":"any","bots":false}""",
+            """PATCH $path/s1 {"expectedRevision":4,"prompt":"New","authorization":{"offerDigest":"d","expectedRevision":"r1"}}""",
+            """PATCH $path/s1 {"expectedRevision":5,"filters":{"labels":["bug"]}}""",
+            """PATCH $path/s1 {"expectedRevision":6,"filters":null}""",
+        ).inOrder()
+    }
+
+    @Test
+    fun `a test and a run by hand`() = runTest {
+        val api = api(
+            """{"key":"manual:1","status":"admitted","conversationId":"chat","matched":true,"input":"Do it","target":"new"}""",
+        )
+
+        assertThat(api.test("s1", TestEventRequest("webhook.received")).matched).isTrue()
+        val queued = api.run("s1", RunEventRequest(expectedRevision = 0))
+        assertThat(api.runReceipt("s1", queued.key).conversationId).isEqualTo("chat")
+
+        assertThat(sent).containsExactly(
+            """POST /api/agents/events/subscriptions/s1/test {"type":"webhook.received"}""",
+            """POST /api/agents/events/subscriptions/s1/run {"expectedRevision":0}""",
+            "GET /api/agents/events/subscriptions/s1/runs/manual:1",
         ).inOrder()
     }
 

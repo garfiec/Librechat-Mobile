@@ -8949,6 +8949,76 @@
       },
       "why": "The refusal codes of the event automation routes that have words of their own.",
       "failure_mode": "A refused change says only that it didn't work."
+    },
+    {
+      "id": "event-manual-run",
+      "upstream": {
+        "file": "packages/data-provider/src/events/fields.ts",
+        "symbol": "canRunSubscriptionManually",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "symbol": "manualBlock"
+      },
+      "why": "Which automations the server lets an owner run by hand.",
+      "failure_mode": "Run now is offered and always refused, or withheld from an automation that can run."
+    },
+    {
+      "id": "event-sender-type",
+      "upstream": {
+        "file": "packages/data-provider/src/types/subscriptions.ts",
+        "symbol": "isSubscriptionType",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/EventDraft.kt",
+        "symbol": "SENDER_TYPE"
+      },
+      "why": "The event names a webhook limit may hold, checked before saving so the field can say what is wrong.",
+      "failure_mode": "A name the server takes can't be saved, or one it refuses fails without saying which field."
+    },
+    {
+      "id": "event-assumed-shape",
+      "upstream": {
+        "file": "client/src/components/Automations/eventForm.ts",
+        "symbol": "ASSUMED",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "symbol": "EventShape"
+      },
+      "why": "What an automation may set on a connection whose server doesn't say.",
+      "failure_mode": "The editor offers a limit the server refuses, or hides one it takes."
+    },
+    {
+      "id": "event-placeholder",
+      "upstream": {
+        "file": "packages/data-provider/src/events/fields.ts",
+        "symbol": "PLACEHOLDER",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "symbol": "INSERTED_FIELD"
+      },
+      "why": "How instructions name a field of the event, which a run by hand has none of.",
+      "failure_mode": "Run now is offered for instructions the server refuses to run by hand."
+    },
+    {
+      "id": "event-first-rule",
+      "upstream": {
+        "file": "client/src/components/Automations/eventForm.ts",
+        "symbol": "firstRule",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/EventDraft.kt",
+        "symbol": "firstActors"
+      },
+      "why": "Who may start a run of a new automation before the user picks.",
+      "failure_mode": "A new automation starts with a wider or a refused rule."
     }
   ]
 }

@@ -25,11 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.events.EventProviders
 import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventRunReceipt
 import com.garfiec.librechat.core.model.events.EventSubscription
+import com.garfiec.librechat.core.model.events.manualBlock
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
-import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
+import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedButton
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveSectionHeader
 import com.garfiec.librechat.core.ui.components.AdaptiveSnackbarHost
@@ -47,6 +49,7 @@ import com.garfiec.librechat.core.ui.theme.statusColors
 import com.garfiec.librechat.feature.schedules.components.eventActorsLabel
 import com.garfiec.librechat.feature.schedules.components.eventAutomationTitle
 import com.garfiec.librechat.feature.schedules.components.eventGroupLabel
+import com.garfiec.librechat.feature.schedules.components.eventManualBlockLabel
 import com.garfiec.librechat.feature.schedules.components.eventReplyLabel
 import com.garfiec.librechat.feature.schedules.components.eventRunLabel
 import com.garfiec.librechat.feature.schedules.components.eventRunReason
@@ -54,13 +57,59 @@ import com.garfiec.librechat.feature.schedules.components.eventToolAccessAction
 import com.garfiec.librechat.feature.schedules.components.eventToolAccessLabel
 import com.garfiec.librechat.feature.schedules.components.limits
 import com.garfiec.librechat.feature.schedules.components.runStatusColor
-import com.garfiec.librechat.feature.schedules.resources.*
+import com.garfiec.librechat.feature.schedules.components.runStatusLabel
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.event_access_unread
+import com.garfiec.librechat.feature.schedules.resources.event_access_until
+import com.garfiec.librechat.feature.schedules.resources.event_activity_see_all
+import com.garfiec.librechat.feature.schedules.resources.event_agent_unavailable
+import com.garfiec.librechat.feature.schedules.resources.event_automation
+import com.garfiec.librechat.feature.schedules.resources.event_bots_allowed
+import com.garfiec.librechat.feature.schedules.resources.event_bots_ignored
+import com.garfiec.librechat.feature.schedules.resources.event_cap_per_hour
+import com.garfiec.librechat.feature.schedules.resources.event_conditions_count
+import com.garfiec.librechat.feature.schedules.resources.event_delete_confirm_body
+import com.garfiec.librechat.feature.schedules.resources.event_delete_confirm_title
+import com.garfiec.librechat.feature.schedules.resources.event_edit
+import com.garfiec.librechat.feature.schedules.resources.event_edit_on_web
+import com.garfiec.librechat.feature.schedules.resources.event_field_actors
+import com.garfiec.librechat.feature.schedules.resources.event_field_cap
+import com.garfiec.librechat.feature.schedules.resources.event_field_chats
+import com.garfiec.librechat.feature.schedules.resources.event_field_conditions
+import com.garfiec.librechat.feature.schedules.resources.event_field_instructions
+import com.garfiec.librechat.feature.schedules.resources.event_field_reply
+import com.garfiec.librechat.feature.schedules.resources.event_field_source
+import com.garfiec.librechat.feature.schedules.resources.event_field_window
+import com.garfiec.librechat.feature.schedules.resources.event_gone
+import com.garfiec.librechat.feature.schedules.resources.event_group_only
+import com.garfiec.librechat.feature.schedules.resources.event_load_failed
+import com.garfiec.librechat.feature.schedules.resources.event_not_offered
+import com.garfiec.librechat.feature.schedules.resources.event_not_recorded
+import com.garfiec.librechat.feature.schedules.resources.event_reply_on
+import com.garfiec.librechat.feature.schedules.resources.event_run_open
+import com.garfiec.librechat.feature.schedules.resources.event_run_started
+import com.garfiec.librechat.feature.schedules.resources.event_run_unconfirmed
+import com.garfiec.librechat.feature.schedules.resources.event_run_waiting
+import com.garfiec.librechat.feature.schedules.resources.event_runs_none
+import com.garfiec.librechat.feature.schedules.resources.event_section_then
+import com.garfiec.librechat.feature.schedules.resources.event_section_try
+import com.garfiec.librechat.feature.schedules.resources.event_section_when
+import com.garfiec.librechat.feature.schedules.resources.event_test
+import com.garfiec.librechat.feature.schedules.resources.event_window_seconds
+import com.garfiec.librechat.feature.schedules.resources.schedule_agent
+import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
+import com.garfiec.librechat.feature.schedules.resources.schedule_consent_retry
+import com.garfiec.librechat.feature.schedules.resources.schedule_delete
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_now
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_load_failed
+import com.garfiec.librechat.feature.schedules.resources.schedule_runs_recent
+import com.garfiec.librechat.feature.schedules.resources.schedule_tool_access
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationRow
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsUiState
+import com.garfiec.librechat.feature.schedules.viewmodel.EventManualRun
 import org.jetbrains.compose.resources.stringResource
 
-/** One event automation: what starts it, what it does, its tool access and last runs. Editing is on the web. */
+/** One event automation: what starts it, what it does, its tool access and last runs, with a way to edit and try it. */
 @Composable
 fun EventAutomationContent(
     automationId: String,
@@ -83,6 +132,13 @@ fun EventAutomationContent(
                     navigation = BarNavigation(BarIcons.Back, null, onBack),
                     title = BarTitle(stringResource(Res.string.event_automation)),
                     actions = listOfNotNull(
+                        BarAction.Icon(
+                            id = "edit",
+                            icon = BarIcons.Edit,
+                            label = stringResource(Res.string.event_edit),
+                            enabled = automationId !in uiState.busyIds,
+                            onClick = { actions.onEdit(automationId) },
+                        ).takeIf { row != null && uiState.canWrite },
                         BarAction.Icon(
                             id = "delete",
                             icon = BarIcons.Delete,
@@ -110,6 +166,11 @@ fun EventAutomationContent(
         }
     }
     uiState.consent?.let { EventGrantSheet(it, actions.grant) }
+    uiState.test?.let { test ->
+        row?.automation?.let {
+            EventTestSheet(it, test, onTest = { type -> actions.onTest(it, type) }, onDismiss = actions.onCloseTest)
+        }
+    }
     if (confirmsDelete && row != null) {
         DeleteEventDialog(
             onConfirm = {
@@ -140,6 +201,9 @@ private fun LazyListScope.page(
     item(key = "access") {
         Section(stringResource(Res.string.schedule_tool_access)) { ToolAccess(automation, uiState, actions) }
     }
+    item(key = "try") {
+        Section(stringResource(Res.string.event_section_try)) { TryIt(automation, uiState, actions, onOpenConversation) }
+    }
     item(key = "runs") {
         Section(stringResource(Res.string.schedule_runs_recent)) {
             RecentRuns(uiState, onOpenConversation)
@@ -149,7 +213,7 @@ private fun LazyListScope.page(
     }
     uiState.webUrl?.let { url ->
         item(key = "web") {
-            AdaptiveButton(onClick = { onOpenWeb(url) }, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+            AdaptiveOutlinedButton(onClick = { onOpenWeb(url) }, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
                 Text(stringResource(Res.string.event_edit_on_web))
             }
         }
@@ -186,7 +250,7 @@ private fun ColumnScope.WhenFields(row: EventAutomationRow) {
     } else {
         stringResource(if (automation.bots) Res.string.event_bots_allowed else Res.string.event_bots_ignored)
     }
-    Field(stringResource(Res.string.event_field_actors), eventActorsLabel(automation.actors), note = bots)
+    Field(stringResource(Res.string.event_field_actors), eventActorsLabel(automation.actors, row.connection?.provider), note = bots)
     automation.conditionCount.takeIf { it > 0 }?.let {
         Field(stringResource(Res.string.event_field_conditions), stringResource(Res.string.event_conditions_count, it))
     }
@@ -230,12 +294,46 @@ private fun ColumnScope.ToolAccess(automation: EventSubscription, uiState: Event
             Body(stringResource(Res.string.event_access_until, it.asConsentDeadline(LocalDateTimeFormat.current)), quiet = true)
         }
     }
-    if (grant?.shownState != ScheduleMcpConsentState.UNSUPPORTED) {
+    // A run by hand needs access in force even where the agent has no tools to pick from.
+    val neededToRun = uiState.manualRuns && grant?.offer != null
+    if (grant?.shownState != ScheduleMcpConsentState.UNSUPPORTED || neededToRun) {
         val title = eventAutomationTitle(automation)
         AdaptiveTextButton(onClick = { actions.onOpenGrant(automation, title) }) {
             Text(stringResource(eventToolAccessAction(grant?.shownState)))
         }
     }
+}
+
+@Composable
+private fun ColumnScope.TryIt(
+    automation: EventSubscription,
+    uiState: EventAutomationsUiState,
+    actions: EventAutomationActions,
+    onOpenConversation: (String) -> Unit,
+) {
+    AdaptiveOutlinedButton(onClick = { actions.onOpenTest(automation) }) { Text(stringResource(Res.string.event_test)) }
+    if (!uiState.manualRuns || !uiState.canWrite) return
+    val block = automation.manualBlock(uiState.grant?.state)
+    val run = uiState.manualRun
+    AdaptiveOutlinedButton(onClick = { actions.onRunNow(automation) }, enabled = block == null && run?.isWaiting != true) {
+        Text(stringResource(Res.string.schedule_run_now))
+    }
+    when {
+        run?.isWaiting == true -> Body(stringResource(Res.string.event_run_waiting), quiet = true)
+        run != null -> ManualRunResult(run, onOpenConversation)
+        block != null -> Body(stringResource(eventManualBlockLabel(block)), quiet = true)
+    }
+}
+
+@Composable
+private fun ManualRunResult(run: EventManualRun, onOpenConversation: (String) -> Unit) {
+    val chat = run.chatId
+    when (run.status) {
+        EventRunReceipt.ADMITTED -> Body(stringResource(Res.string.event_run_started), quiet = true)
+        EventManualRun.UNCONFIRMED, null -> Body(stringResource(Res.string.event_run_unconfirmed), quiet = true)
+        else -> Body(runStatusLabel(run.status), quiet = true)
+    }
+    if (chat != null) AdaptiveTextButton(onClick = { onOpenConversation(chat) }) { Text(stringResource(Res.string.event_run_open)) }
 }
 
 @Composable

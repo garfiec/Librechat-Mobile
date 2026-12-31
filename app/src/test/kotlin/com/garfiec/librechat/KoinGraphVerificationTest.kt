@@ -166,6 +166,8 @@ import com.garfiec.librechat.core.notifications.NotificationPermission
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
 import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
+import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorOpening
+import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunsViewModel
 import com.garfiec.librechat.shared.di.sharedKoinModules
@@ -406,6 +408,7 @@ class KoinGraphVerificationTest {
                 injections = injectedParameters(
                     definition<ChannelPolicy>(DistributionChannel::class),
                     definition<ScheduleRunsViewModel>(ActivitySubject::class),
+                    definition<EventEditorViewModel>(EventEditorOpening::class),
                 ),
             )
         }
