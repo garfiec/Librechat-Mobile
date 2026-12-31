@@ -34,6 +34,7 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.findChildOfType
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
+import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.parser.MarkdownParser
 
 // Find-in-page over rendered markdown. With find open, a message keeps its markdown: matches are
@@ -52,8 +53,13 @@ internal class MarkdownRun(val nodeStart: Int, val text: String)
 
 /** The runs of text [markdown] displays, in render order. Cached: a find counts them per keystroke. */
 internal fun markdownRuns(markdown: String): List<MarkdownRun> = MarkdownRunCache.getOrPut(markdown) {
+    buildList { walkMarkdownRuns(markdown) { add(it) } }
+}
+
+/** [markdownRuns] one by one and not cached, with [onUndrawn] for each node in between that draws no run. */
+internal fun walkMarkdownRuns(markdown: String, onUndrawn: (ASTNode) -> Unit = {}, onRun: (MarkdownRun) -> Unit) {
     val tree = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(markdown)
-    buildList { collectRuns(tree, markdown, this) }
+    walkRuns(tree, markdown, onUndrawn, onRun)
 }
 
 /** Matches of [query] in what [markdown] displays (see [markdownRuns]). */
@@ -62,14 +68,19 @@ internal fun countDisplayedOccurrences(markdown: String, query: String): Int {
     return markdownRuns(markdown).sumOf { countOccurrences(it.text, query) }
 }
 
-private fun collectRuns(node: ASTNode, markdown: String, into: MutableList<MarkdownRun>) {
+private fun walkRuns(
+    node: ASTNode,
+    markdown: String,
+    onUndrawn: (ASTNode) -> Unit,
+    onRun: (MarkdownRun) -> Unit,
+) {
     val contentNode = runContentNode(node)
     when {
-        contentNode != null -> into += MarkdownRun(node.startOffset, displayedText(markdown, contentNode))
-        node.type == MarkdownTokenTypes.TEXT -> into += MarkdownRun(node.startOffset, node.getUnescapedTextInNode(markdown))
-        node.type in DRAWS_NO_RUN -> Unit
+        contentNode != null -> onRun(MarkdownRun(node.startOffset, displayedText(markdown, contentNode)))
+        node.type == MarkdownTokenTypes.TEXT -> onRun(MarkdownRun(node.startOffset, node.getUnescapedTextInNode(markdown)))
+        node.type in DRAWS_NO_RUN -> onUndrawn(node)
         // As the renderer does with a node it has no component for: draw its children.
-        else -> node.children.forEach { collectRuns(it, markdown, into) }
+        else -> node.children.forEach { walkRuns(it, markdown, onUndrawn, onRun) }
     }
 }
 
@@ -108,6 +119,8 @@ private val DRAWS_NO_RUN: Set<IElementType> = setOf(
     MarkdownElementTypes.CODE_BLOCK,
     MarkdownElementTypes.IMAGE,
     MarkdownTokenTypes.HORIZONTAL_RULE,
+    MarkdownTokenTypes.LIST_NUMBER,
+    GFMTokenTypes.CHECK_BOX,
     GFMElementTypes.TABLE,
 )
 

@@ -109,8 +109,7 @@ actual fun MarkdownContent(
     val segments = rememberCitedMarkdownSegments(text, streaming, withoutCitations = isSearchActive)
     // Not while streaming: the bubble's live region carries the status and the text nodes the words,
     // and a description of the whole reply would be rebuilt on every flush.
-    // Parsed off the main thread, since a long reply takes longer than a frame, and read only by the
-    // semantics, so nothing recomposes when it arrives.
+    // Off the main thread: a long reply takes longer to parse than a frame.
     val spokenText = produceState<String?>(null, text, streaming) {
         value = if (streaming) null else withContext(Dispatchers.Default) { spokenMarkdown(text) }
     }
