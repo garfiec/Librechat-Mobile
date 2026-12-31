@@ -9251,7 +9251,7 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSetup.kt",
-        "symbol": "EventSource.NAME_MAX"
+        "symbol": "EventSource.MAX_NAME_LENGTH"
       },
       "why": "The longest name of a connection or webhook source.",
       "failure_mode": "A name the server takes is cut, or a longer one is refused."
