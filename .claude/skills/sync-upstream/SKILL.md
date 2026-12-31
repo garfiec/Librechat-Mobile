@@ -22,9 +22,11 @@ the seams. Apart from what is left after the last device-test round, you don't r
 [you]  0. Prereqs, target, mode, coverage inventory     (Bash; stop on a broken baseline)
 [WF1]  1. sync-upstream-discovery   every changed file, string and commit gets a disposition
 [you]  2. DIVERGENCE QUESTIONS      only where Switchboard and upstream differ; often none
-[WF2]  3. sync-upstream-implement   build all of it → parity check → translate → gates → review
+[you]  3. WAVES                     scripts/sync-waves.py cuts the build into waves of one PR each
+       then for every wave, start to finish:
+[WF2]     sync-upstream-implement   build all of it → parity check → translate → gates → review
 [WF3]  4. sync-upstream-devtest     emulator, small batches, two fix rounds at most
-[you]  5. Report, ledger, push gate
+[you]  5. Ledger, report, PR
 ```
 
 ## Two rules that decide everything else
@@ -41,7 +43,7 @@ remove something Switchboard does differently on purpose, or when a platform or 
 upstream's way and the alternatives differ in what the user gets. WF1 returns these as `divergences`,
 already challenged. Everything else you decide yourself: take the closest match to the web client
 that fits the app, and say so in the report. Two things aren't questions but do stop you: a broken baseline
-(Phase 0) and the push gate (Phase 5).
+(Phase 0) and each wave's push gate (Phase 5).
 
 ## Modes
 
@@ -82,6 +84,8 @@ Use relative paths from the repo root.
      partial sync. Say which you took and how far `dev` is ahead of it; don't ask.
    - Partial: `{base_version}` from `git -C upstream show {sha}:package.json`, `{anchor_tag}` from
      `git -C upstream describe --tags --abbrev=0 --match "v[0-9]*" {sha}` (`--match` is required: upstream also tags Helm charts).
+   - `open-gaps.json` has entries with `plannedWave` → an earlier sync has waves left. Finish those first (Phase 3, from
+     `$A/waves.json` and `$A/decisions.json`), whatever the target; if `$A` is gone, run an audit of that sync's range instead.
    - Target == pin → audit mode.
 5. **Artifacts.** `A=.claude/sync-upstream/artifacts; mkdir -p $A`. Move a finished earlier run into `$A/archive-<its sha8>/`. If an
    unfinished run for the same target is there, resume it.
@@ -90,10 +94,9 @@ Use relative paths from the repo root.
    It lists every changed source file, every new or reworded English UI string and every commit, and cuts them into
    shards. A range of 1,200 files gives about 30 agents, 2,300 files about 70: tell the user the number.
 7. **Mirrored constants.** `scripts/check-mirrors.py --from {base_commit} --to {target_commit} --diff > $A/mirrors.txt`
-   Exit 1 is drift, exit 2 a broken setup to fix first. Every DRIFT and `??` row is reconciled, without asking: write each
-   as a finding file (kind `change`, disposition `build`, the Kotlin file in `mobilePaths`, `sources: ["mirror:<entry>"]`) after WF1, unless a WF1 finding
-   already names that file. A `??` row means upstream renamed or deleted the symbol, so its entry in `scripts/mirrors.json` is
-   fixed too. The `artifact-*` rows are vendored JavaScript: run **`/update-web-assets`** on the sync branch after WF2.
+   Exit 1 is drift, exit 2 a broken setup to fix first. Every DRIFT and `??` row is reconciled, without asking: Phase 3
+   turns them into findings. Rows whose Kotlin side is `scripts/web-assets.json` are vendored JavaScript: run
+   **`/update-web-assets`** on the last wave's branch after WF2.
    Bundle what web added; a package with an advisory or without maintenance gets the registry's `advisory`, so the app asks its
    user before loading it. Move the shadcn source URLs whenever the pin moves, even if the rows are `ok`.
 8. **Transport contract.** `packages/chat/src/core/` is upstream's typed `ChatTransport` with its reference SSE parser and
@@ -138,7 +141,8 @@ If `divergences` is empty, say so in one line and go straight to Phase 3.
 Otherwise send them with `AskUserQuestion`, up to four per call. Each question stands on its own, in plain words: what upstream
 now does, what Switchboard does today and why, and what a user would notice under each option. Upstream's way is always one of
 the options; put your recommendation first. Ask nothing else, and don't add "defer" as an option. An answer to
-leave something out is the only way an in-scope item isn't built: record it in the ledger (Phase 5).
+leave something out is the only way an in-scope item isn't built: record it in the ledger (Phase 5). Save all answers to
+`$A/decisions.json` as `[{id, decision}]`: every wave's WF2 needs them, and later waves often run in another session.
 
 Show the user a summary with the counts, the headline features, the divergences with their answers, and the exclusions with
 their reasons. It's information, not an approval gate: carry on with Phase 3.
@@ -149,18 +153,35 @@ their reasons. It's information, not an approval gate: carry on with Phase 3.
 
 Items are all findings with disposition `build` or `divergence` (with its decision), plus the mirror findings.
 
-Up to about 60 items go in one run. More than that: split into waves yourself, breaking changes and the version bump first,
-then by area, keeping a feature whole. Waves are run one after another on the same branch without asking in between:
-`bumpVersion` is true and `createBranch` left out for the first, both false for the rest. Every wave belongs to this sync.
+**Cut the waves once**, after the questions are answered:
+
+```
+scripts/sync-waves.py mirrors --from {base_commit} --to {target_commit} --mirrors $A/mirrors.txt --findings $A/coverage/findings
+scripts/sync-waves.py plan --findings $A/coverage/findings --out $A [--together $A/together.json]
+```
+
+`mirrors` writes one finding per Kotlin file with a drifted copy. `plan` writes `$A/waves.json`: breaking findings and the version
+bump first, then whole areas, about 15 implementer groups a wave (some 11 hours of building). When a feature runs through several
+areas (a new integration with agent, settings and sharing parts), list its finding ids in `together.json` so it lands in one PR.
+
+**A wave is finished before the next one starts**: WF2 with its own translations, WF3, ledger, one PR. A mistake then surfaces before
+later waves build on it, and `develop` never drifts far. For each wave:
+
+1. `git fetch origin develop`, check out `origin/develop`, `git submodule update upstream`. WF2 creates the wave's branch there.
+2. Run WF2 with that wave's `items`, all `locales`, `$A/decisions.json`, and `bumpVersion` true only for wave 1 of a sync (never in an audit).
+   A run of one wave works the same way.
+3. Phases 4 and 5. The next wave starts when the PR is merged. If the user wants to go on before that, branch from the unmerged wave's tip and
+   pass that commit as `waveBase`; once it is merged, `git rebase --onto origin/develop <that commit>`.
 
 ```
 Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", args: {
   items,                   // [{id, title, area, kind, capabilities: <count>}]
-  findingsDir, decisions,  // [{id, decision}]
+  findingsDir, decisions,  // the contents of $A/decisions.json
   mode, targetMode, targetCommit, baseVersion, anchorTag, targetTag, sha8,
   bumpVersion, createBranch,
-  branchName,              // chore/sync-upstream-{tag} | -dev-{sha8} | -audit-{sha8}
-  skillDir, artifactsDir, reportPath,
+  branchName,              // chore/sync-upstream-{tag} | -dev-{sha8} | -audit-{sha8}, plus -wave-{n} when there are several
+  skillDir,
+  waveBase,                // only for a wave stacked on an unmerged one
   locales,                 // the values-* directory names under core/ui/.../composeResources, without "values" itself
 } })
 ```
@@ -170,7 +191,7 @@ Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", arg
   `commit=` (the check `release.yml` runs); README upper bound matches; each `supportsFeature` row's `landedDate` ≤ the synced
   commit's UTC date.
 - audit: `commit=`, `backendTargetVersion`, submodule HEAD and `BackendCommitMap.kt` are unchanged.
-- `unbuilt` is empty. If not, run WF2 again with just those items. A finding is done when every capability in its file is built.
+- `unbuilt` is empty. If not, run WF2 again with just those items and `createBranch: false`. A finding is done when every capability in its file is built.
 - `blocked`: check each claim against upstream before you accept it.
 - `buildGreen` is false or `unresolvedConfirmed` is true → WF2 again, scoped to the failures.
 
@@ -199,17 +220,21 @@ Release the lease. If WF3 committed fixes, rerun the build gates.
 
 ---
 
-## Phase 5: Report, ledger, push gate
+## Phase 5: Ledger, report, PR (every wave)
 
 **Ledger.** `reference/open-gaps.json` is what makes a gap survive the next sync, which only diffs from the new pin. Update it on the
 branch: remove what got built; add every in-scope finding that wasn't (a divergence answered "leave it out", with
 `"decidedBy": "user"` and the date; `blocked`; `unbuilt`). Update `reference/upstream-backend-gaps.md` for features without a
 backend. Nothing may be left out that is in neither the app nor one of these files.
 
+The pin moves in wave 1, so later waves must be in the ledger from then on: run
+`scripts/sync-waves.py ledger --waves $A/waves.json --done {n} --since {sha8}` and commit the ledger on the wave's branch. It lists the
+findings of the waves after n and drops the earlier ones; add what wave n left unbuilt yourself, without `plannedWave`.
+
 **Report**, terse:
 
 ```
-## Upstream sync: {baseline} → {target}   [{mode}]
+## Upstream sync: {baseline} → {target}   [{mode}], wave {n} of {total}
 Branch `{branchName}`, local only.
 Coverage: {files} files, {strings} strings, {commits} commits, all accounted for
 ### New in the app        {one line per feature}
@@ -219,8 +244,9 @@ Coverage: {files} files, {strings} strings, {commits} commits, all accounted for
 ### Tested                {pass / fail / not run; what failed; iOS: what was never run}
 ```
 
-**The push gate.** The run ends at local commits. Don't push and don't open a PR until the user says so: device tests on an
-emulator don't cover iOS or a real phone. Then use `create-pr`.
+**The push gate.** A wave ends at local commits. Don't push and don't open a PR until the user says so: device tests on an
+emulator don't cover iOS or a real phone. Then use `create-pr`. Say which wave it is and what the remaining ones hold, and that
+until the last one is merged the app names the new version without having all of it.
 
 If the user reports bugs, launch WF2 scoped to those fixes on the same branch.
 
@@ -238,6 +264,6 @@ of date; the code is the authority). Root: `DISCOVERY.md`, `VERSION_GATES.md`, `
 |-----------|----------|
 | A workflow throws "returned nothing" | Usually the usage limit. `Workflow({ scriptPath, resumeFromRunId, args: <same args> })`; finished agents replay from cache |
 | Coverage never completes | Launch WF1 again with the gap shards and `priorRaw` (Phase 1). Don't write dispositions yourself |
-| Target already pinned | Audit mode |
+| Target already pinned | Audit mode, unless the ledger has `plannedWave` entries: then finish those waves |
 | BackendCommitMap missing the pin | The regen step runs AFTER the submodule checkout; run it again |
-| Session compacted mid-run | `$A` holds plan.json, discovery.json, findings and results; `resumeFromRunId` works within one session |
+| Session compacted mid-run | `$A` holds plan.json, discovery.json, decisions.json, findings, waves.json and results; the ledger and `git log origin/develop` show which waves are in; `resumeFromRunId` works within one session |
