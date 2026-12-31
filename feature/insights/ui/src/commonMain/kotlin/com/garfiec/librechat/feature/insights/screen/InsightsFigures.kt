@@ -145,18 +145,10 @@ private fun changeOf(current: Double, previous: Double, localeTag: String, neutr
 }
 
 private fun buckets(overview: InsightsOverview, format: ResolvedDateTimeFormat): List<InsightsBucket> {
-    val patterns = format.patterns
-    val hourly = overview.range.bucket == "hour"
-    val weekday = platformBestPattern("EEE", format.localeTag)
-    val tick = when {
-        hourly -> patterns.time
-        overview.timeline.size <= DAYS_IN_WEEK -> weekday
-        else -> patterns.dateNoYear
-    }
-    val name = when {
-        hourly -> patterns.weekdayTime
-        format.prefs.date == DateFormatStyle.SYSTEM -> platformBestPattern("EEEMMMd", format.localeTag)
-        else -> "$weekday, ${patterns.dateNoYear}"
+    val (tick, name) = if (overview.range.bucket == "hour") {
+        format.patterns.time to format.patterns.weekdayTime
+    } else {
+        dayPatterns(format, overview.timeline.size)
     }
     return overview.timeline.mapIndexed { index, point ->
         val at = bucketStart(point.date)
@@ -167,6 +159,16 @@ private fun buckets(overview: InsightsOverview, format: ResolvedDateTimeFormat):
             previous = overview.previousTimeline.getOrNull(index),
         )
     }
+}
+
+/** How a chart of [days] days labels one on its axis, and names it in full. */
+internal fun dayPatterns(format: ResolvedDateTimeFormat, days: Int): Pair<String, String> {
+    val weekday = platformBestPattern("EEE", format.localeTag)
+    val date = format.patterns.dateNoYear
+    return Pair(
+        if (days <= DAYS_IN_WEEK) weekday else date,
+        if (format.prefs.date == DateFormatStyle.SYSTEM) platformBestPattern("EEEMMMd", format.localeTag) else "$weekday, $date",
+    )
 }
 
 /** A bucket key is already local time (`2026-12-08`, `2026-12-08T14`); read as UTC and shown in UTC it stays as sent. */

@@ -26,10 +26,8 @@ import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.InitialTile
 import com.garfiec.librechat.feature.insights.resources.Res
-import com.garfiec.librechat.feature.insights.resources.insights_conversations
 import com.garfiec.librechat.feature.insights.resources.insights_empty
 import com.garfiec.librechat.feature.insights.resources.insights_gone_quiet
-import com.garfiec.librechat.feature.insights.resources.insights_in_period
 import com.garfiec.librechat.feature.insights.resources.insights_last_seen
 import com.garfiec.librechat.feature.insights.resources.insights_message_count
 import com.garfiec.librechat.feature.insights.resources.insights_nobody_quiet
@@ -102,7 +100,7 @@ internal fun PersonRow(person: InsightsPerson, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun ConversationsCard(count: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LinkCard(title: String, detail: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     AdaptiveCard(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -110,8 +108,8 @@ internal fun ConversationsCard(count: String, onOpen: () -> Unit, modifier: Modi
             modifier = Modifier.padding(16.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.insights_conversations), style = MaterialTheme.typography.titleMedium)
-                CardNote(stringResource(Res.string.insights_in_period, count))
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                CardNote(detail)
             }
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,

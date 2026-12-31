@@ -13,6 +13,10 @@ import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.model.insights.InsightsSummary
 import com.garfiec.librechat.core.model.insights.InsightsTopAgent
 import com.garfiec.librechat.core.model.insights.InsightsUser
+import com.garfiec.librechat.core.model.insights.UsageKind
+import com.garfiec.librechat.core.model.insights.UsagePeriod
+import com.garfiec.librechat.core.model.insights.UsageRow
+import com.garfiec.librechat.core.model.insights.UsageSection
 import com.garfiec.librechat.core.model.ui.UiStyle
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.preview.PreviewNarrowScreens
@@ -22,6 +26,8 @@ import com.garfiec.librechat.feature.insights.viewmodel.InsightsFilter
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsFocus
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsPeriod
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsUiState
+import com.garfiec.librechat.feature.insights.viewmodel.UsageChoice
+import com.garfiec.librechat.feature.insights.viewmodel.UsageUiState
 
 private val messages = listOf(812L, 940L, 1_004L, 655L, 301L, 288L, 1_130L)
 
@@ -176,3 +182,46 @@ private fun InsightsConversationsGlassPreview() =
 @Composable
 private fun InsightsConversationsEmptyPreview() =
     ConversationsHost(previewConversations.copy(search = "zed", answered = "zed", conversations = emptyList()))
+
+private val previewUsage = UsageUiState(
+    choice = UsageChoice(kind = UsageKind.SKILL),
+    answered = UsageChoice(kind = UsageKind.SKILL),
+    period = UsagePeriod.Rolling.WEEK,
+    rows = listOf(
+        UsageRow("skill", "a", "Release notes", uses = 96, users = 11, lastUsed = "2026-12-28T15:41:00.000Z"),
+        UsageRow("skill", "b", "Summarise a long meeting into decisions and owners", uses = 4, users = 2),
+    ),
+    totals = UsageSection("skill", uses = 100, users = 12),
+    isLoading = false,
+)
+
+@Composable
+private fun UsageHost(uiState: UsageUiState, style: UiStyle = UiStyle.MATERIAL) = LibreChatTheme(uiStyle = style) {
+    UsageContent(
+        uiState = uiState,
+        rows = usageItemRows(uiState.rows, "en"),
+        totals = uiState.totals?.let { previewUsageFigures },
+        actions = UsageActions(),
+    )
+}
+
+private val previewUsageFigures = UsageFigures(
+    uses = "100",
+    people = "12",
+    lastUsed = null,
+    bars = listOf(12L, 16L, 0L, 2L, 19L, 25L, 26L).mapIndexed { i, uses -> ChartBar("${22 + i}", "Dec ${22 + i}", uses) },
+    isEmpty = false,
+)
+
+@PreviewNarrowScreens
+@Composable
+private fun UsagePreview() = UsageHost(previewUsage)
+
+@Preview(name = "Every kind", widthDp = 360, heightDp = 640)
+@Composable
+private fun UsageGlassPreview() =
+    UsageHost(previewUsage.copy(choice = UsageChoice(), answered = UsageChoice(), totals = null), UiStyle.LIQUID_GLASS)
+
+@Preview(name = "Too old", widthDp = 360, heightDp = 640)
+@Composable
+private fun UsageTooOldPreview() = UsageHost(UsageUiState(isLoading = false, tooOld = true))

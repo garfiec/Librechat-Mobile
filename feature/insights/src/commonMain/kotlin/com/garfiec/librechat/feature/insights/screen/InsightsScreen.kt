@@ -19,11 +19,13 @@ fun InsightsScreen(
     onBack: () -> Unit,
     onOpenPeople: (quiet: Boolean) -> Unit,
     onOpenConversations: () -> Unit,
+    onOpenUsage: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InsightsViewModel = koinViewModel { parametersOf(focus) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val actions = remember(viewModel, onBack, onOpenPeople, onOpenConversations) {
+    val offersUsage by viewModel.offersUsage.collectAsStateWithLifecycle()
+    val actions = remember(viewModel, offersUsage, onBack, onOpenPeople, onOpenConversations, onOpenUsage) {
         InsightsActions(
             onBack = onBack,
             onRefresh = viewModel::refresh,
@@ -33,6 +35,7 @@ fun InsightsScreen(
             onFocusChange = viewModel::setFocus,
             onOpenPeople = onOpenPeople,
             onOpenConversations = onOpenConversations,
+            onOpenUsage = onOpenUsage.takeIf { offersUsage },
         )
     }
     InsightsScreenContent(uiState = uiState, figures = rememberFigures(uiState), actions = actions, modifier = modifier)

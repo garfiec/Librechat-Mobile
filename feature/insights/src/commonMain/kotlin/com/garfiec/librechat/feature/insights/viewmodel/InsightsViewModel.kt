@@ -4,12 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.InsightsRepository
+import com.garfiec.librechat.core.data.repository.UsageRepository
+import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.isInsightsRefusal
 import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
+import com.garfiec.librechat.core.model.skills.toSkillViewer
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,11 +28,18 @@ import kotlinx.coroutines.launch
 class InsightsViewModel(
     private val repository: InsightsRepository,
     memory: InsightsMemory,
+    usageRepository: UsageRepository,
+    userRepository: UserRepository,
     focus: InsightsFocus? = null,
     reload: Boolean = true,
 ) : ViewModel() {
     private val _uiState = memory.state()
     val uiState: StateFlow<InsightsUiState> = _uiState.asStateFlow()
+
+    /** The server compares items for the ADMIN role alone, while others can hold every scope here. */
+    val offersUsage: StateFlow<Boolean> = usageRepository.enabled
+        .map { it && (userRepository.getUser() as? Result.Success)?.data?.toSkillViewer()?.isAdmin == true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
     private var loadJob: Job? = null
 

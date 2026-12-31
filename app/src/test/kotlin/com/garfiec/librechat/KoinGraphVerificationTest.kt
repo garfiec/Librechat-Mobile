@@ -96,6 +96,7 @@ import com.garfiec.librechat.core.data.repository.SubagentRepository
 import com.garfiec.librechat.core.data.repository.TagRepository
 import com.garfiec.librechat.core.data.repository.ToolFavoritesRepository
 import com.garfiec.librechat.core.data.repository.TraceRepository
+import com.garfiec.librechat.core.data.repository.UsageRepository
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
 import com.garfiec.librechat.core.data.search.MessageSearchRepository
@@ -360,6 +361,7 @@ class KoinGraphVerificationTest {
             ArtifactsRepository::class,
             LiveArtifactsRepository::class,
             InsightsRepository::class,
+            UsageRepository::class,
             ArtifactDraftRepository::class,
             MarketplaceRepository::class,
             PermissionGate::class,

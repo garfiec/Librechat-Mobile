@@ -9060,6 +9060,20 @@
       },
       "why": "Who may start a run of a new automation before the user picks.",
       "failure_mode": "A new automation starts with a wider or a refused rule."
+    },
+    {
+      "id": "usage-kinds",
+      "upstream": {
+        "file": "packages/data-provider/src/types/usage.ts",
+        "symbol": "usageKinds",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/insights/Usage.kt",
+        "symbol": "UsageKind"
+      },
+      "why": "The kinds of item the server counts the use of.",
+      "failure_mode": "Items of a new kind are missing from the Usage page."
     }
   ]
 }

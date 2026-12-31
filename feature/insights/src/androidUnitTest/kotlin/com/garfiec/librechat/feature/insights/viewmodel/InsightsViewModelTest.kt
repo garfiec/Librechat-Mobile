@@ -5,12 +5,17 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.data.repository.UserRepository
+import com.garfiec.librechat.core.model.User
 import com.garfiec.librechat.core.model.insights.InsightsDates
 import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -28,6 +33,11 @@ class InsightsViewModelTest {
     private val account = InMemoryActiveAccountProvider()
     private val memory = InsightsMemory(account)
 
+    private val userRepository = mockk<UserRepository>()
+
+    private fun insights(focus: InsightsFocus? = null, reload: Boolean = true) =
+        InsightsViewModel(repository, memory, FakeUsageRepository(), userRepository, focus, reload)
+
     @Before
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
 
@@ -35,8 +45,19 @@ class InsightsViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun `offers usage to the admin role alone`() = runTest {
+        for ((role, offered) in listOf("ADMIN" to true, "ANALYST" to false)) {
+            coEvery { userRepository.getUser() } returns Result.Success(User(email = "someone@example.com", role = role))
+            val viewModel = insights()
+            backgroundScope.launch { viewModel.offersUsage.collect {} }
+            advanceUntilIdle()
+            assertThat(viewModel.offersUsage.value).isEqualTo(offered)
+        }
+    }
+
+    @Test
     fun `opens on the last week of the widest scope`() = runTest {
-        val state = InsightsViewModel(repository, memory).also { advanceUntilIdle() }.uiState.value
+        val state = insights().also { advanceUntilIdle() }.uiState.value
 
         assertThat(repository.requests).containsExactly("7d all null")
         assertThat(state.overview).isNotNull()
@@ -46,7 +67,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `a new choice keeps the old figures until its own arrive`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         viewModel.setPeriod(InsightsPeriod.MONTH)
         runCurrent()
         assertThat(viewModel.uiState.value.isStale).isTrue()
@@ -58,7 +79,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `picked days replace the period until one is picked again`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         viewModel.setDates(InsightsDates(LocalDate(2026, 12, 7), LocalDate(2026, 12, 18)))
         advanceUntilIdle()
         viewModel.setPeriod(InsightsPeriod.WEEK)
@@ -70,7 +91,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `the latest choice wins`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         viewModel.setPeriod(InsightsPeriod.MONTH)
         runCurrent()
         viewModel.setPeriod(InsightsPeriod.DAY)
@@ -81,7 +102,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `a failed refresh keeps the figures and says so`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         repository.answer = { Result.Error(message = "offline") }
         viewModel.refresh()
         advanceUntilIdle()
@@ -93,7 +114,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `a failed new choice does not show another choice's figures`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         repository.answer = { Result.Error(message = "offline") }
         viewModel.setPeriod(InsightsPeriod.MONTH)
         advanceUntilIdle()
@@ -104,7 +125,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `an agent that is no longer readable falls back to the widest scope`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         repository.answer = { if (it != null) REFUSED else Result.Success(InsightsOverview()) }
         viewModel.setFocus(InsightsFocus(InsightsScope.AGENTS, AGENT.id))
         advanceUntilIdle()
@@ -116,7 +137,7 @@ class InsightsViewModelTest {
 
     @Test
     fun `losing every scope says there is no access`() = runTest {
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         repository.answer = { REFUSED }
         repository.held = emptyList()
         viewModel.refresh()
@@ -129,7 +150,7 @@ class InsightsViewModelTest {
     @Test
     fun `a failed refresh after losing access reads as a failure`() = runTest {
         repository.held = emptyList()
-        val viewModel = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val viewModel = insights().also { advanceUntilIdle() }
         assertThat(viewModel.uiState.value.noAccess).isTrue()
 
         repository.held = listOf(InsightsScope.ALL)
@@ -143,19 +164,19 @@ class InsightsViewModelTest {
 
     @Test
     fun `the choice survives leaving the screen`() = runTest {
-        InsightsViewModel(repository, memory).setPeriod(InsightsPeriod.DAY)
+        insights().setPeriod(InsightsPeriod.DAY)
         advanceUntilIdle()
 
-        assertThat(InsightsViewModel(repository, memory).uiState.value.filter.period).isEqualTo(InsightsPeriod.DAY)
+        assertThat(insights().uiState.value.filter.period).isEqualTo(InsightsPeriod.DAY)
     }
 
     @Test
     fun `reopening shows the last figures while new ones load, and a page about them asks for none`() = runTest {
-        InsightsViewModel(repository, memory).also { advanceUntilIdle() }
-        InsightsViewModel(repository, memory, reload = false).also { advanceUntilIdle() }
+        insights().also { advanceUntilIdle() }
+        insights(reload = false).also { advanceUntilIdle() }
         assertThat(repository.requests).hasSize(1)
 
-        val reopened = InsightsViewModel(repository, memory)
+        val reopened = insights()
         assertThat(reopened.uiState.value.overview).isNotNull()
         advanceUntilIdle()
         assertThat(repository.requests).hasSize(2)
@@ -163,9 +184,9 @@ class InsightsViewModelTest {
 
     @Test
     fun `leaving a page mid-refresh ends the refresh for the page under it`() = runTest {
-        val overview = InsightsViewModel(repository, memory).also { advanceUntilIdle() }
+        val overview = insights().also { advanceUntilIdle() }
         val store = ViewModelStore()
-        InsightsViewModel(repository, memory, reload = false).also { store.put("people", it) }.refresh()
+        insights(reload = false).also { store.put("people", it) }.refresh()
         assertThat(overview.uiState.value.isRefreshing).isTrue()
 
         store.clear()
@@ -176,15 +197,15 @@ class InsightsViewModelTest {
 
     @Test
     fun `a link replaces the scope and keeps the period`() = runTest {
-        InsightsViewModel(repository, memory).setPeriod(InsightsPeriod.DAY)
-        InsightsViewModel(repository, memory, InsightsFocus(InsightsScope.AGENTS, AGENT.id)).also { advanceUntilIdle() }
+        insights().setPeriod(InsightsPeriod.DAY)
+        insights(InsightsFocus(InsightsScope.AGENTS, AGENT.id)).also { advanceUntilIdle() }
 
         assertThat(repository.requests.last()).isEqualTo("24h agents agent_1")
     }
 
     @Test
     fun `each account has its own figures`() = runTest {
-        InsightsViewModel(repository, memory)
+        insights()
         account.set(AccountId("b"))
         advanceUntilIdle()
 
