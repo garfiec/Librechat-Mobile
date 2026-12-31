@@ -84,16 +84,16 @@ import com.garfiec.librechat.core.ui.components.MinSplitPaneWidth
 import com.garfiec.librechat.core.ui.components.PanelPlacement
 import com.garfiec.librechat.core.ui.components.SidebarWidth
 import com.garfiec.librechat.core.ui.components.SplitGutterWidth
+import com.garfiec.librechat.core.ui.components.SplitSidebar
 import com.garfiec.librechat.core.ui.components.predictiveBackPane
 import com.garfiec.librechat.core.ui.components.predictiveBackSheet
 import com.garfiec.librechat.core.ui.components.predictiveBackSheetContent
 import com.garfiec.librechat.core.ui.components.rememberSheetPredictiveBack
-import com.garfiec.librechat.core.ui.components.splitKeepsSidebar
+import com.garfiec.librechat.core.ui.components.splitSidebarFor
 import com.garfiec.librechat.core.ui.components.topbar.CoversNativeBars
 import com.garfiec.librechat.core.ui.components.windowAutomaticArtifactPresentation
 import com.garfiec.librechat.core.ui.glass.glassBackdropSource
 import com.garfiec.librechat.core.ui.glass.rememberGlassBackdrop
-import com.garfiec.librechat.core.ui.glass.rememberGlassStyle
 import com.garfiec.librechat.core.ui.navigation.RequestSidebarAside
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.artifact_narrower
@@ -251,17 +251,17 @@ fun <T : Any> ArtifactPresentationHost(
         SideEffect { state.sheetFull = true }
     }
 
-    // The glass sidebar is wider by a start cutout, as the tablet layout draws it.
-    val sidebarWidth = if (rememberGlassStyle() != null) {
+    // The sidebar is wider by a start cutout, as the tablet layout draws it.
+    val sidebarWidth =
         SidebarWidth + WindowInsets.safeDrawing.asPaddingValues().calculateStartPadding(LocalLayoutDirection.current)
-    } else {
-        SidebarWidth
+    val sidebar = when (presentation) {
+        ArtifactPresentation.FULL_SCREEN -> SplitSidebar.HIDDEN
+        ArtifactPresentation.SPLIT -> splitSidebarFor(windowWidth, sidebarWidth)
+        ArtifactPresentation.SHEET -> SplitSidebar.SHOWN
     }
     RequestSidebarAside(
-        active = entry != null && (
-            presentation == ArtifactPresentation.FULL_SCREEN ||
-                presentation == ArtifactPresentation.SPLIT && !splitKeepsSidebar(windowWidth, sidebarWidth)
-            ),
+        active = entry != null && sidebar != SplitSidebar.SHOWN,
+        canRecall = sidebar == SplitSidebar.RECALLABLE,
     )
     // A sheet or the whole window covers the screen's own bars; a pane beside the chat leaves them.
     CoversNativeBars(active = displayed != null && presentation != ArtifactPresentation.SPLIT)

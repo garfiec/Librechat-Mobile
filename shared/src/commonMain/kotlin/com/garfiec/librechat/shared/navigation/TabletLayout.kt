@@ -243,7 +243,7 @@ fun TabletLayout(
                 Row(modifier = Modifier.fillMaxHeight()) {
                     val sidebar: @Composable (Modifier) -> Unit = { sidebarModifier ->
                         SidebarScaffold(
-                            isOpen = isSidebarOpen,
+                            isOpen = isSidebarOpen && !sidebarAside,
                             onNewChat = navigator::navigateToNewChat,
                             onConversationClick = { conversationId ->
                                 navigator.navigateToChat(conversationId)
@@ -315,10 +315,16 @@ fun TabletLayout(
                     renewalMessage = gateHost?.let { stringResource(Res.string.gate_sign_in_expired_message, it) },
                     renewalAction = gateHost?.let { stringResource(Res.string.gate_sign_in_expired_action) },
                     onToggleDrawer = {
-                        navHostViewModel.toggleTabletSidebar()
+                        if (asideRequests.recall()) {
+                            navHostViewModel.setTabletSidebarOpen(true)
+                        } else if (navigator.offersSidebar && !asideRequests.requested) {
+                            // While the sidebar is out of reach, a toggle would only change the saved state unseen.
+                            navHostViewModel.toggleTabletSidebar()
+                        }
                     },
                     // Without the swipe nothing else closes the sidebar on iOS, so the button stays.
-                    sidebarOpen = isSidebarOpen && gestureEnabled,
+                    // It also stays where it can recall a sidebar that stepped aside.
+                    sidebarOpen = isSidebarOpen && gestureEnabled && !asideRequests.canRecall,
                     // Off the start edge while the sidebar is out, so it leaves that edge's inset to the sidebar.
                     modifier = if (sidebarShown) {
                         Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
