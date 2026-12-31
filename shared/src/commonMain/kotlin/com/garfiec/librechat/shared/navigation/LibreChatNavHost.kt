@@ -113,9 +113,9 @@ import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
 import com.garfiec.librechat.feature.chat.components.LocalOpenSkill
 import com.garfiec.librechat.feature.chat.components.rememberPlatformChatContentRenderers
 import com.garfiec.librechat.feature.chat.navigation.Chat
-import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactViewer
 import com.garfiec.librechat.feature.chat.navigation.NewChat
 import com.garfiec.librechat.feature.chat.navigation.SharedChat
+import com.garfiec.librechat.feature.chat.navigation.ShownChatSignal
 import com.garfiec.librechat.feature.chat.navigation.chatEntries
 import com.garfiec.librechat.feature.chat.navigation.handoffKey
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
@@ -240,7 +240,15 @@ fun LibreChatNavHost(
         focusManager.clearFocus()
         keyboardController?.hide()
     }
-    val navigator = remember(backStack) { Navigator(backStack, onScreenChange = { dropFocus() }) }
+    val shownChat = koinInject<ShownChatSignal>()
+    val navigator = remember(backStack) {
+        val onScreenChange = {
+            dropFocus()
+            // At once: the chat reads it as its screen stops, which can come before an effect runs.
+            shownChat.set(backStack)
+        }
+        Navigator(backStack, onScreenChange)
+    }
 
     // Redirect to auth if not logged in — once per saved-state lifecycle, NOT on every recreation.
     // LaunchedEffect(Unit) restarts on each Activity recreation (config change / process-death restore,
@@ -277,6 +285,7 @@ fun LibreChatNavHost(
         // Same answer, different audience: the drawer highlights this conversation, background cache
         // work has to leave it alone. A non-chat route clears it — nothing open, nothing protected.
         openConversationRegistry.set(conversationId)
+        shownChat.set(backStack)
 
         // Navigation breadcrumb: route type name only — low cardinality, content-free.
         val screen = navigator.currentRoute?.let { it::class.simpleName } ?: "none"
@@ -398,7 +407,7 @@ fun LibreChatNavHost(
         SharedLinkUriHandler(
             platform = platformUriHandler,
             artifactLink = navHostViewModel.artifactLink,
-            onArtifact = { navigator.navigate(LibraryArtifactViewer(it.artifactId, it.version)) },
+            onArtifact = { navigator.navigateToLibraryArtifact(it.artifactId, it.version) },
             insightsLink = navHostViewModel.insightsLink,
             onInsights = { navigator.navigate(Insights(it.scope, it.agentId)) },
             onSharedLink = { url ->
@@ -415,7 +424,7 @@ fun LibreChatNavHost(
     val openSharedChat = remember(navigator) { { shareId: String -> navigator.navigateToSharedChat(shareId) } }
     val openSkill = remember(navigator) { { skillId: String -> navigator.navigate(SkillDetail(skillId = skillId)) } }
     val openLibraryArtifact = remember(navigator) {
-        { artifactId: String, version: Int -> navigator.navigate(LibraryArtifactViewer(artifactId, version)) }
+        { artifactId: String, version: Int -> navigator.navigateToLibraryArtifact(artifactId, version) }
     }
     LaunchedEffect(navHostViewModel, platformUriHandler) {
         navHostViewModel.browserLinks.collect { url -> runCatching { platformUriHandler.openUri(url) } }
@@ -975,6 +984,7 @@ fun MainNavDisplay(
                 onNavigate = { navigator.navigate(it) },
                 onBack = { navigator.goBack() },
                 onRemove = { navigator.remove(it) },
+                onReturnToChat = navigator::returnToChat,
                 onNavigateToChat = { conversationId, isTemporary ->
                     navigator.navigateToChat(conversationId, isTemporary)
                 },

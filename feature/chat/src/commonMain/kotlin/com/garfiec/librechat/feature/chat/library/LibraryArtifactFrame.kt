@@ -398,13 +398,19 @@ private const val CALLS_SCRIPT = """
   }
 """
 
-/**
- * Draws [page]; [onMessage] gets each `{method, params}` JSON the page passed on, with the way to
- * hand JSON back to its `__sb_fromHost`, which does nothing once the web view is gone.
- */
+/** Hears what a [LibraryArtifactFrame] shows. */
+internal fun interface LibraryFrameListener {
+    /**
+     * [raw] is the `{method, params}` JSON the page passed on. [reply] hands JSON back to its
+     * `__sb_fromHost`. [whenPainted] runs a block once what the page holds now has been drawn, also
+     * when the frame is behind another view. Both do nothing once the web view is gone.
+     */
+    fun onMessage(raw: String, reply: (String) -> Unit, whenPainted: (() -> Unit) -> Unit)
+}
+
 @Composable
 internal expect fun LibraryArtifactFrame(
     page: LibraryArtifactPage,
-    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    onMessage: LibraryFrameListener,
     modifier: Modifier = Modifier,
 )

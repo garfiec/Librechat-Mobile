@@ -1,17 +1,32 @@
 package com.garfiec.librechat.feature.chat.screen
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import com.garfiec.librechat.core.common.datetime.DateTimeFormatPrefs
+import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.content.AgentToolCall
+import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
+import com.garfiec.librechat.core.ui.components.LocalServerUrl
 import com.garfiec.librechat.core.ui.datetime.ProvideDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.LibreChatTheme
+import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
+import com.garfiec.librechat.feature.chat.components.LocalParsedMarkdownCache
+import com.garfiec.librechat.feature.chat.components.ParsedMarkdownCache
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.viewmodel.ChatActions
 import com.garfiec.librechat.feature.chat.viewmodel.SideChatState
@@ -60,6 +75,67 @@ class SideChatSheetTest {
         composeRule.onNodeWithText("Chart page").performClick()
 
         composeRule.runOnIdle { assertThat(events).containsExactly("close", "Chart page").inOrder() }
+    }
+
+    /** The text its viewer hands back to the chat would land under the sheet. */
+    @Test
+    fun openingALibraryArtifactPutsTheSideChatAway() {
+        val events = mutableListOf<String>()
+        val actions = mockk<ChatActions>(relaxed = true) {
+            every { closeSideChat() } answers { events += "close" }
+        }
+        val links = object : UriHandler {
+            override fun openUri(uri: String) {
+                events += uri
+            }
+        }
+        fun reply(id: String, text: String) = Message(messageId = id, conversationId = "c1", text = text, isCreatedByUser = false)
+        val turns = listOf(
+            reply("m1", "").copy(
+                content = listOf(
+                    MessageContentPart(
+                        type = ContentType.TOOL_CALL,
+                        toolCall = AgentToolCall(
+                            id = "t1",
+                            name = "create_artifact",
+                            output = """{"artifact_id":"a1","version":1,"kind":"html","title":"Plan"}""",
+                        ),
+                    ),
+                ),
+            ),
+            reply("m2", "[Mine](https://chat.example.com/a/a2)"),
+            reply("m3", "[Other](https://example.com/)"),
+        )
+
+        composeRule.setContent {
+            LibreChatTheme {
+                CompositionLocalProvider(
+                    LocalOpenLibraryArtifact provides { id, _ -> events += id },
+                    LocalUriHandler provides links,
+                    LocalServerUrl provides "https://chat.example.com",
+                    LocalParsedMarkdownCache provides remember { ParsedMarkdownCache() },
+                ) {
+                    SideChatSheetHost(
+                        stateFlow = MutableStateFlow(SideChatState(open = true, turns = turns)),
+                        look = SideChatLook(senderName = "AI", avatar = null, baseUrl = ""),
+                        actions = actions,
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Plan", substring = true).performSemanticsAction(SemanticsActions.OnClick)
+        // Links are there only once their text has been parsed, which happens in the background.
+        for (link in listOf("Mine", "Other")) {
+            composeRule.waitUntil(timeoutMillis = 10_000) { composeRule.onAllNodesWithText(link).fetchSemanticsNodes().isNotEmpty() }
+        }
+        composeRule.onNodeWithText("Mine").performScrollTo().performFirstLinkClick()
+        composeRule.onNodeWithText("Other").performScrollTo().performFirstLinkClick()
+
+        composeRule.runOnIdle {
+            assertThat(events)
+                .containsExactly("close", "a1", "close", "https://chat.example.com/a/a2", "https://example.com/")
+                .inOrder()
+        }
     }
 
     @Test

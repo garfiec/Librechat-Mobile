@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.garfiec.librechat.core.common.AppInfo
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
+import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.data.datastore.CodeWorkspacePreferenceStore
 import com.garfiec.librechat.core.data.datastore.ComposerToolPinsStore
@@ -101,6 +102,7 @@ class ChatModuleVerificationTest {
                 BalanceStatus::class,
                 MessageRepository::class,
                 ConfigRepository::class,
+                ForegroundSignal::class,
                 ConversationRepository::class,
                 DraftRepository::class,
                 EndpointTokenRepository::class,

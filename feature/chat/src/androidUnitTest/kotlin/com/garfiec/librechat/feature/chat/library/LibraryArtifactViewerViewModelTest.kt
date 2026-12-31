@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.library
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.lifecycle.SavedStateHandle
 import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.ArtifactVersionRef
@@ -97,6 +98,7 @@ class LibraryArtifactViewerViewModelTest {
         roleRepository = mockk { every { userPermissions } returns role },
         support = { mayServe },
         era = LiveEra(),
+        savedState = SavedStateHandle(),
         artifactId = "a1",
         version = version,
         clock = testDispatcher.scheduler.timeSource,
@@ -125,9 +127,10 @@ class LibraryArtifactViewerViewModelTest {
         advanceUntilIdle()
 
         viewModel.setVisible(true)
+        viewModel.setStarted(true)
         viewModel.setVisible(false)
 
-        verify { repository.setShown(ArtifactVersionRef("a1", 3)) }
+        verify { repository.setShown(ArtifactVersionRef("a1", 3), follows = true) }
         verify { repository.setShown(null) }
         assertThat(viewModel.state.value.url).isEqualTo("https://art.example.com/v/3")
     }
@@ -148,6 +151,38 @@ class LibraryArtifactViewerViewModelTest {
         coVerify { repository.report(ArtifactVersionRef("a1", 3), any(), any()) }
         val reasons = findings.captured["failedRequests"]!!.jsonArray.map { it.jsonObject["reason"]!!.jsonPrimitive.content }
         assertThat(reasons).containsExactly("network", "not_in_artifact").inOrder()
+    }
+
+    @Test
+    fun `what a page reports as wrong shows until it reports better or another version shows`() = runTest(testDispatcher) {
+        val viewModel = viewModel(null)
+        advanceUntilIdle()
+
+        viewModel.onFrameMessage(
+            pageReport(
+                "errors",
+                errors = """{"message":"rates is undefined","path":"App.tsx","line":18},{"message":"\u0007","path":"App.tsx"}""",
+                files = """{"url":"data.json","reason":"404"},{"url":"img/ferry.png","reason":"404"}""",
+                addresses = """{"directive":"img-src","url":"https://example.com/a.png"},{"directive":"eval","url":""}""",
+            ),
+        )
+        val shown = listOf(
+            LibraryProblem(LibraryProblemKind.ERROR, "rates is undefined", "App.tsx:18"),
+            LibraryProblem(LibraryProblemKind.ERROR, "", "App.tsx"),
+            LibraryProblem(LibraryProblemKind.FILE, "data.json", "404"),
+            LibraryProblem(LibraryProblemKind.FILE, "img/ferry.png", "not_in_artifact"),
+            LibraryProblem(LibraryProblemKind.ADDRESS, "https://example.com/a.png", "img-src"),
+            LibraryProblem(LibraryProblemKind.ADDRESS, "eval", "eval"),
+        )
+        assertThat(viewModel.state.value.problems).isEqualTo(LibraryProblems(shown))
+        viewModel.onFrameMessage(pageReport("ok"))
+        assertThat(viewModel.state.value.problems).isNull()
+
+        viewModel.onFrameMessage(pageReport("blank"))
+        assertThat(viewModel.state.value.problems).isEqualTo(LibraryProblems())
+        viewModel.show(null)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.problems).isNull()
     }
 
     @Test
@@ -552,7 +587,7 @@ class LibraryArtifactViewerViewModelTest {
         advanceUntilIdle()
         val replies = mutableListOf<String>()
 
-        viewModel.onFrameMessage(CALL, replies::add)
+        viewModel.onFrameMessage(CALL, reply = replies::add)
         advanceUntilIdle()
         assertThat(replies).isEmpty()
 
@@ -571,7 +606,7 @@ class LibraryArtifactViewerViewModelTest {
         advanceUntilIdle()
         val replies = mutableListOf<String>()
 
-        viewModel.onFrameMessage(CALL, replies::add)
+        viewModel.onFrameMessage(CALL, reply = replies::add)
         viewModel.onFrameMessage("""{"method":"exhibit/checked","params":{"isAble":false}}""")
         advanceUntilIdle()
 

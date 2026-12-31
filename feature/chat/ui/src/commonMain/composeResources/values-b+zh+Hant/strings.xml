@@ -1420,6 +1420,26 @@
     <string name="library_viewer_outdated">版本 %1$d/%2$d</string>
     <string name="library_viewer_restore">還原</string>
     <string name="library_viewer_show_newest">顯示最新版本</string>
+    <string name="library_updated">已更新至版本 %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">%1$d 個錯誤</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">%1$d 個缺少的檔案</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">%1$d 個被封鎖的位址</item>
+    </plurals>
+    <string name="library_problem_blank">此成品未顯示任何內容</string>
+    <string name="library_problem_file_absent">此檔案不屬於此成品</string>
+    <string name="library_problem_file_not_loaded">此檔案未載入</string>
+    <string name="library_problem_file_refused">此檔案未載入（%1$s）</string>
+    <string name="library_problem_blocked_by">被 %1$s 封鎖</string>
+    <string name="library_problem_unknown">未知錯誤</string>
+    <string name="library_fix">修正</string>
+    <string name="library_ask_change">要求變更</string>
+    <string name="library_fix_request">成品「%1$s」（%3$s）的版本 %2$d 有問題。請檢查它在我這裡的顯示情況並修正。</string>
+    <string name="library_change_request">請依下列方式變更成品「%1$s」（%2$s）：</string>
     <string name="library_viewer_public_link">公開連結</string>
     <string name="library_viewer_link_copied">已複製連結</string>
     <string name="library_viewer_open_link_title">要開啟此連結嗎？</string>

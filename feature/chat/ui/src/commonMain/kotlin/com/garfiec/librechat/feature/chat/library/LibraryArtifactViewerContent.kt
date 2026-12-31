@@ -11,11 +11,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveAlertDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
@@ -79,6 +81,10 @@ class LibraryManageActions(
     val onSetArchived: (Boolean) -> Unit = {},
     /** Opens the files of the version on screen. */
     val onViewCode: () -> Unit = {},
+    /** Goes back to the chat with a request to mend the version on screen. */
+    val onFix: () -> Unit = {},
+    /** Goes back to the chat with the start of a request to change the artifact. */
+    val onAskChange: () -> Unit = {},
 )
 
 /** Links out of the page. */
@@ -90,8 +96,8 @@ class LibraryPageLinkActions(
 )
 
 /**
- * One library artifact. [frame] draws the artifact's page; it is composed only while there is an
- * address to load.
+ * One library artifact. [frame] draws the page at an address; it is composed only while there is one to
+ * load, and stays the same one when the next page takes the place of the one on screen.
  */
 @Composable
 fun LibraryArtifactViewerContent(
@@ -131,7 +137,7 @@ fun LibraryArtifactViewerContent(
             if (state.outdated) OutdatedNotice(state, actions)
             state.liveDataWebUrl?.let { url -> LiveDataNotice(onOpenWeb = { actions.links.onOpenWeb(url) }) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                val url = state.url
+                Pages(state, frame)
                 when {
                     state.failed -> ErrorBanner(
                         message = stringResource(Res.string.library_viewer_load_failed),
@@ -143,9 +149,11 @@ fun LibraryArtifactViewerContent(
                         modifier = Modifier.padding(16.dp),
                         onRetry = actions.onRetry,
                     )
-                    url == null -> LoadingIndicator()
-                    else -> frame(url, Modifier.fillMaxSize())
+                    state.url == null -> LoadingIndicator()
                 }
+            }
+            state.problems?.takeUnless { state.frameFailed }?.let { problems ->
+                LibraryProblemsBar(problems, onFix = actions.manage.onFix.takeIf { state.canFix })
             }
             live?.let { LiveDataBar(it, liveActions) }
         }
@@ -168,6 +176,17 @@ fun LibraryArtifactViewerContent(
     }
     live?.consent?.takeIf { state.pendingLink == null }?.let { LiveConsentSheet(it, liveActions) }
     sharing?.let { LibrarySharingSheet(it, actions.sharing) }
+}
+
+/** The page on screen, over the next one while that loads: drawn, so that it does load, but not to be seen or read. */
+@Composable
+private fun Pages(state: LibraryArtifactViewerUiState, frame: @Composable (url: String, modifier: Modifier) -> Unit) {
+    val current = state.url.takeUnless { state.failed || state.frameFailed }
+    listOfNotNull(state.next?.url, current).forEach { url ->
+        key(url) {
+            Box(if (url == current) Modifier else Modifier.clearAndSetSemantics {}) { frame(url, Modifier.fillMaxSize()) }
+        }
+    }
 }
 
 @Composable
@@ -197,6 +216,7 @@ private fun viewerActions(
                 LibraryMenuItem.COPY_LINK -> actions.manage.onCopyLink
                 LibraryMenuItem.SHARE -> actions.sharing.onOpen
                 LibraryMenuItem.MAKE_COPY -> actions.manage.onMakeCopy
+                LibraryMenuItem.ASK_CHANGE -> actions.manage.onAskChange
                 LibraryMenuItem.EDIT_DETAILS -> actions.onEditDetails
                 LibraryMenuItem.VIEW_CODE -> actions.manage.onViewCode
                 LibraryMenuItem.ARCHIVE -> { { actions.manage.onSetArchived(true) } }

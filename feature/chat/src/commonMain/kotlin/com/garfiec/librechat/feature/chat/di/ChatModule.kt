@@ -9,6 +9,7 @@ import com.garfiec.librechat.feature.chat.library.LibraryArtifactEditorViewModel
 import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerViewModel
 import com.garfiec.librechat.feature.chat.library.LiveEra
 import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
+import com.garfiec.librechat.feature.chat.navigation.ShownChatSignal
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptShareViewModel
@@ -45,6 +46,7 @@ val chatModule = module {
     single { ChatNoticeHandoff() }
     single { ServerFileSelectionHandoff() }
     single { ArtifactViewerHandoff() }
+    single { ShownChatSignal() }
     single { SiteIconPromptSession() }
     single { LocalQueueStash() }
     viewModelOf(::PromptsViewModel)
@@ -81,6 +83,7 @@ val chatModule = module {
             roleRepository = get(),
             support = get(),
             era = get(),
+            savedState = get(),
             artifactId = params[0],
             version = params.values.getOrNull(1) as? Int,
         )

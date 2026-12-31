@@ -1,5 +1,6 @@
 package com.garfiec.librechat.feature.chat.library
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garfiec.librechat.core.common.datetime.parseIsoInstantOrNull
@@ -68,6 +69,7 @@ class LibraryArtifactViewerViewModel internal constructor(
     roleRepository: RoleRepository,
     support: LivePageSupport,
     era: LiveEra,
+    private val savedState: SavedStateHandle,
     private val artifactId: String,
     version: Int?,
     now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -88,6 +90,7 @@ class LibraryArtifactViewerViewModel internal constructor(
     val opened: SharedFlow<String> = _opened.asSharedFlow()
     private var renderId = Uuid.random().toString()
     private var visible = false
+    private var started = false
     private var renewed: TimeMark? = null
     private var linkAnswered: TimeMark? = null
 
@@ -109,7 +112,27 @@ class LibraryArtifactViewerViewModel internal constructor(
         access = AclController(AclPolicy.Artifact, permissionsRepository, roleRepository, viewModelScope),
         scope = viewModelScope,
         selfId = { liveRepository.userId() },
-        onOwnAccessChange = { show(_state.value.version, leaveWhenGone = true) },
+        onOwnAccessChange = { show(_state.value.version, isChosen = false, leaveWhenGone = true) },
+    )
+    internal val follower = LibraryArtifactFollower(
+        repository,
+        artifactId,
+        state,
+        viewModelScope,
+        LibraryFollowerHost(
+            isVisible = { visible },
+            onNext = { next ->
+                val page = LibraryNextPage(next.url, live.willServe(next.version.live))
+                _state.update { it.copy(next = page) }
+            },
+            onSwap = { applyAddress(it, isUpdate = true) },
+            onChange = ::adopt,
+            onMissed = { newest ->
+                _state.update { it.copy(next = null) }
+                artifact?.let { adopt(it.copy(currentVersion = newest)) }
+            },
+            onReload = { show(null) },
+        ),
     )
     internal val details = LibraryDetailsEditor(repository, viewModelScope, onChanged = ::adopt)
     internal val versions = LibraryArtifactVersions(repository, artifactId, viewModelScope)
@@ -127,27 +150,34 @@ class LibraryArtifactViewerViewModel internal constructor(
             }
         }
         viewModelScope.launch {
-            // An older version that is on screen stays there, with its way to the newest.
-            repository.published.collect {
-                val state = _state.value
-                if (it.artifactId == artifactId && !state.outdated && it.version > (state.version ?: 0)) show(null)
-            }
+            repository.published.collect { if (it.artifactId == artifactId) follower.hear(it.version) }
         }
-        show(version)
+        // The route still names the version it was opened with, which is not where a following viewer was.
+        show(version.takeUnless { savedState.get<Boolean>(FOLLOWING) == true })
     }
 
-    fun retry() = show(_state.value.version)
+    fun retry() = show(_state.value.version.takeUnless { follower.isBehind }, isChosen = false)
 
-    /** Shows [version], or the newest when null. */
-    fun show(version: Int?) = show(version, leaveWhenGone = false)
+    /** Shows [version], or the newest when null. An older one stays on screen. */
+    fun show(version: Int?) = show(version, isChosen = true)
 
-    private fun show(version: Int?, leaveWhenGone: Boolean) {
+    private fun show(version: Int?, isChosen: Boolean, leaveWhenGone: Boolean = false) {
+        follower.cancel()
         viewModelScope.launch {
             _state.update {
-                it.copy(loading = true, failed = false, frameFailed = false, url = null, round = it.round + 1, liveDataWebUrl = null)
+                it.copy(
+                    loading = true,
+                    failed = false,
+                    frameFailed = false,
+                    problems = null,
+                    url = null,
+                    next = null,
+                    round = it.round + 1,
+                    liveDataWebUrl = null,
+                )
             }
             when (val result = repository.view(artifactId, version)) {
-                is Result.Success -> applyAddress(result.data)
+                is Result.Success -> applyAddress(result.data, isChosen = isChosen)
                 is Result.Error -> {
                     val isGone = (result.exception as? ApiException)?.statusCode == HTTP_NOT_FOUND
                     _state.update { it.copy(loading = false, failed = true, deleted = leaveWhenGone && isGone) }
@@ -157,10 +187,12 @@ class LibraryArtifactViewerViewModel internal constructor(
         }
     }
 
-    private suspend fun applyAddress(next: LibraryArtifactAddress) {
+    private suspend fun applyAddress(next: LibraryArtifactAddress, isUpdate: Boolean = false, isChosen: Boolean = false) {
         address = next
         artifact = next.artifact
         renderId = Uuid.random().toString()
+        follower.isHeld = next.version.number < next.artifact.currentVersion && (isChosen || follower.isHeld)
+        savedState[FOLLOWING] = !follower.isHeld
         publishShown()
         live.show(ArtifactVersionRef(artifactId, next.version.number), next.artifact.title, next.version.live)
         val bits = next.artifact.permissions
@@ -172,13 +204,20 @@ class LibraryArtifactViewerViewModel internal constructor(
                 version = next.version.number,
                 currentVersion = next.artifact.currentVersion,
                 url = next.url,
+                next = null,
+                updatedTo = if (isUpdate) next.version.number else it.updatedTo,
                 loading = false,
+                frameFailed = false,
+                problems = null,
+                liveDataWebUrl = null,
                 canEdit = PermissionBits.has(bits, PermissionBits.EDIT),
                 canRestore = PermissionBits.has(bits, PermissionBits.EDIT),
                 canDelete = managed == true || PermissionBits.has(bits, PermissionBits.DELETE),
                 archived = next.artifact.isArchived,
             )
         }
+        follower.release().forEach { onFrameMessage(it.raw, next.url, reply = it.reply) }
+        follower.catchUp()
         if (managed == null && !PermissionBits.has(bits, PermissionBits.DELETE)) {
             val read = (repository.get(artifactId) as? Result.Success)?.data ?: return
             managed = read.artifact.managed == true
@@ -203,22 +242,61 @@ class LibraryArtifactViewerViewModel internal constructor(
     /** The screen is on show (true) or has gone (false). */
     fun setVisible(isVisible: Boolean) {
         visible = isVisible
-        publishShown()
+        if (isVisible) {
+            publishShown()
+        } else {
+            repository.setShown(null)
+            follower.onHidden()
+        }
     }
+
+    /** The app is in the foreground with the screen on show (true), or is not. */
+    fun setStarted(isStarted: Boolean) {
+        started = isStarted
+        live.setSeen(isStarted)
+        publishShown()
+        if (isStarted) follower.check()
+    }
+
+    /** The page at [url] has left the screen. The one that took its place keeps its calls. */
+    fun onPageEnd(url: String) {
+        if (url == address?.url) live.cancelCalls()
+    }
+
+    fun endUpdate(version: Int) = _state.update { if (it.updatedTo == version) it.copy(updatedTo = null) else it }
 
     private fun publishShown() {
-        val shown = address?.takeIf { visible }
-        repository.setShown(shown?.let { ArtifactVersionRef(artifactId, it.version.number) })
+        if (!visible) return
+        val version = address?.version?.number ?: return
+        repository.setShown(ArtifactVersionRef(artifactId, version), follows = started && !follower.isHeld)
     }
 
-    /** A `{method, params}` message the page passed on; [reply] hands JSON back to it. */
-    fun onFrameMessage(raw: String, reply: (String) -> Unit = {}) {
+    /**
+     * A `{method, params}` message from the page at [from] (null for the one on screen). [reply] hands
+     * JSON back to it; [whenPainted] runs a block once the page has been drawn as it is now. Messages of
+     * the next page wait until it is on screen; those of a page that is gone are dropped.
+     */
+    fun onFrameMessage(
+        raw: String,
+        from: String? = null,
+        whenPainted: (() -> Unit) -> Unit = { it() },
+        reply: (String) -> Unit = {},
+    ) {
         val message = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
+        val method = message["method"]?.jsonPrimitive?.contentOrNull
+        if (follower.hold(from, method, LibraryPageMessage(raw, reply, whenPainted))) return
+        if (from != null && from != address?.url) return
         val params = message["params"] as? JsonObject
-        when (message["method"]?.jsonPrimitive?.contentOrNull) {
+        when (method) {
             "ui/notifications/initialized" -> retried = false
             "exhibit/failed" -> _state.update { it.copy(frameFailed = true) }
-            "exhibit/silent" -> if (retried) _state.update { it.copy(frameFailed = true) } else retrySilent()
+            // Most often the address has expired, so a new one is tried once before the user is told.
+            "exhibit/silent" -> if (retried) {
+                _state.update { it.copy(frameFailed = true) }
+            } else {
+                retried = true
+                retry()
+            }
             "exhibit/report" -> params?.let(::report)
             "tools/call" -> if (params != null) live.call(params, reply) else tellOfWeb()
             "notifications/cancelled" -> params?.let(live::cancelCall)
@@ -268,18 +346,14 @@ class LibraryArtifactViewerViewModel internal constructor(
         retry()
     }
 
-    /** Most often the address has expired, so a new one is tried once before the user is told. */
-    private fun retrySilent() {
-        retried = true
-        retry()
-    }
-
     private fun report(findings: JsonObject) {
         val shown = address ?: return
         val ref = ArtifactVersionRef(artifactId, shown.version.number)
         val id = renderId
         val paths = shown.version.files.mapTo(HashSet()) { it.path }
-        viewModelScope.launch { repository.report(ref, explainFindings(findings, paths), id) }
+        val explained = explainFindings(findings, paths)
+        _state.update { it.copy(problems = readProblems(explained)) }
+        viewModelScope.launch { repository.report(ref, explained, id) }
     }
 
     /** The user has answered the question about a link. */
@@ -379,7 +453,7 @@ class LibraryArtifactViewerViewModel internal constructor(
             LibraryRefusal.NOT_FOUND -> _state.update { it.copy(actionError = LibraryActionError.GONE) }
             LibraryRefusal.VERSION_CONFLICT -> {
                 _state.update { it.copy(actionError = LibraryActionError.OUTDATED) }
-                show(_state.value.version)
+                show(_state.value.version, isChosen = false)
             }
             else -> _state.update { it.copy(actionError = error) }
         }
@@ -391,6 +465,7 @@ class LibraryArtifactViewerViewModel internal constructor(
         _state.update {
             it.copy(title = next.title.takeIf(String::isNotBlank), currentVersion = next.currentVersion, archived = next.isArchived)
         }
+        follower.hear(next.currentVersion)
     }
 
     override fun onCleared() {
@@ -399,6 +474,7 @@ class LibraryArtifactViewerViewModel internal constructor(
 
     private companion object {
         const val HTTP_NOT_FOUND = 404
+        const val FOLLOWING = "following"
     }
 }
 

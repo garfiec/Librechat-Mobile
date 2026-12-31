@@ -22,6 +22,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.action_archive
 import com.garfiec.librechat.feature.chat.resources.delete
+import com.garfiec.librechat.feature.chat.resources.library_ask_change
 import com.garfiec.librechat.feature.chat.resources.library_copy_link
 import com.garfiec.librechat.feature.chat.resources.library_details
 import com.garfiec.librechat.feature.chat.resources.library_make_copy
@@ -36,6 +37,7 @@ internal val LibraryMenuItem.icon: BarIcon
         LibraryMenuItem.COPY_LINK -> BarIcons.Link
         LibraryMenuItem.SHARE -> BarIcons.Share
         LibraryMenuItem.MAKE_COPY -> BarIcons.Duplicate
+        LibraryMenuItem.ASK_CHANGE -> BarIcons.SideChat
         LibraryMenuItem.EDIT_DETAILS -> BarIcons.Edit
         LibraryMenuItem.VIEW_CODE -> BarIcons.Source
         LibraryMenuItem.ARCHIVE -> BarIcons.Archive
@@ -49,6 +51,7 @@ internal fun LibraryMenuItem.label(): String = stringResource(
         LibraryMenuItem.COPY_LINK -> Res.string.library_copy_link
         LibraryMenuItem.SHARE -> Res.string.library_share_title
         LibraryMenuItem.MAKE_COPY -> Res.string.library_make_copy
+        LibraryMenuItem.ASK_CHANGE -> Res.string.library_ask_change
         LibraryMenuItem.EDIT_DETAILS -> Res.string.library_details
         LibraryMenuItem.VIEW_CODE -> Res.string.library_view_code
         LibraryMenuItem.ARCHIVE -> Res.string.action_archive

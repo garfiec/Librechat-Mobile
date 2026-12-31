@@ -150,8 +150,8 @@ private fun CodeBody(state: LibraryArtifactCodeUiState, actions: LibraryArtifact
                 )
             }
         }
-        // Another file starts at its top, not where the last one was scrolled to.
-        is LibraryCodeContent.Text -> key(content.rows) { CodeView(content.rows, content.language, Modifier.fillMaxSize()) }
+        // Another file starts at its top, a newer version of the same one where that was scrolled to.
+        is LibraryCodeContent.Text -> key(state.file?.path) { CodeView(content.rows, content.language, Modifier.fillMaxSize()) }
     }
 }
 

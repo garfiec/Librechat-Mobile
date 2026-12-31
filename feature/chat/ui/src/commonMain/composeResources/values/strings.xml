@@ -1665,6 +1665,29 @@
     <string name="library_viewer_outdated">Version %1$d of %2$d</string>
     <string name="library_viewer_restore">Restore</string>
     <string name="library_viewer_show_newest">Show newest</string>
+    <string name="library_updated">Updated to version %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d error</item>
+        <item quantity="other">%1$d errors</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d missing file</item>
+        <item quantity="other">%1$d missing files</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d blocked address</item>
+        <item quantity="other">%1$d blocked addresses</item>
+    </plurals>
+    <string name="library_problem_blank">This artifact shows nothing</string>
+    <string name="library_problem_file_absent">This file is not part of the artifact</string>
+    <string name="library_problem_file_not_loaded">This file did not load</string>
+    <string name="library_problem_file_refused">This file did not load (%1$s)</string>
+    <string name="library_problem_blocked_by">Blocked by %1$s</string>
+    <string name="library_problem_unknown">Unknown error</string>
+    <string name="library_fix">Fix</string>
+    <string name="library_ask_change">Ask for a change</string>
+    <string name="library_fix_request">The artifact "%1$s" (%3$s) has problems in version %2$d. Check how it displayed for me and fix them.</string>
+    <string name="library_change_request">Change the artifact "%1$s" (%2$s) as follows:</string>
     <string name="library_viewer_public_link">Public link</string>
     <string name="library_share_title">Share</string>
     <string name="library_share_people">People with access</string>

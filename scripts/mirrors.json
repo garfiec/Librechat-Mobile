@@ -8812,6 +8812,20 @@
       "failure_mode": "The in-app page boots the web app after a sign-in instead of closing, or every start fails for want of its cookie."
     },
     {
+      "id": "artifact-findings-read",
+      "upstream": {
+        "file": "packages/data-provider/src/findings.ts",
+        "symbol": "readArtifactFindings",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/library/LibraryPageProblems.kt",
+        "symbol": "readProblems (MAX_ENTRIES, MAX_MESSAGE, MAX_ADDRESS, MAX_WORD, UNSEEN, SIGNED)"
+      },
+      "why": "How a page's own report is cut and cleaned before its problems are shown, and which statuses are a problem.",
+      "failure_mode": "Problems the web shows are missing in the app, or a page's text shows a signed address or reordered characters."
+    },
+    {
       "id": "artifact-edit-places",
       "upstream": {
         "file": "packages/api/src/artifacts/update.ts",

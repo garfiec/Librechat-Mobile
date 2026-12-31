@@ -72,6 +72,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.garfiec.librechat.core.common.ChatLayoutConstants
 import com.garfiec.librechat.core.common.datetime.listLabel
+import com.garfiec.librechat.core.common.identity.ArtifactLink
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.model.preferences.SideChatStorage
@@ -93,10 +96,12 @@ import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
 import com.garfiec.librechat.core.ui.components.AdaptiveOutlinedTextField
 import com.garfiec.librechat.core.ui.components.AdaptiveSuggestionChip
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
+import com.garfiec.librechat.core.ui.components.LocalServerUrl
 import com.garfiec.librechat.core.ui.components.LocalSheetTopInsets
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.datetime.LocalRelativeTimeReference
 import com.garfiec.librechat.core.ui.datetime.resolve
+import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
 import com.garfiec.librechat.feature.chat.components.MessageBubble
 import com.garfiec.librechat.feature.chat.components.QUOTE_CD_CHARS
 import com.garfiec.librechat.feature.chat.components.StreamingMessageBubble
@@ -167,7 +172,25 @@ fun SideChatSheetHost(stateFlow: StateFlow<SideChatState>, look: SideChatLook, a
         snapshotFlow { state.currentId }.collect { draftOf = it }
     }
     val openArtifact = LocalOpenArtifact.current
+    val openLibraryArtifact = LocalOpenLibraryArtifact.current
+    val links = LocalUriHandler.current
+    val serverUrl = LocalServerUrl.current
     CompositionLocalProvider(
+        // The library viewer can hand the chat a text for its composer, which this sheet would cover.
+        LocalOpenLibraryArtifact provides openLibraryArtifact?.let { open ->
+            { artifactId, version ->
+                actions.closeSideChat()
+                open(artifactId, version)
+            }
+        },
+        LocalUriHandler provides remember(links, serverUrl, actions) {
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    if (serverUrl != null && ArtifactLink.parse(uri, serverUrl) != null) actions.closeSideChat()
+                    links.openUri(uri)
+                }
+            }
+        },
         // The viewer opens in the chat's window, under this sheet, so the sheet goes first.
         LocalOpenArtifact provides openArtifact?.let { open ->
             { artifact, versions ->

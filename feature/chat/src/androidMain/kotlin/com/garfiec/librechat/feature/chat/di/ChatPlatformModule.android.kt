@@ -94,6 +94,8 @@ actual val chatPlatformModule: Module = module {
             composerToolPinsStore = get(),
             resumePinStore = get(),
             applicationScope = get(KoinQualifiers.ApplicationScope),
+            shownChat = get(),
+            foreground = get(),
             replyWatchScheduler = get(),
             liveReplies = get(),
         )

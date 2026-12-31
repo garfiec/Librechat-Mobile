@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,6 +141,104 @@ class ArtifactLibraryContentTest {
 
         assertThat(edited).containsExactly("a0")
         assertThat(opened).isEmpty()
+    }
+
+    @Test
+    fun theNextPageLoadsBeneathAndStaysTheSameOneWhenItTakesOver() {
+        var state by mutableStateOf(LibraryArtifactViewerUiState(title = "Ferry", version = 3, url = "u3"))
+        val made = mutableListOf<String>()
+        val ended = mutableListOf<String>()
+        composeRule.setContent {
+            LibreChatTheme {
+                LibraryArtifactViewerContent(
+                    state,
+                    viewing,
+                    frame = { url, modifier ->
+                        DisposableEffect(Unit) {
+                            made += url
+                            onDispose { ended += url }
+                        }
+                        Text("page $url", modifier)
+                    },
+                )
+            }
+        }
+        state = state.copy(next = LibraryNextPage("u4"))
+        composeRule.onNodeWithText("page u3").assertIsDisplayed()
+        composeRule.onNodeWithText("page u4").assertDoesNotExist()
+
+        state = state.copy(version = 4, url = "u4", next = null)
+        composeRule.onNodeWithText("page u4").assertIsDisplayed()
+        composeRule.onNodeWithText("page u3").assertDoesNotExist()
+        assertThat(made).containsExactly("u3", "u4").inOrder()
+        assertThat(ended).containsExactly("u3")
+    }
+
+    @Test
+    fun onlyAnEditorWhoCameFromAChatCanAskItsAgent() {
+        val editor = LibraryArtifactViewerUiState(version = 3, currentVersion = 3, canEdit = true, fromChat = true)
+        assertThat(editor.menu).containsExactly(
+            LibraryMenuItem.COPY_LINK,
+            LibraryMenuItem.ASK_CHANGE,
+            LibraryMenuItem.EDIT_DETAILS,
+            LibraryMenuItem.VIEW_CODE,
+        ).inOrder()
+        assertThat(editor.canFix).isTrue()
+
+        val older = editor.copy(version = 2)
+        assertThat(older.menu).contains(LibraryMenuItem.ASK_CHANGE)
+        assertThat(older.canFix).isFalse()
+        listOf(editor.copy(fromChat = false), editor.copy(canEdit = false)).forEach {
+            assertThat(it.menu).doesNotContain(LibraryMenuItem.ASK_CHANGE)
+            assertThat(it.canFix).isFalse()
+        }
+    }
+
+    private val viewing = LibraryArtifactViewerActions(
+        onBack = {},
+        onRetry = {},
+        onShowVersion = {},
+        onRestore = {},
+        onOpenVersions = {},
+        onEditDetails = {},
+        onDelete = {},
+        sharing = LibrarySharingActions(),
+        links = LibraryPageLinkActions({}, {}, {}),
+        manage = LibraryManageActions(onFix = { fixed++ }),
+    )
+    private var fixed = 0
+
+    @Test
+    fun aBrokenPageSaysWhatIsWrongOnATapAndLeavesHalfTheHeightToThePage() {
+        val errors = List(20) { LibraryProblem(LibraryProblemKind.ERROR, "error $it", "App.tsx:$it") }
+        val file = LibraryProblem(LibraryProblemKind.FILE, "img/ferry.png", "not_in_artifact")
+        var state by mutableStateOf(
+            LibraryArtifactViewerUiState(title = "Ferry", version = 3, url = "u", problems = LibraryProblems(listOf(file) + errors)),
+        )
+        var page = IntSize.Zero
+        composeRule.setContent {
+            LibreChatTheme {
+                LibraryArtifactViewerContent(state, viewing, frame = { _, modifier -> Box(modifier.onSizeChanged { page = it }) })
+            }
+        }
+        composeRule.onNodeWithText("20 errors, 1 missing file").assertIsDisplayed()
+        composeRule.onNodeWithText("img/ferry.png").assertDoesNotExist()
+        val before = page.height
+
+        composeRule.onNodeWithText("20 errors, 1 missing file").performClick()
+
+        composeRule.onNodeWithText("img/ferry.png").assertIsDisplayed()
+        composeRule.onNodeWithText("This file is not part of the artifact").assertIsDisplayed()
+        composeRule.runOnIdle { assertThat(page.height).isAtLeast(before / 2) }
+
+        composeRule.onNodeWithText("Fix").assertDoesNotExist()
+
+        state = state.copy(problems = LibraryProblems(), currentVersion = 3, canEdit = true, fromChat = true)
+        composeRule.onNodeWithText("Fix").performClick()
+        assertThat(fixed).isEqualTo(1)
+        composeRule.onNodeWithText("This artifact shows nothing").assertIsDisplayed()
+        state = state.copy(problems = null)
+        composeRule.onNodeWithText("This artifact shows nothing").assertDoesNotExist()
     }
 
     @Test

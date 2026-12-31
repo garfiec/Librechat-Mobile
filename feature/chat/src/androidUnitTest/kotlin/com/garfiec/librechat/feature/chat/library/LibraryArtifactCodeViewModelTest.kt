@@ -142,13 +142,80 @@ class LibraryArtifactCodeViewModelTest {
         coEvery { repository.version(ArtifactVersionRef("a1", 6)) } returns refused(500, "server_error")
         published.tryEmit(ArtifactVersionRef("a1", 6))
         advanceUntilIdle()
-        assertThat(shown.content).isEqualTo(LibraryCodeContent.Failed)
+        assertThat(shown.state.value.version).isEqualTo(5)
+        assertThat(shown.text).isEqualTo("new{}")
         newest = 6
         offer(6, "newer{}")
-        shown.retry()
+        coEvery { repository.file(ref, "b.css") } returns Result.Error(IOException())
+        published.tryEmit(ref)
+        advanceUntilIdle()
+        assertThat(shown.state.value.version).isEqualTo(5)
+        assertThat(shown.text).isEqualTo("new{}")
+        assertThat(shown.state.value.updatedTo).isEqualTo(5)
+        offer(6, "newer{}")
+        published.tryEmit(ref)
         advanceUntilIdle()
         assertThat(shown.text).isEqualTo("newer{}")
+        assertThat(shown.state.value.updatedTo).isEqualTo(6)
         assertThat(shown.state.value.canEdit).isTrue()
+    }
+
+    @Test
+    fun `the text stays until that of the newer version is read, also when another file is chosen meanwhile`() = runTest(testDispatcher) {
+        fun offer(version: Int) {
+            newest = version
+            ref = ArtifactVersionRef("a1", version)
+            serves("a.css" to "a$version".encodeToByteArray(), "b.css" to "b$version".encodeToByteArray())
+        }
+        offer(2)
+        val viewModel = opened()
+        offer(3)
+        val slow = CompletableDeferred<Unit>()
+        coEvery { repository.file(ref, "a.css") } coAnswers {
+            slow.await()
+            Result.Success("a3".encodeToByteArray())
+        }
+
+        published.tryEmit(ref)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.version).isEqualTo(2)
+        assertThat(viewModel.text).isEqualTo("a2")
+        assertThat(viewModel.content).isInstanceOf(LibraryCodeContent.Text::class.java)
+        viewModel.choose(viewModel.file("b.css"))
+        advanceUntilIdle()
+        assertThat(viewModel.text).isEqualTo("b2")
+
+        slow.complete(Unit)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.version).isEqualTo(3)
+        assertThat(viewModel.state.value.file?.path).isEqualTo("b.css")
+        assertThat(viewModel.text).isEqualTo("b3")
+        assertThat(viewModel.state.value.updatedTo).isEqualTo(3)
+    }
+
+    @Test
+    fun `a newer version that couldn't be read is tried again when the user comes back`() = runTest(testDispatcher) {
+        fun offer(version: Int) {
+            newest = version
+            ref = ArtifactVersionRef("a1", version)
+            serves("a.css" to "a$version".encodeToByteArray())
+        }
+        offer(2)
+        val viewModel = opened()
+        coEvery { repository.version(ArtifactVersionRef("a1", 3)) } returns Result.Error(IOException())
+        published.tryEmit(ArtifactVersionRef("a1", 3))
+        advanceUntilIdle()
+        assertThat(viewModel.text).isEqualTo("a2")
+
+        offer(3)
+        viewModel.catchUp()
+        advanceUntilIdle()
+        assertThat(viewModel.text).isEqualTo("a3")
+        assertThat(viewModel.state.value.updatedTo).isEqualTo(3)
+
+        viewModel.catchUp()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.file(ref, "a.css") }
     }
 
     @Test

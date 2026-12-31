@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.AccountState
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.InMemoryActiveAccountProvider
+import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.datastore.AppPreferences
@@ -66,6 +67,8 @@ import com.garfiec.librechat.core.model.preferences.WebSearchPreference
 import com.garfiec.librechat.core.model.queuedturn.QueuedTurnOutcome
 import com.garfiec.librechat.core.model.usage.ContextDetailPreset
 import com.garfiec.librechat.core.model.usage.DEFAULT_COMPACT_NUDGE_THRESHOLD
+import com.garfiec.librechat.core.notifications.ReplyWatchScheduler
+import com.garfiec.librechat.feature.chat.navigation.ShownChatSignal
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.PlatformDelegateFactory
 import io.mockk.coEvery
 import io.mockk.every
@@ -209,6 +212,9 @@ internal class ChatViewModelTestFixture {
 
     val selectionHandoff = NewChatSelectionHandoff()
     val siteIconPromptSession = SiteIconPromptSession()
+    val shownChat = ShownChatSignal()
+    val foreground = ForegroundSignal().apply { set(true) }
+    val replyWatchScheduler = mockk<ReplyWatchScheduler>(relaxed = true)
     val promptInsertionHandoff = PromptInsertionHandoff()
 
     /** The per-conversation Skills toggle store, by slot (a conversation id, `new` or `__defaults__`). */
@@ -373,6 +379,9 @@ internal class ChatViewModelTestFixture {
         composerToolPinsStore = composerToolPinsStore,
         activeAccountProvider = activeAccountProvider,
         applicationScope = CoroutineScope(SupervisorJob() + defaultDispatcher),
+        shownChat = shownChat,
+        foreground = foreground,
+        replyWatchScheduler = replyWatchScheduler,
         clock = clock,
     )
 }

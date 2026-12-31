@@ -1512,6 +1512,26 @@
     <string name="library_viewer_outdated">버전 %1$d/%2$d</string>
     <string name="library_viewer_restore">복원</string>
     <string name="library_viewer_show_newest">최신 버전 보기</string>
+    <string name="library_updated">버전 %1$d(으)로 업데이트됨</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">오류 %1$d개</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">누락된 파일 %1$d개</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">차단된 주소 %1$d개</item>
+    </plurals>
+    <string name="library_problem_blank">이 아티팩트에 아무것도 표시되지 않습니다</string>
+    <string name="library_problem_file_absent">이 파일은 아티팩트에 포함되어 있지 않습니다</string>
+    <string name="library_problem_file_not_loaded">이 파일을 불러오지 못했습니다</string>
+    <string name="library_problem_file_refused">이 파일을 불러오지 못했습니다(%1$s)</string>
+    <string name="library_problem_blocked_by">%1$s에 의해 차단됨</string>
+    <string name="library_problem_unknown">알 수 없는 오류</string>
+    <string name="library_fix">수정</string>
+    <string name="library_ask_change">변경 요청</string>
+    <string name="library_fix_request">아티팩트 “%1$s”(%3$s)의 버전 %2$d에 문제가 있습니다. 나에게 어떻게 표시되었는지 확인하고 수정해 주세요.</string>
+    <string name="library_change_request">아티팩트 “%1$s”(%2$s)을(를) 다음과 같이 변경해 주세요:</string>
     <string name="library_viewer_public_link">공개 링크</string>
     <string name="library_viewer_link_copied">링크가 복사됨</string>
     <string name="library_viewer_open_link_title">이 링크를 열까요?</string>

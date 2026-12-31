@@ -1545,6 +1545,29 @@
     <string name="library_viewer_outdated">Version %1$d von %2$d</string>
     <string name="library_viewer_restore">Wiederherstellen</string>
     <string name="library_viewer_show_newest">Neueste anzeigen</string>
+    <string name="library_updated">Auf Version %1$d aktualisiert</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d Fehler</item>
+        <item quantity="other">%1$d Fehler</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d fehlende Datei</item>
+        <item quantity="other">%1$d fehlende Dateien</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d blockierte Adresse</item>
+        <item quantity="other">%1$d blockierte Adressen</item>
+    </plurals>
+    <string name="library_problem_blank">Dieses Artefakt zeigt nichts an</string>
+    <string name="library_problem_file_absent">Diese Datei gehört nicht zum Artefakt</string>
+    <string name="library_problem_file_not_loaded">Diese Datei wurde nicht geladen</string>
+    <string name="library_problem_file_refused">Diese Datei wurde nicht geladen (%1$s)</string>
+    <string name="library_problem_blocked_by">Blockiert durch %1$s</string>
+    <string name="library_problem_unknown">Unbekannter Fehler</string>
+    <string name="library_fix">Beheben</string>
+    <string name="library_ask_change">Um eine Änderung bitten</string>
+    <string name="library_fix_request">Das Artefakt „%1$s“ (%3$s) hat Probleme in Version %2$d. Prüfe, wie es bei mir angezeigt wurde, und behebe sie.</string>
+    <string name="library_change_request">Ändere das Artefakt „%1$s“ (%2$s) wie folgt:</string>
     <string name="library_viewer_public_link">Öffentlicher Link</string>
     <string name="library_viewer_link_copied">Link kopiert</string>
     <string name="library_viewer_open_link_title">Diesen Link öffnen?</string>

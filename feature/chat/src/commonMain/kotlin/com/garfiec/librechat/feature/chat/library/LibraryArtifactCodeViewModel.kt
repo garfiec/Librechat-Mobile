@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The source files of one version of a library artifact, starting with the one its page is made from. The
- * newest version gives way to one the user publishes; an older one that was asked for stays.
+ * newest version gives way to each newer one, once that is read; an older one that was asked for stays.
  */
 class LibraryArtifactCodeViewModel internal constructor(
     private val repository: ArtifactsRepository,
@@ -36,6 +36,12 @@ class LibraryArtifactCodeViewModel internal constructor(
     val state: StateFlow<LibraryArtifactCodeUiState> = _state.asStateFlow()
 
     private var loading: Job? = null
+
+    /** Reads the version that is to take the place of the one on screen. */
+    private var following: Job? = null
+
+    /** The newest version to take that place. Still newer than the one on screen when it was missed. */
+    private var awaited = 0
 
     /** The newest version was on screen, so what is newer takes its place. */
     private var followsNewest = false
@@ -57,11 +63,62 @@ class LibraryArtifactCodeViewModel internal constructor(
     }
 
     private fun follow(published: ArtifactVersionRef) {
+        if (read.isShown) return readBehind(published)
+        following?.cancel()
         ref = published
         path = _state.value.file?.path ?: path
         _state.update { it.copy(version = published.version, file = null, canEdit = false) }
         loadVersion()
     }
+
+    /** Reads [published], or what is newer still, while the text on screen stays. It also stays when that fails. */
+    private fun readBehind(published: ArtifactVersionRef) {
+        if (following?.isActive == true && published.version <= awaited) return
+        awaited = published.version
+        following?.cancel()
+        following = viewModelScope.launch {
+            var detail = repository.version(published).getOrNull() ?: return@launch
+            if (detail.artifact.currentVersion > published.version) {
+                detail = repository.version(published.copy(version = detail.artifact.currentVersion)).getOrNull() ?: return@launch
+            }
+            val shown = detail.version ?: return@launch
+            val next = published.copy(version = shown.number)
+            val isNewest = shown.number == detail.artifact.currentVersion
+            val mayEditNext = isNewest && PermissionBits.has(detail.artifact.permissions, PermissionBits.EDIT)
+            val files = shown.files.map { LibraryCodeFile(it.path, it.size) }
+            // Again when another file was chosen meanwhile.
+            do {
+                val wanted = _state.value.file?.path
+                val file = files.fileAt(wanted, shown.entry) ?: return@launch
+                val opened = readFile(next, file, mayEditNext)
+                if (!opened.result.isShown) return@launch
+                val isWanted = wanted == _state.value.file?.path
+                if (isWanted) {
+                    loading?.cancel()
+                    ref = next
+                    awaited = detail.artifact.currentVersion
+                    mayEdit = mayEditNext
+                    read = opened.result
+                    _state.value = LibraryArtifactCodeUiState(
+                        version = next.version,
+                        title = detail.artifact.title.takeIf(String::isNotBlank),
+                        files = files,
+                        file = file,
+                        content = opened.content,
+                        canEdit = opened.canEdit,
+                        updatedTo = next.version,
+                    )
+                }
+            } while (!isWanted)
+        }
+    }
+
+    /** Tries a version again that couldn't be read when it was made. */
+    fun catchUp() {
+        if (followsNewest && awaited > ref.version) follow(ref.copy(version = awaited))
+    }
+
+    fun endUpdate(version: Int) = _state.update { if (it.updatedTo == version) it.copy(updatedTo = null) else it }
 
     fun retry() {
         _state.value.file?.let(::open) ?: loadVersion()
@@ -98,7 +155,7 @@ class LibraryArtifactCodeViewModel internal constructor(
                     mayEdit = isNewest && PermissionBits.has(artifact.permissions, PermissionBits.EDIT)
                     val files = shown?.files.orEmpty().map { LibraryCodeFile(it.path, it.size) }
                     _state.update { it.copy(title = artifact.title.takeIf(String::isNotBlank), files = files) }
-                    (files.find { it.path == path } ?: files.find { it.path == shown?.entry } ?: files.firstOrNull())?.let(::open)
+                    files.fileAt(path, shown?.entry)?.let(::open)
                         ?: _state.update { it.copy(content = LibraryCodeContent.Failed) }
                 }
                 is Result.Error -> _state.update {
@@ -114,16 +171,27 @@ class LibraryArtifactCodeViewModel internal constructor(
         read = null
         _state.update { it.copy(file = file, content = LibraryCodeContent.Loading, canEdit = false) }
         loading = viewModelScope.launch {
-            val (result, content) = withContext(defaultDispatcher) {
-                val result = repository.readText(ref, file)
-                result to result.toContent(file.path)
-            }
-            read = result
-            // One too large for the editor says so there.
-            val canEdit = mayEdit && result is LibraryFileText.Text && withContext(defaultDispatcher) { result.editable(file.path) != null }
-            _state.update { it.copy(content = content, canEdit = canEdit) }
+            val opened = readFile(ref, file, mayEdit)
+            read = opened.result
+            _state.update { it.copy(content = opened.content, canEdit = opened.canEdit) }
         }
     }
+
+    private class OpenedFile(val result: LibraryFileText, val content: LibraryCodeContent, val canEdit: Boolean)
+
+    private suspend fun readFile(ref: ArtifactVersionRef, file: LibraryCodeFile, mayEdit: Boolean) = withContext(defaultDispatcher) {
+        val result = repository.readText(ref, file)
+        // One too large for the editor says so there.
+        val canEdit = mayEdit && result is LibraryFileText.Text && result.editable(file.path) != null
+        OpenedFile(result, result.toContent(file.path), canEdit)
+    }
+
+    private fun List<LibraryCodeFile>.fileAt(path: String?, entry: String?): LibraryCodeFile? =
+        find { it.path == path } ?: find { it.path == entry } ?: firstOrNull()
+
+    /** There is something of the file to see, so not a failure. */
+    private val LibraryFileText?.isShown: Boolean
+        get() = this != null && this != LibraryFileText.Failed && this != LibraryFileText.Gone
 
     private fun LibraryFileText.toContent(path: String): LibraryCodeContent = when (this) {
         is LibraryFileText.Text -> LibraryCodeContent.Text(codeRows(text), codeLanguage(path, text.length))

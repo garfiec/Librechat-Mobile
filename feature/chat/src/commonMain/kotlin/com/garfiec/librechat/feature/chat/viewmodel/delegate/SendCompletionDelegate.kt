@@ -58,6 +58,8 @@ class SendCompletionDelegate(
     private val carrySkillsToggle: (conversationId: String, isTemporary: Boolean) -> Unit = { _, _ -> },
     /** Whether the reply being written answers a message spoken hands-free; see [HandsFreeDelegate]. */
     private val awaitsSpokenReply: () -> Boolean = { false },
+    /** A library artifact is over the chat, whose Stop for a read can't be reached there. */
+    private val isUnderArtifact: () -> Boolean = { false },
     /** A turn's reply ended. Gets the id it will be read aloud under, null when it won't be, or is cut short. */
     private val onReplyEnd: (readingId: String?) -> Unit = {},
 ) {
@@ -295,7 +297,7 @@ class SendCompletionDelegate(
             handle.state.isTranscribing
         val reply = event.resolvedResponseMessage()
         val readingId = (reply?.messageId ?: AUTO_READ_ID)
-            .takeIf { shouldAutoRead && spokenText.isNotBlank() && !composing }
+            .takeIf { shouldAutoRead && spokenText.isNotBlank() && !composing && !isUnderArtifact() }
         onReplyEnd(readingId.takeUnless { aborted || reply?.error == true || reply?.unfinished == true })
         if (readingId != null) {
             tts.maybeAutoReadResponse(readingId, stripCitations(spokenText))

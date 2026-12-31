@@ -1519,6 +1519,35 @@
     <string name="library_viewer_outdated">Wersja %1$d z %2$d</string>
     <string name="library_viewer_restore">Przywróć</string>
     <string name="library_viewer_show_newest">Pokaż najnowszą</string>
+    <string name="library_updated">Zaktualizowano do wersji %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d błąd</item>
+        <item quantity="few">%1$d błędy</item>
+        <item quantity="many">%1$d błędów</item>
+        <item quantity="other">%1$d błędu</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d brakujący plik</item>
+        <item quantity="few">%1$d brakujące pliki</item>
+        <item quantity="many">%1$d brakujących plików</item>
+        <item quantity="other">%1$d brakującego pliku</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d zablokowany adres</item>
+        <item quantity="few">%1$d zablokowane adresy</item>
+        <item quantity="many">%1$d zablokowanych adresów</item>
+        <item quantity="other">%1$d zablokowanego adresu</item>
+    </plurals>
+    <string name="library_problem_blank">Ten artefakt nic nie pokazuje</string>
+    <string name="library_problem_file_absent">Ten plik nie należy do artefaktu</string>
+    <string name="library_problem_file_not_loaded">Ten plik się nie wczytał</string>
+    <string name="library_problem_file_refused">Ten plik się nie wczytał (%1$s)</string>
+    <string name="library_problem_blocked_by">Zablokowane przez %1$s</string>
+    <string name="library_problem_unknown">Nieznany błąd</string>
+    <string name="library_fix">Napraw</string>
+    <string name="library_ask_change">Poproś o zmianę</string>
+    <string name="library_fix_request">Artefakt „%1$s” (%3$s) ma problemy w wersji %2$d. Sprawdź, jak się u mnie wyświetlił, i napraw je.</string>
+    <string name="library_change_request">Zmień artefakt „%1$s” (%2$s) w następujący sposób:</string>
     <string name="library_viewer_public_link">Link publiczny</string>
     <string name="library_viewer_link_copied">Skopiowano link</string>
     <string name="library_viewer_open_link_title">Otworzyć ten link?</string>
