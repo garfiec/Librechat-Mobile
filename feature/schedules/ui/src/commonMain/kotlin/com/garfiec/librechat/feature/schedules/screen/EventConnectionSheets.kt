@@ -314,7 +314,7 @@ private fun NameField(
 ) {
     AdaptiveOutlinedTextField(
         value = name,
-        onValueChange = { onChange(it.take(EventSource.NAME_MAX)) },
+        onValueChange = { onChange(it.take(EventSource.MAX_NAME_LENGTH)) },
         label = { Text(label) },
         supportingText = hint?.let { { Text(it) } },
         enabled = enabled,

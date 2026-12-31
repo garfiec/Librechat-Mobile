@@ -160,7 +160,8 @@ data class EventSource(
 ) {
     companion object {
         /** Upstream `CONNECTION_NAME_MAX_LENGTH` (scripts/mirrors.json: event-connection-name-length). */
-        const val NAME_MAX = 64
+        // Not NAME_MAX: that is a macro in Apple's headers, and the exported iOS header would not compile.
+        const val MAX_NAME_LENGTH = 64
     }
 }
 
