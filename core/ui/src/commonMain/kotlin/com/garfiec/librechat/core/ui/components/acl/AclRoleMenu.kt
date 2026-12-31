@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.AccessRole
 import com.garfiec.librechat.core.model.Principal
@@ -34,6 +36,8 @@ import com.garfiec.librechat.core.ui.resources.acl_artifact_editor_hint
 import com.garfiec.librechat.core.ui.resources.acl_artifact_owner_hint
 import com.garfiec.librechat.core.ui.resources.acl_artifact_viewer_hint
 import com.garfiec.librechat.core.ui.resources.acl_grant_as
+import com.garfiec.librechat.core.ui.resources.acl_insights
+import com.garfiec.librechat.core.ui.resources.acl_insights_admin
 import com.garfiec.librechat.core.ui.resources.acl_own_remove_body
 import com.garfiec.librechat.core.ui.resources.acl_own_role_body
 import com.garfiec.librechat.core.ui.resources.acl_own_role_confirm
@@ -47,7 +51,10 @@ import com.garfiec.librechat.core.ui.resources.acl_role_viewer
 import com.garfiec.librechat.core.ui.resources.share_sheet_cancel
 import org.jetbrains.compose.resources.stringResource
 
-/** A grant's role as a button: its menu changes the role or takes the access away. */
+/**
+ * A grant's role as a button: its menu changes the role, lets them read Insights ([onInsightsChange]
+ * is null where that isn't offered) or takes the access away.
+ */
 @Composable
 internal fun RoleMenu(
     entry: AclEntry,
@@ -55,6 +62,7 @@ internal fun RoleMenu(
     enabled: Boolean,
     onRoleChange: (String) -> Unit,
     onRevoke: () -> Unit,
+    onInsightsChange: ((Boolean) -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val role = entry.principal.accessRoleId?.let { roleLabel(it) }.orEmpty()
@@ -76,6 +84,14 @@ internal fun RoleMenu(
                 }
             }
             if (entry.roles.isNotEmpty()) AdaptiveMenuGroupDivider()
+            if (onInsightsChange != null) {
+                InsightsMenuItem(entry.principal) {
+                    expanded = false
+                    onInsightsChange(!entry.principal.readsInsights)
+                }
+            }
+            if (entry.locked) return@AdaptiveDropdownMenu
+            if (onInsightsChange != null) AdaptiveMenuGroupDivider()
             AdaptiveDropdownMenuItem(
                 text = { Text(stringResource(Res.string.acl_remove_access), color = MaterialTheme.colorScheme.error) },
                 onClick = {
@@ -86,6 +102,32 @@ internal fun RoleMenu(
         }
     }
 }
+
+/** Administrators read every agent's Insights, so theirs is on for good. */
+@Composable
+private fun InsightsMenuItem(principal: Principal, onClick: () -> Unit) {
+    val checked = principal.readsInsights
+    AdaptiveDropdownMenuItem(
+        text = {
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                Text(stringResource(Res.string.acl_insights))
+                if (principal.isAdmin == true) {
+                    Text(stringResource(Res.string.acl_insights_admin), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        trailingIcon = if (checked) {
+            { Icon(Icons.Filled.Check, contentDescription = null) }
+        } else {
+            null
+        },
+        enabled = principal.isAdmin != true,
+        onClick = onClick,
+        modifier = Modifier.semantics { toggleableState = ToggleableState(checked) },
+    )
+}
+
+internal val Principal.readsInsights: Boolean get() = isAdmin == true || viewInsights == true
 
 @Composable
 private fun RoleMenuItem(accessRoleId: String, selected: Boolean?, onClick: () -> Unit) {

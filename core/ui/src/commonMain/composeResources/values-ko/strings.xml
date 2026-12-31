@@ -623,6 +623,8 @@
     <string name="acl_grant_as">%1$s(으)로</string>
     <string name="acl_add">추가</string>
     <string name="acl_remove_access">액세스 권한 삭제</string>
+    <string name="acl_insights">인사이트 보기 가능</string>
+    <string name="acl_insights_admin">관리자는 항상 볼 수 있습니다</string>
     <string name="acl_own_title">내 액세스 권한을 변경할까요?</string>
     <string name="acl_own_role_body">내 역할이 %1$s(으)로 바뀝니다. 되돌리려면 다른 사람이 변경해 주어야 할 수 있습니다.</string>
     <string name="acl_own_role_confirm">역할 변경</string>

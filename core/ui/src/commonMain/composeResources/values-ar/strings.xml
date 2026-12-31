@@ -673,6 +673,8 @@
     <string name="acl_grant_as">بصفة %1$s</string>
     <string name="acl_add">إضافة</string>
     <string name="acl_remove_access">إزالة حق الوصول</string>
+    <string name="acl_insights">يمكنه رؤية الإحصاءات</string>
+    <string name="acl_insights_admin">متاح للمسؤولين دائمًا</string>
     <string name="acl_own_title">تغيير حق وصولك أنت؟</string>
     <string name="acl_own_role_body">سيصبح دورك: %1$s. قد تحتاج إلى شخص آخر لإعادته كما كان.</string>
     <string name="acl_own_role_confirm">تغيير الدور</string>

@@ -629,6 +629,48 @@ class AclControllerTest {
     }
 
     @Test
+    fun `an administrator gives and takes Insights access, and a role change leaves it alone`() = runTest {
+        role.value = agentRole(name = "ADMIN")
+        val agentOwner = owner.copy(accessRoleId = "agent_owner", viewInsights = false)
+        val bea = viewer.copy(accessRoleId = "agent_viewer", viewInsights = true)
+        val admin = viewer.copy(id = "u3", accessRoleId = "agent_viewer", viewInsights = false, isAdmin = true)
+        val sent = mutableListOf<UpdateResourcePermissionsRequest>()
+        coEvery { api.updateResourcePermissions("agent", "a1", capture(sent)) } returns ResourcePermissions()
+        val controller = agent(agentOwner, bea, admin)
+        controller.awaitReady()
+
+        controller.setInsights(admin, true)
+        controller.setInsights(bea, true)
+        settle()
+        assertThat(sent).isEmpty()
+
+        controller.setInsights(agentOwner, true)
+        settle()
+        controller.awaitReady()
+        assertThat(sent.single().updated).containsExactly(agentOwner.copy(viewInsights = true))
+        assertThat(sent.single().public).isNull()
+
+        coEvery { api.getResourcePermissions("agent", "a1") } throws IOException("offline")
+        controller.setRole(bea, "agent_editor")
+        settle()
+        val shown = controller.awaitReady().entries.single { it.principal.id == "u2" }.principal
+        assertThat(sent.last().updated).containsExactly(bea.copy(accessRoleId = "agent_editor", viewInsights = null))
+        assertThat(shown).isEqualTo(bea.copy(accessRoleId = "agent_editor"))
+    }
+
+    @Test
+    fun `nobody but an administrator is told who reads Insights, or can change it`() = runTest {
+        role.value = agentRole()
+        val controller = agent(owner.copy(accessRoleId = "agent_owner"), viewer.copy(accessRoleId = "agent_viewer"))
+        controller.awaitReady()
+
+        controller.setInsights(viewer, true)
+        settle()
+
+        coVerify(exactly = 0) { api.updateResourcePermissions(any(), any(), any()) }
+    }
+
+    @Test
     fun `granting clears the search`() = runTest {
         serve(owner)
         captureUpdates()

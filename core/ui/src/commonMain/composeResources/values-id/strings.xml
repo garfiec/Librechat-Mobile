@@ -616,6 +616,8 @@
     <string name="acl_grant_as">sebagai %1$s</string>
     <string name="acl_add">Tambahkan</string>
     <string name="acl_remove_access">Hapus akses</string>
+    <string name="acl_insights">Dapat melihat statistik</string>
+    <string name="acl_insights_admin">Administrator selalu bisa</string>
     <string name="acl_own_title">Ubah akses Anda sendiri?</string>
     <string name="acl_own_role_body">Peran Anda akan menjadi %1$s. Anda mungkin memerlukan orang lain untuk mengubahnya kembali.</string>
     <string name="acl_own_role_confirm">Ubah peran</string>

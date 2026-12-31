@@ -646,6 +646,8 @@
     <string name="acl_grant_as">jako %1$s</string>
     <string name="acl_add">Přidat</string>
     <string name="acl_remove_access">Odebrat přístup</string>
+    <string name="acl_insights">Může zobrazit statistiky</string>
+    <string name="acl_insights_admin">Správci mohou vždy</string>
     <string name="acl_own_title">Změnit vlastní přístup?</string>
     <string name="acl_own_role_body">Vaše nová role: %1$s. Původní roli vám možná bude muset vrátit někdo jiný.</string>
     <string name="acl_own_role_confirm">Změnit roli</string>

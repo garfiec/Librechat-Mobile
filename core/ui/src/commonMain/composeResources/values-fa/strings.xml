@@ -626,6 +626,8 @@
     <string name="acl_grant_as">به‌عنوان %1$s</string>
     <string name="acl_add">افزودن</string>
     <string name="acl_remove_access">حذف دسترسی</string>
+    <string name="acl_insights">می‌تواند آمار را ببیند</string>
+    <string name="acl_insights_admin">مدیران همیشه می‌توانند</string>
     <string name="acl_own_title">دسترسی خودتان تغییر کند؟</string>
     <string name="acl_own_role_body">نقش شما %1$s خواهد شد. شاید برای برگرداندن آن به شخص دیگری نیاز داشته باشید.</string>
     <string name="acl_own_role_confirm">تغییر نقش</string>

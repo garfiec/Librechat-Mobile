@@ -616,6 +616,8 @@
     <string name="acl_grant_as">làm %1$s</string>
     <string name="acl_add">Thêm</string>
     <string name="acl_remove_access">Gỡ quyền truy cập</string>
+    <string name="acl_insights">Có thể xem thống kê</string>
+    <string name="acl_insights_admin">Quản trị viên luôn xem được</string>
     <string name="acl_own_title">Thay đổi quyền truy cập của chính bạn?</string>
     <string name="acl_own_role_body">Vai trò của bạn sẽ là %1$s. Bạn có thể cần người khác đổi lại.</string>
     <string name="acl_own_role_confirm">Đổi vai trò</string>
