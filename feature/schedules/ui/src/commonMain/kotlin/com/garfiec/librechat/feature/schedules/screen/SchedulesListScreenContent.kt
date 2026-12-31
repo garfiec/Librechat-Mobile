@@ -77,6 +77,7 @@ import com.garfiec.librechat.feature.schedules.resources.automations_empty_body
 import com.garfiec.librechat.feature.schedules.resources.automations_empty_title
 import com.garfiec.librechat.feature.schedules.resources.automations_new
 import com.garfiec.librechat.feature.schedules.resources.automations_none_match
+import com.garfiec.librechat.feature.schedules.resources.event_connections
 import com.garfiec.librechat.feature.schedules.resources.event_for_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
@@ -120,6 +121,7 @@ class SchedulesListActions(
     val onOpenConsent: (Schedule) -> Unit = {},
     val consent: RunGrantActions = RunGrantActions(),
     val onOpenRuns: () -> Unit = {},
+    val onOpenConnections: () -> Unit = {},
     /** A new chat with the agent, to reconnect an MCP server a run went without. */
     val onOpenAgent: (agentId: String) -> Unit = {},
     val signIn: ScheduleSignInActions = ScheduleSignInActions(),
@@ -174,17 +176,27 @@ fun SchedulesListScreenContent(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
                     title = BarTitle(stringResource(if (events.usable) Res.string.automations else Res.string.schedules)),
-                    actions = if (events.usable || (uiState.runHistory && !uiState.isDisabledOnServer)) {
-                        listOf(
-                            BarAction.Icon(
-                                id = "activity",
-                                icon = BarIcons.History,
-                                label = stringResource(Res.string.schedule_runs_open),
-                                onClick = actions.onOpenRuns,
-                            ),
-                        )
-                    } else {
-                        emptyList()
+                    actions = buildList {
+                        if (events.usable && events.setupAccess.canList && agent == null) {
+                            add(
+                                BarAction.Icon(
+                                    id = "connections",
+                                    icon = BarIcons.Link,
+                                    label = stringResource(Res.string.event_connections),
+                                    onClick = actions.onOpenConnections,
+                                ),
+                            )
+                        }
+                        if (events.usable || (uiState.runHistory && !uiState.isDisabledOnServer)) {
+                            add(
+                                BarAction.Icon(
+                                    id = "activity",
+                                    icon = BarIcons.History,
+                                    label = stringResource(Res.string.schedule_runs_open),
+                                    onClick = actions.onOpenRuns,
+                                ),
+                            )
+                        }
                     },
                 ),
             )
@@ -275,6 +287,14 @@ fun SchedulesListScreenContent(
             onEvent = { provider ->
                 choosesNew = false
                 eventActions.onCreate(provider)
+            },
+            onConnect = if (events.setupAccess.manage) {
+                {
+                    choosesNew = false
+                    actions.onOpenConnections()
+                }
+            } else {
+                null
             },
             onDismiss = { choosesNew = false },
         )

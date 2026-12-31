@@ -51,11 +51,11 @@ import com.garfiec.librechat.feature.schedules.resources.event_outcome_skipped
 import com.garfiec.librechat.feature.schedules.resources.event_outcome_unconfirmed
 import com.garfiec.librechat.feature.schedules.resources.event_paused_failures
 import com.garfiec.librechat.feature.schedules.resources.event_provider_webhook
-import com.garfiec.librechat.feature.schedules.resources.event_reason_access
 import com.garfiec.librechat.feature.schedules.resources.event_reason_approval_expired
 import com.garfiec.librechat.feature.schedules.resources.event_reason_changed
 import com.garfiec.librechat.feature.schedules.resources.event_reason_connection
 import com.garfiec.librechat.feature.schedules.resources.event_reason_error_response
+import com.garfiec.librechat.feature.schedules.resources.event_reason_no_access
 import com.garfiec.librechat.feature.schedules.resources.event_reason_project
 import com.garfiec.librechat.feature.schedules.resources.event_reason_step_limit
 import com.garfiec.librechat.feature.schedules.resources.event_reason_stopped
@@ -107,9 +107,9 @@ import com.garfiec.librechat.feature.schedules.resources.event_type_review_comme
 import com.garfiec.librechat.feature.schedules.resources.event_type_session_created
 import com.garfiec.librechat.feature.schedules.resources.event_type_session_prompted
 import com.garfiec.librechat.feature.schedules.resources.event_type_webhook
-import com.garfiec.librechat.feature.schedules.resources.event_withheld_access
 import com.garfiec.librechat.feature.schedules.resources.event_withheld_changed
-import com.garfiec.librechat.feature.schedules.resources.event_withheld_missing
+import com.garfiec.librechat.feature.schedules.resources.event_withheld_no_access
+import com.garfiec.librechat.feature.schedules.resources.event_withheld_not_allowed
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_status_unknown
 import com.garfiec.librechat.feature.schedules.resources.schedule_tool_access
 import com.garfiec.librechat.feature.schedules.resources.schedule_turn_on
@@ -251,17 +251,17 @@ internal fun eventRunReason(run: EventRun): StringResource? = when (run.reason) 
     "binding_mismatch" -> Res.string.event_reason_changed
     "project_unavailable" -> Res.string.event_reason_project
     "provider_missing" -> Res.string.event_reason_connection
-    "rbac_denied" -> Res.string.event_reason_access
+    "rbac_denied" -> Res.string.event_reason_no_access
     "dependency_unavailable" -> Res.string.event_reason_unavailable
     "approval_expired" -> Res.string.event_reason_approval_expired
     "stopped" -> Res.string.event_reason_stopped
     "step_limit" -> Res.string.event_reason_step_limit
     "error_response" -> Res.string.event_reason_error_response
     else -> when (run.withheld) {
-        "consent_missing", "consent_revoked" -> Res.string.event_withheld_missing
+        "consent_missing", "consent_revoked" -> Res.string.event_withheld_not_allowed
         "consent_expired" -> Res.string.event_tools_expired
         "binding_mismatch" -> Res.string.event_withheld_changed
-        "rbac_denied" -> Res.string.event_withheld_access
+        "rbac_denied" -> Res.string.event_withheld_no_access
         else -> null
     }
 }

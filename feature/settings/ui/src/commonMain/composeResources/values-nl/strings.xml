@@ -1172,4 +1172,7 @@
     <string name="code_environment_use_pairing_code">Gebruik in plaats daarvan een koppelcode</string>
     <string name="code_setup_only_plane">Deze computer wordt toegevoegd onder %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Clientcertificaat</string>
+    <string name="settings_event_connections">Gebeurtenisverbindingen</string>
+    <string name="settings_event_connections_body">Accounts en diensten die je agents kunnen starten</string>
+    <string name="pr_account_disconnect_events">Gebeurtenistriggers die via dit account luisteren, stoppen.</string>
 </resources>

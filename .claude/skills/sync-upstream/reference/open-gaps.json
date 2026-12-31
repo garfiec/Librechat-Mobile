@@ -1,12 +1,5 @@
 [
   {
-    "id": "automations",
-    "title": "Automations: the panel, event page, activity and editor for agent events (client/src/components/Automations, SidePanel/Agents/Automations.tsx, /api/agents/events)",
-    "since": "0688779b",
-    "why": "Folded into a \"web-only surfaces\" finding and never built. The app only has the event watches in a chat.",
-    "decidedBy": null
-  },
-  {
     "id": "channel-links",
     "title": "Linking a Discord or other channel account to the user (com_ui_channel_links_* strings, /api/channels/links)",
     "since": "0688779b",

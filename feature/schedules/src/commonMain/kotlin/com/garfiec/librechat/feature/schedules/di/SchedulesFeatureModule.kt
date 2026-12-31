@@ -2,6 +2,8 @@ package com.garfiec.librechat.feature.schedules.di
 
 import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsViewModel
+import com.garfiec.librechat.feature.schedules.viewmodel.EventConnectionsViewModel
+import com.garfiec.librechat.feature.schedules.viewmodel.EventDeadLettersViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorOpening
 import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorViewModel
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunReviewViewModel
@@ -17,6 +19,8 @@ import org.koin.dsl.module
 val schedulesFeatureModule = module {
     viewModelOf(::SchedulesListViewModel)
     viewModelOf(::ScheduleSignInViewModel)
+    viewModelOf(::EventConnectionsViewModel)
+    viewModelOf(::EventDeadLettersViewModel)
 
     // The editor's scheduleId arrives via parametersOf from the nav layer, so the lambda form is
     // required — viewModelOf cannot read parametersOf.
@@ -41,7 +45,9 @@ val schedulesFeatureModule = module {
             agentRepository = get(),
             configRepository = get(),
             roleRepository = get(),
+            setupRepository = get(),
             subject = params.getOrNull() ?: ActivitySubject(),
+            startsWithEveryone = params.getOrNull() ?: false,
         )
     }
     viewModel { params ->
@@ -51,6 +57,7 @@ val schedulesFeatureModule = module {
             projectRepository = get(),
             configRepository = get(),
             roleRepository = get(),
+            setupRepository = get(),
             automationId = params.getOrNull(),
         )
     }

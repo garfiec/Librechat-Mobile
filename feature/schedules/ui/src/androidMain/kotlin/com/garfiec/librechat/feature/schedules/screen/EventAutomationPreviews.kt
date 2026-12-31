@@ -79,7 +79,14 @@ private fun EventDeliveryGlassPreview() = EventDeliveryHost(UiStyle.LIQUID_GLASS
 @PreviewNarrowScreens
 @Composable
 private fun NewAutomationPreview() = LibreChatTheme(darkTheme = true) {
-    NewAutomationSheet(listOf(github), NewScheduleChoice(limit = null), onSchedule = {}, onEvent = {}, onDismiss = {})
+    NewAutomationSheet(
+        connections = listOf(github),
+        schedule = NewScheduleChoice(limit = null),
+        onSchedule = {},
+        onEvent = {},
+        onConnect = null,
+        onDismiss = {},
+    )
 }
 
 @PreviewNarrowScreens

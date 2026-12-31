@@ -1238,4 +1238,7 @@
     <string name="code_environment_use_pairing_code">改用配对码</string>
     <string name="code_setup_only_plane">这台计算机将添加到 %1$s。</string>
     <string name="server_certificates_with_client_cert">%1$s · 客户端证书</string>
+    <string name="settings_event_connections">事件连接</string>
+    <string name="settings_event_connections_body">可以启动你的智能体的账号和服务</string>
+    <string name="pr_account_disconnect_events">通过此账号监听的事件触发器会停止。</string>
 </resources>

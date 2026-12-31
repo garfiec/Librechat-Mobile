@@ -50,6 +50,7 @@ import com.garfiec.librechat.feature.settings.resources.integration_use_pulls
 import com.garfiec.librechat.feature.settings.resources.pr_account_disconnect
 import com.garfiec.librechat.feature.settings.resources.pr_account_disconnect_description
 import com.garfiec.librechat.feature.settings.resources.pr_account_disconnect_error
+import com.garfiec.librechat.feature.settings.resources.pr_account_disconnect_events
 import com.garfiec.librechat.feature.settings.resources.pr_account_disconnect_title
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountRow
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountState
@@ -156,6 +157,8 @@ internal fun IntegrationDisconnectDialog(
     row: IntegrationAccountRow,
     disconnecting: Boolean,
     failed: Boolean,
+    /** Removing the account takes down the event connections that run on it. */
+    stopsEvents: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -165,6 +168,7 @@ internal fun IntegrationDisconnectDialog(
         text = {
             Column {
                 Text(stringResource(Res.string.pr_account_disconnect_description))
+                if (stopsEvents) Text(stringResource(Res.string.pr_account_disconnect_events), Modifier.padding(top = 8.dp))
                 if (failed) {
                     Spacer(Modifier.height(8.dp))
                     Text(

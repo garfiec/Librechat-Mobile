@@ -57,6 +57,7 @@ import com.garfiec.librechat.feature.schedules.resources.event_merge_continue
 import com.garfiec.librechat.feature.schedules.resources.event_merge_mine
 import com.garfiec.librechat.feature.schedules.resources.event_merge_theirs
 import com.garfiec.librechat.feature.schedules.resources.event_merge_title
+import com.garfiec.librechat.feature.schedules.resources.event_new_connect
 import com.garfiec.librechat.feature.schedules.resources.event_new_github_body
 import com.garfiec.librechat.feature.schedules.resources.event_new_linear_body
 import com.garfiec.librechat.feature.schedules.resources.event_new_unavailable
@@ -82,6 +83,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Picks what starts a new automation. A source nobody shared with this user stays listed, saying so.
  * [connections] is null while unread, and [schedule] null for a role that can't create schedules.
+ * [onConnect] opens the connections, for whoever manages events.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +92,7 @@ internal fun NewAutomationSheet(
     schedule: NewScheduleChoice?,
     onSchedule: () -> Unit,
     onEvent: (provider: String) -> Unit,
+    onConnect: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
@@ -118,9 +121,15 @@ internal fun NewAutomationSheet(
                 ChoiceRow(
                     icon = eventIcon("$provider."),
                     title = eventProviderName(provider),
-                    body = stringResource(if (offered) body else Res.string.event_new_unavailable),
-                    enabled = offered,
-                    onClick = { onEvent(provider) },
+                    body = stringResource(
+                        when {
+                            offered -> body
+                            onConnect != null -> Res.string.event_new_connect
+                            else -> Res.string.event_new_unavailable
+                        },
+                    ),
+                    enabled = offered || onConnect != null,
+                    onClick = { if (offered) onEvent(provider) else onConnect?.invoke() },
                 )
             }
         }

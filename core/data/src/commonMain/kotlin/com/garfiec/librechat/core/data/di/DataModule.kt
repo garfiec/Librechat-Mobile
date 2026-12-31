@@ -82,6 +82,7 @@ import com.garfiec.librechat.core.data.repository.DraftRepositoryImpl
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepositoryImpl
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepositoryImpl
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
@@ -815,6 +816,7 @@ val dataModule = module {
     single<PullRequestRepository> { PullRequestRepositoryImpl(api = get(), activeAccountProvider = get()) }
     single<EventWatchRepository> { EventWatchRepositoryImpl(api = get(), activeAccountProvider = get()) }
     singleOf(::EventAutomationRepository)
+    singleOf(::EventSetupRepository)
     single<FileExclusionRepository> { FileExclusionRepositoryImpl(api = get()) }
     singleOf(::PullRequestConnectionRepository)
     singleOf(::IntegrationsRepository)

@@ -101,6 +101,16 @@ class AclPolicy(
             coOwned = true,
             choosesPublicRole = true,
         )
+
+        /** What event automations listen to. Its controller takes a `sharesPublicly` of its own. */
+        val EventConnection = AclPolicy(
+            resourceType = ResourceType.EVENT_CONNECTION,
+            permissionType = PermissionType.AGENT_EVENTS,
+            ownerRoleId = "${ResourceType.EVENT_CONNECTION}_owner",
+            defaultRoleId = "${ResourceType.EVENT_CONNECTION}_viewer",
+            coOwned = true,
+            choosesPublicRole = true,
+        )
     }
 }
 
@@ -127,6 +137,8 @@ class AclController(
     private val permissionsRepository: PermissionsRepository,
     private val roleRepository: RoleRepository,
     private val scope: CoroutineScope,
+    /** Who may share with everyone, for a type whose server goes by a system grant, not the role's SHARE_PUBLIC. */
+    private val sharesPublicly: StateFlow<Boolean>? = null,
 ) {
     private val phase = MutableStateFlow<Phase>(Phase.Closed)
     private val search = MutableStateFlow(AclSearch())
@@ -136,7 +148,12 @@ class AclController(
     private var resourceId: String? = null
     private var searchJob: Job? = null
 
-    val state: StateFlow<AclState> = combine(phase, search, roleRepository.userPermissions) { phase, search, role ->
+    val state: StateFlow<AclState> = combine(
+        phase,
+        search,
+        roleRepository.userPermissions,
+        sharesPublicly ?: MutableStateFlow(false),
+    ) { phase, search, role, _ ->
         render(phase, search, gates(role))
     }.stateIn(scope, SharingStarted.Eagerly, AclState.Closed)
 
@@ -361,7 +378,8 @@ class AclController(
     private fun currentGates(): Gates = gates(roleRepository.userPermissions.value)
 
     private fun gates(role: UserRolePermissions?) = Gates(
-        canSharePublic = role.hasAccessStrictOrDenied(policy.permissionType, Permission.SHARE_PUBLIC),
+        canSharePublic = sharesPublicly?.value
+            ?: role.hasAccessStrictOrDenied(policy.permissionType, Permission.SHARE_PUBLIC),
         canSearch = role.canSearchPeople(),
         scopes = role.shareScopes(policy.permissionType),
     )

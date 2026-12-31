@@ -27,6 +27,7 @@ import com.garfiec.librechat.core.data.repository.CodeEnvironmentRepository
 import com.garfiec.librechat.core.data.repository.CodeMachinesRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.ConversationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileRepository
 import com.garfiec.librechat.core.data.repository.InsightsRepository
@@ -73,6 +74,7 @@ class SettingsModuleVerificationTest {
                 InsightsRepository::class,
                 ArtifactDraftRepository::class,
                 IntegrationsRepository::class,
+                EventSetupRepository::class,
                 BackgroundSignInRepository::class,
                 Context::class,
                 Application::class,

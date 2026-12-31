@@ -1155,4 +1155,7 @@
     <string name="code_environment_use_pairing_code">Dùng mã ghép nối</string>
     <string name="code_setup_only_plane">Máy tính này sẽ được thêm vào %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Chứng chỉ máy khách</string>
+    <string name="settings_event_connections">Kết nối sự kiện</string>
+    <string name="settings_event_connections_body">Tài khoản và dịch vụ có thể khởi động các tác nhân của bạn</string>
+    <string name="pr_account_disconnect_events">Các trình kích hoạt sự kiện lắng nghe qua tài khoản này sẽ dừng.</string>
 </resources>

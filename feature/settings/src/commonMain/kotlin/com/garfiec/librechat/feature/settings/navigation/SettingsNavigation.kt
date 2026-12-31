@@ -52,6 +52,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     onSignInAgain: () -> Unit,
     onNavigateToArchive: () -> Unit = {},
     onOpenInsights: () -> Unit = {},
+    onOpenEventConnections: () -> Unit = {},
     /** Opens a conversation in the chat: a Shared chats card's "Open chat". */
     onOpenConversation: (conversationId: String) -> Unit = {},
     /** Back to the chat that opened Provider Keys, with the save's or revoke's confirmation. */
@@ -69,6 +70,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
                 onLogout = onLogout,
                 onSignInAgain = onSignInAgain,
                 onNavigateToArchive = onNavigateToArchive,
+                onOpenEventConnections = onOpenEventConnections,
                 onOpenAdvancedSettings = { onSelectPage(AdvancedSettings(it)) },
                 contentPadding = contentPadding,
                 snackbarHostState = snackbarHostState,
@@ -81,6 +83,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
         onLogout = onLogout,
         onSignInAgain = onSignInAgain,
         onNavigateToArchive = onNavigateToArchive,
+        onOpenEventConnections = onOpenEventConnections,
     )
     entry<SharedLinks> {
         SharedLinksScreen(onNavigateBack = onBack, onOpenConversation = onOpenConversation)

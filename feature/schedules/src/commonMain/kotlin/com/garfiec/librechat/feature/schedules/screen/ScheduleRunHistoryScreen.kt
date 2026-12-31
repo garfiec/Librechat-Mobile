@@ -23,7 +23,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * Activity of everything, or of one [subject]. [reloads] fires when a link opens this
+ * Activity of everything, or of one [subject]; [everyone] opens it on everyone's, for a manager of events. [reloads] fires when a link opens this
  * screen while it is already on top.
  */
 @Composable
@@ -33,8 +33,9 @@ fun ScheduleRunHistoryScreen(
     onOpenConversation: (String) -> Unit,
     onReview: (ScheduleRunRow) -> Unit,
     modifier: Modifier = Modifier,
+    everyone: Boolean = false,
     reloads: Flow<Unit> = emptyFlow(),
-    viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(subject) },
+    viewModel: ScheduleRunsViewModel = koinViewModel { parametersOf(subject, everyone) },
     foregroundSignal: ForegroundSignal = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -58,6 +59,7 @@ fun ScheduleRunHistoryScreen(
             onReview = onReview,
             onOpenLink = links::open,
             onResultFilterChange = viewModel::setResultFilter,
+            onScopeChange = viewModel::setEveryone,
         ),
         modifier = modifier,
     )

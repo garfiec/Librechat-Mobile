@@ -1257,4 +1257,7 @@
     <string name="code_environment_use_pairing_code">Usar un código de emparejamiento</string>
     <string name="code_setup_only_plane">Este ordenador se añadirá en %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Certificado de cliente</string>
+    <string name="settings_event_connections">Conexiones de eventos</string>
+    <string name="settings_event_connections_body">Cuentas y servicios que pueden iniciar tus agentes</string>
+    <string name="pr_account_disconnect_events">Los activadores por eventos que escuchan a través de esta cuenta se detienen.</string>
 </resources>

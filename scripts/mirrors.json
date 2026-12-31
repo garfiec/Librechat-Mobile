@@ -9185,6 +9185,76 @@
       },
       "why": "How many more workspaces on one machine a new chat may work in.",
       "failure_mode": "The picker takes more than the server does, and the save is refused."
+    },
+    {
+      "id": "event-setup-errors",
+      "upstream": {
+        "file": "client/src/components/Events/errors.ts",
+        "symbol": "labels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSetup.kt",
+        "symbol": "EventSetupErrorCode"
+      },
+      "why": "The refusal codes of the event connection routes that have words of their own.",
+      "failure_mode": "A refused connection, webhook source or failed delivery says only that it did not work."
+    },
+    {
+      "id": "event-hook-errors",
+      "upstream": {
+        "file": "client/src/components/Events/Tokens.tsx",
+        "symbol": "hookErrors",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventSetupLabels.kt",
+        "symbol": "hookErrorLabel"
+      },
+      "why": "Why a webhook of a personal GitHub connection failed.",
+      "failure_mode": "A new reason reads as GitHub being out of reach."
+    },
+    {
+      "id": "event-hook-needs",
+      "upstream": {
+        "file": "client/src/components/Events/needs.ts",
+        "symbol": "needLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventEditorLabels.kt",
+        "symbol": "eventNeedLabel"
+      },
+      "why": "What a GitHub token lacks to manage a webhook.",
+      "failure_mode": "A new permission is named by its raw id."
+    },
+    {
+      "id": "event-token-length",
+      "upstream": {
+        "file": "packages/data-provider/src/types/connections.ts",
+        "symbol": "CONNECTION_TOKEN_MAX_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSetup.kt",
+        "symbol": "AddEventTokenRequest.TOKEN_MAX"
+      },
+      "why": "The longest GitHub token the server takes.",
+      "failure_mode": "A longer token is cut and refused."
+    },
+    {
+      "id": "event-connection-name-length",
+      "upstream": {
+        "file": "packages/data-provider/src/types/connections.ts",
+        "symbol": "CONNECTION_NAME_MAX_LENGTH",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSetup.kt",
+        "symbol": "EventSource.NAME_MAX"
+      },
+      "why": "The longest name of a connection or webhook source.",
+      "failure_mode": "A name the server takes is cut, or a longer one is refused."
     }
   ]
 }

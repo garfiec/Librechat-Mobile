@@ -429,11 +429,14 @@ object EventErrorCode {
     const val PROJECT_SELECTION_UNAVAILABLE = "project_selection_unavailable"
 }
 
+/** The server runs agent events and can put their runs on record. */
+fun StartupConfig?.runsAgentEvents(): Boolean = this?.agentEventsEnabled == true && automationsUnavailable == null
+
 /**
  * Whether event automations show in the app: the server runs them, the role may use them (strict: an
  * older server's role has no such permission), and the server isn't a clustered worker, which answers
  * every events route 501.
  */
 fun StartupConfig?.offersEventAutomations(role: UserRolePermissions?): Boolean =
-    this?.agentEventsEnabled == true && automationsUnavailable == null &&
+    runsAgentEvents() &&
         role.hasAccessStrictOrDenied(PermissionType.AGENT_EVENTS, Permission.USE)

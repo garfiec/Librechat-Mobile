@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.Agent
@@ -16,6 +17,7 @@ import com.garfiec.librechat.core.model.events.EventActivity
 import com.garfiec.librechat.core.model.events.EventActivityPage
 import com.garfiec.librechat.core.model.events.EventOutcome
 import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventSetupAccess
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.Schedule
 import com.garfiec.librechat.core.model.schedule.ScheduleCadence
@@ -51,6 +53,7 @@ class ScheduleRunsViewModelTest {
     private val eventRepository = mockk<EventAutomationRepository>()
     private val agentRepository = mockk<AgentRepository>()
     private val roleRepository = mockk<RoleRepository>()
+    private val setupRepository = mockk<EventSetupRepository>()
     private val schedulesOn = StartupConfig(interfaceConfig = InterfaceConfig(schedules = JsonPrimitive(true)))
     private val config = MutableStateFlow<StartupConfig?>(schedulesOn)
     private val role = MutableStateFlow<UserRolePermissions?>(null)
@@ -77,13 +80,15 @@ class ScheduleRunsViewModelTest {
 
     private fun at(hour: Int) = "2026-12-10T${hour.toString().padStart(2, '0')}:00:00.000Z"
 
-    private fun viewModel(subject: ActivitySubject = ActivitySubject()) = ScheduleRunsViewModel(
+    private fun viewModel(subject: ActivitySubject = ActivitySubject(), everyone: Boolean = false) = ScheduleRunsViewModel(
         scheduleRepository,
         eventRepository,
         agentRepository,
         configRepository,
         roleRepository,
+        setupRepository,
         subject,
+        everyone,
     )
 
     private fun offerEvents(schedules: Boolean = true) {
@@ -98,6 +103,7 @@ class ScheduleRunsViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { configRepository.startupConfig } returns config
+        coEvery { setupRepository.access() } returns Result.Success(EventSetupAccess(use = true))
         every { roleRepository.userPermissions } returns role
         coEvery { agentRepository.getAgents(any()) } returns Result.Success(listOf(Agent(id = "a1", name = "Triage")))
         every { configRepository.detectedBackend } returns detected
@@ -340,5 +346,56 @@ class ScheduleRunsViewModelTest {
 
         vm.refresh(isUserInitiated = true)
         assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("event:e1", "event:e4").inOrder()
+    }
+
+    @Test
+    fun a_manager_switches_to_what_events_did_for_everyone_and_back() = runTest(dispatcher) {
+        offerEvents()
+        coEvery { setupRepository.access() } returns Result.Success(EventSetupAccess(read = true, manage = true, use = true))
+        coEvery { scheduleRepository.listRunHistory(any(), any()) } returns Result.Success(ScheduleRunHistory(listOf(runAt("r1", 9))))
+        coEvery { eventRepository.activity(null, null) } returns Result.Success(EventActivityPage(listOf(event("mine", hour = 8))))
+        coEvery { setupRepository.everyonesActivity(null) } returns
+            Result.Success(EventActivityPage(listOf(event("theirs", hour = 7)), next = "p2"))
+        coEvery { setupRepository.everyonesActivity("p2") } returns
+            Result.Success(EventActivityPage(listOf(event("older", hour = 6))))
+        val vm = viewModel()
+        assertThat(vm.uiState.value.canSwitchScope).isTrue()
+
+        vm.setEveryone(true)
+        vm.loadMore()
+        assertThat(vm.uiState.value.everyone).isTrue()
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("event:theirs", "event:older").inOrder()
+
+        vm.setEveryone(false)
+        assertThat(vm.uiState.value.rows.map { it.id }).containsExactly("r1", "event:mine").inOrder()
+    }
+
+    @Test
+    fun only_a_manager_sees_everyones_activity() = runTest(dispatcher) {
+        offerEvents()
+        coEvery { scheduleRepository.listRunHistory(any(), any()) } returns Result.Success(ScheduleRunHistory(listOf(runAt("r1", 9))))
+        coEvery { eventRepository.activity(null, null) } returns Result.Success(EventActivityPage())
+
+        val state = viewModel(everyone = true).uiState.value
+
+        assertThat(state.everyone).isFalse()
+        assertThat(state.canSwitchScope).isFalse()
+        assertThat(state.rows.map { it.id }).containsExactly("r1")
+        coVerify(exactly = 0) { setupRepository.everyonesActivity(any()) }
+    }
+
+    @Test
+    fun a_manager_without_automations_of_their_own_sees_only_everyones() = runTest(dispatcher) {
+        config.value = schedulesOn.copy(agentEventsEnabled = true)
+        role.value = UserRolePermissions("user", permissions = mapOf("SCHEDULES" to mapOf("USE" to false)))
+        coEvery { setupRepository.access() } returns Result.Success(EventSetupAccess(manage = true))
+        coEvery { setupRepository.everyonesActivity(null) } returns
+            Result.Success(EventActivityPage(listOf(event("theirs", hour = 7))))
+
+        val state = viewModel().uiState.value
+
+        assertThat(state.everyone).isTrue()
+        assertThat(state.canSwitchScope).isFalse()
+        assertThat(state.rows).hasSize(1)
     }
 }

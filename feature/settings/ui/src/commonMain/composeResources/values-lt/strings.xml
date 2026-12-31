@@ -1189,4 +1189,7 @@
     <string name="code_environment_use_pairing_code">Vietoj to naudoti susiejimo kodą</string>
     <string name="code_setup_only_plane">Šis kompiuteris bus pridėtas prie: %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Kliento sertifikatas</string>
+    <string name="settings_event_connections">Įvykių ryšiai</string>
+    <string name="settings_event_connections_body">Paskyros ir paslaugos, kurios gali paleisti jūsų agentus</string>
+    <string name="pr_account_disconnect_events">Įvykių paleidikliai, kurie klauso per šią paskyrą, nustos veikti.</string>
 </resources>

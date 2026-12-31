@@ -1155,4 +1155,7 @@
     <string name="code_environment_use_pairing_code">改用配對碼</string>
     <string name="code_setup_only_plane">這台電腦將新增到 %1$s。</string>
     <string name="server_certificates_with_client_cert">%1$s · 用戶端憑證</string>
+    <string name="settings_event_connections">事件連線</string>
+    <string name="settings_event_connections_body">可以啟動你的代理的帳號和服務</string>
+    <string name="pr_account_disconnect_events">透過此帳號監聽的事件觸發器會停止。</string>
 </resources>
