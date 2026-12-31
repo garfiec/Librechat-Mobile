@@ -21,6 +21,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
+import com.garfiec.librechat.feature.chat.components.web.skipDrawWhenClippedOut
 
 /**
  * Escapes a LaTeX string for safe embedding inside a JavaScript string literal.
@@ -159,6 +160,7 @@ private fun KatexLatexBlock(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
+                skipDrawWhenClippedOut()
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
                 settings.allowFileAccess = false
@@ -225,6 +227,7 @@ private fun KatexLatexInline(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
+                skipDrawWhenClippedOut()
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
                 settings.allowFileAccess = false

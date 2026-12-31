@@ -16,6 +16,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.feature.chat.components.web.configureLazyListWebView
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
+import com.garfiec.librechat.feature.chat.components.web.skipDrawWhenClippedOut
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -31,6 +32,7 @@ internal actual fun LegacyUiResourceWebView(page: LegacyUiPage, host: LegacyUiFr
                 // In the thread's lazy list: see configureLazyListWebView. The full view draws in
                 // hardware: a screen-sized software layer squashes the page.
                 if (fullView) setLayerType(View.LAYER_TYPE_NONE, null) else configureLazyListWebView(this)
+                skipDrawWhenClippedOut()
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = false

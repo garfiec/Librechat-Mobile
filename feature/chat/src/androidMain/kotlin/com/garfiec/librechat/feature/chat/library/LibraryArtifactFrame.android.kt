@@ -21,6 +21,7 @@ import androidx.webkit.WebViewFeature
 import co.touchlab.kermit.Logger
 import com.garfiec.librechat.feature.chat.components.mcpapp.RelayBridge
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
+import com.garfiec.librechat.feature.chat.components.web.skipDrawWhenClippedOut
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -36,6 +37,7 @@ internal actual fun LibraryArtifactFrame(
             WebView(context).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setLayerType(View.LAYER_TYPE_NONE, null)
+                skipDrawWhenClippedOut()
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = false

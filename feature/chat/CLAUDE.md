@@ -921,6 +921,9 @@ never contain React** (hooks break).
 - Known gap: HTML artifacts that load `cdnjs.cloudflare.com` render without it; closing that needs
   opt-in remote-code consent, not a CSP edit.
 
+**Android:** a hardware WebView placed straight in an `AndroidView` calls `skipDrawWhenClippedOut()`,
+or glass bars and sheets over it can crash RenderThread.
+
 ### Office previews: we rewrite the server's document (deliberate divergence from web)
 `localizeOfficePreviewHtml` (`artifact/OfficePreviewLocalizer.kt`) points the server's exact CDN URLs
 in `VENDORED_OFFICE_RENDERERS` at bundled copies, strips every other remote resource and replaces the

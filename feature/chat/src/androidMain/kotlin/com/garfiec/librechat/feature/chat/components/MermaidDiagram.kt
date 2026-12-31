@@ -59,6 +59,7 @@ import com.garfiec.librechat.core.ui.theme.chatColors
 import com.garfiec.librechat.core.ui.theme.themeShapes
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
 import com.garfiec.librechat.feature.chat.components.web.safelyDestroyWebView
+import com.garfiec.librechat.feature.chat.components.web.skipDrawWhenClippedOut
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -234,6 +235,7 @@ private fun MermaidWebView(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
+                skipDrawWhenClippedOut()
                 setBackgroundColor(bgColor)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = false
