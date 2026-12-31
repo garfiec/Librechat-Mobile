@@ -11,6 +11,7 @@ import com.garfiec.librechat.core.ui.components.topbar.LocalNativeOverlayGate
 import com.garfiec.librechat.feature.chat.components.BookmarkPickerSheetHost
 import com.garfiec.librechat.feature.chat.components.ForkOptionsBottomSheet
 import com.garfiec.librechat.feature.chat.components.ShareLinkSheetHost
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.notice_branch_without_files_done
 import com.garfiec.librechat.feature.chat.resources.notice_branch_without_files_draft
@@ -51,6 +52,11 @@ internal fun ChatScreenOutcomes(
     }
     val covered = LocalNativeOverlayGate.current.suppressed
     LaunchedEffect(viewModel, covered) { viewModel.onCoveredChanged(covered) }
+
+    val artifactHandoff = koinInject<ArtifactViewerHandoff>()
+    LaunchedEffect(uiState.conversationId, artifactHandoff.editedChat) {
+        if (artifactHandoff.takeEdited(uiState.conversationId)) viewModel.onArtifactEdited()
+    }
 
     val noticeHandoff = koinInject<ChatNoticeHandoff>()
     LaunchedEffect(uiState.forkedConversationId) {

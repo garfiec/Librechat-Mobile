@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.EditArtifactRequest
 import com.garfiec.librechat.core.model.request.UpdateMessageRequest
 import com.garfiec.librechat.core.network.di.librechatJson
 import kotlin.test.Test
@@ -47,5 +48,13 @@ class MessageUpdateWireShapeTest {
     fun theBodyIsFlatRatherThanArgWrapped() {
         // The convo mutations wrap in `arg`; the message routes read req.body directly.
         assertEquals(false, encode(UpdateMessageRequest(text = "x", index = 1)).contains("arg"))
+    }
+
+    @Test
+    fun anArtifactEditSendsEveryFieldItsRouteRequires() {
+        assertEquals(
+            """{"index":0,"original":"a","updated":"b","revision":0}""",
+            librechatJson.encodeToString(EditArtifactRequest.serializer(), EditArtifactRequest(0, "a", "b", revision = 0)),
+        )
     }
 }

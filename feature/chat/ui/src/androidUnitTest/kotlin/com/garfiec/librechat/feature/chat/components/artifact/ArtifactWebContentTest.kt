@@ -41,6 +41,18 @@ class ArtifactWebContentTest {
     }
 
     @Test
+    fun `only the viewer's diagram can be saved, and its title is no code`() {
+        fun diagram(inline: Boolean) = MermaidWebContent.buildHtml("graph TD; A-->B", isDarkTheme = false, inline = inline)
+        assertContains(diagram(inline = false), "function saveDiagram(")
+        assertFalse(diagram(inline = true).contains("saveDiagram"))
+        assertContains(diagram(inline = false), "diagramCode.replace(FORMATTING, '')")
+        assertContains(diagram(inline = false), "replace(/&lt;/g, '<')")
+        // A diagram's own `init` settings must not bring back labels that no file can show.
+        assertContains(diagram(inline = false), "secure.concat('htmlLabels')")
+        assertEquals("""saveDiagram("a\"); b\n.png", 'png')""", MermaidWebContent.saveCall(DiagramFormat.PNG, "a\"); b\n"))
+    }
+
+    @Test
     fun `wide content is not cut off`() {
         ownPages().forEach { (name, page) ->
             assertFalse(page.contains("overflow-x: hidden"), "$name clips what is wider than the screen")

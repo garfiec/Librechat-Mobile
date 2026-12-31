@@ -1,5 +1,7 @@
 package com.garfiec.librechat.feature.chat.components.artifact
 
+import kotlinx.serialization.json.JsonPrimitive
+
 /**
  * Builds an HTML page that renders a Mermaid diagram, with theme support. Not inline, the page is one
  * surface the diagram moves on: drag, pinch, and buttons that zoom and fit it back to the screen.
@@ -117,6 +119,80 @@ object MermaidWebContent {
         }
     """.trimIndent()
 
+    /**
+     * `saveDiagram` hands the app the diagram as a file, the way [ARTIFACT_DOWNLOAD_SCRIPT] does. It draws it
+     * anew with its labels as SVG text: the HTML ones on screen show in browsers only, and WebKit lets no
+     * canvas with one be read. `secure` keeps the diagram's own settings from asking for those. The
+     * PNG's limits are the web client's (`client/src/utils/diagram/export.ts`).
+     */
+    private val SAVE_SCRIPT = """
+        var PNG_SCALE = 2, MAX_PNG_SIDE = 16384, MAX_PNG_PIXELS = 16777216;
+        // SVG text would show these tags themselves. Breaks are drawn as such.
+        var FORMATTING = /<\/?(?:b|i|strong|em|u)(?:\s[^<>]*)?\/?>/gi;
+
+        async function drawForFile() {
+            mermaid.initialize(Object.assign({}, settings, {
+                htmlLabels: false,
+                flowchart: { htmlLabels: false },
+                secure: mermaid.mermaidAPI.defaultConfig.secure.concat('htmlLabels')
+            }));
+            var holder = document.createElement('div');
+            holder.innerHTML = (await mermaid.render('mermaid-file', diagramCode.replace(FORMATTING, ''))).svg;
+            // Mermaid escapes a label's text for HTML, which SVG text shows as it is.
+            holder.querySelectorAll('text, tspan').forEach(function(label) {
+                if (label.childElementCount) return;
+                label.textContent = label.textContent.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+            });
+            holder.querySelectorAll('switch > foreignObject').forEach(function(label) { label.remove(); });
+            var file = holder.querySelector('svg');
+            var box = file.viewBox.baseVal;
+            if (!box || !box.width || !box.height) box = { x: 0, y: 0, width: width, height: height };
+            file.setAttribute('viewBox', [box.x, box.y, box.width, box.height].join(' '));
+            file.setAttribute('width', box.width);
+            file.setAttribute('height', box.height);
+            file.removeAttribute('style');
+            var paper = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            ['x', 'y', 'width', 'height'].forEach(function(name) { paper.setAttribute(name, box[name]); });
+            paper.setAttribute('fill', getComputedStyle(document.body).backgroundColor);
+            file.insertBefore(paper, file.firstChild);
+            var address = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(file));
+            return { address: address, width: box.width, height: box.height };
+        }
+        async function paintPng(drawn) {
+            var image = new Image();
+            await new Promise(function(done, failed) { image.onload = done; image.onerror = failed; image.src = drawn.address; });
+            var scale = Math.min(
+                PNG_SCALE,
+                MAX_PNG_SIDE / drawn.width,
+                MAX_PNG_SIDE / drawn.height,
+                Math.sqrt(MAX_PNG_PIXELS / (drawn.width * drawn.height))
+            );
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.floor(drawn.width * scale));
+            canvas.height = Math.max(1, Math.floor(drawn.height * scale));
+            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+            var address = canvas.toDataURL('image/png');
+            if (address.indexOf('data:image/png') !== 0) throw new Error('No picture');
+            return address;
+        }
+        async function saveDiagram(name, format) {
+            var address = '';
+            try {
+                var drawn = await drawForFile();
+                address = format === 'png' ? await paintPng(drawn) : drawn.address;
+            } catch (e) { /* an empty address says that it failed */ }
+            if (window.$ARTIFACT_DOWNLOAD_ANDROID_BRIDGE) {
+                window.$ARTIFACT_DOWNLOAD_ANDROID_BRIDGE.save(name, address);
+            } else {
+                window.webkit.messageHandlers.$ARTIFACT_DOWNLOAD_IOS_HANDLER.postMessage([name, address]);
+            }
+        }
+    """.trimIndent()
+
+    /** What a page that has drawn its diagram is told to run, to save it as a file named after [title]. */
+    fun saveCall(format: DiagramFormat, title: String): String =
+        "saveDiagram(${JsonPrimitive("$title.${format.extension}")}, '${format.extension}')"
+
     @Suppress("LongMethod") // debt: 151 lines
     fun buildHtml(
         mermaidCode: String,
@@ -131,7 +207,7 @@ object MermaidWebContent {
         val bodyPadding = if (inline) "4px" else "16px"
         val controls = if (inline) "" else PAN_ZOOM_CONTROLS
         val surfaceStyle = if (inline) "" else PAN_ZOOM_STYLE
-        val panZoomScript = if (inline) "" else PAN_ZOOM_SCRIPT
+        val panZoomScript = if (inline) "" else PAN_ZOOM_SCRIPT + "\n" + SAVE_SCRIPT
         val escapedCode = mermaidCode
             .replace("\\", "\\\\")
             .replace("`", "\\`")
@@ -244,17 +320,18 @@ object MermaidWebContent {
                 <script src="mermaid/mermaid.min.js"></script>
                 <script>
                     $panZoomScript
-                    mermaid.initialize({
+                    var diagramCode = `$escapedCode`;
+                    var settings = {
                         startOnLoad: false,
                         theme: '$theme',
                         securityLevel: 'loose',
                         flowchart: { htmlLabels: $htmlLabels }
-                    });
+                    };
+                    mermaid.initialize(settings);
 
                     (async function() {
                         try {
-                            var code = `$escapedCode`;
-                            var result = await mermaid.render('mermaid-graph', code);
+                            var result = await mermaid.render('mermaid-graph', diagramCode);
                             document.getElementById('mermaid-container').innerHTML = result.svg;
                             if (window.startPanZoom) startPanZoom();
                             try {
@@ -264,7 +341,7 @@ object MermaidWebContent {
                             } catch (e) { /* swallow; bridge failure must not break visible render */ }
                         } catch (e) {
                             document.getElementById('error-display').style.display = 'block';
-                            document.getElementById('error-display').textContent = 'Mermaid parse error:\n' + e.message + '\n\nRaw code:\n' + `$escapedCode`;
+                            document.getElementById('error-display').textContent = 'Mermaid parse error:\n' + e.message + '\n\nRaw code:\n' + diagramCode;
                         }
                     })();
                 </script>

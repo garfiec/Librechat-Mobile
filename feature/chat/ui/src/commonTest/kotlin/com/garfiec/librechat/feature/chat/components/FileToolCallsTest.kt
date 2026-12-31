@@ -272,4 +272,18 @@ class FileToolCallsTest {
         assertEquals("a\ud83d", unescapeJsonString("a\\ud83d", streaming = false))
         assertEquals("\\q\\uZZZZ", unescapeJsonString("\\q\\uZZZZ"))
     }
+
+    @Test
+    fun a_change_of_a_text_is_the_lines_that_differ_with_their_numbers() {
+        fun rows(before: String, after: String) =
+            lineChange(before, after).lines.map { Triple(it.type, it.text, it.oldLine ?: it.newLine) }
+        assertEquals(
+            listOf(Triple(DiffLine.Type.DEL, "b", 2), Triple(DiffLine.Type.ADD, "B", 2), Triple(DiffLine.Type.ADD, "C", 3)),
+            rows("a\nb\nd", "a\nB\nC\nd"),
+        )
+        assertEquals(listOf(Triple(DiffLine.Type.ADD, "a", 3)), rows("a\na", "a\na\na"))
+        assertEquals(listOf(Triple(DiffLine.Type.DEL, "c", 3)), rows("a\nb\nc", "a\nb"))
+        assertEquals(listOf(Triple(DiffLine.Type.DEL, "a", 1)), rows("a\nb", "b"))
+        assertEquals(emptyList(), rows("a\nb", "a\nb"))
+    }
 }

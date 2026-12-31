@@ -1,6 +1,7 @@
 package com.garfiec.librechat.feature.chat.components.artifact
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
 
@@ -28,3 +29,14 @@ class ArtifactOrigin {
 
 /** Provided with [LocalOpenArtifact]; null where nothing animates from the card. */
 val LocalArtifactOrigin = staticCompositionLocalOf<ArtifactOrigin?> { null }
+
+/** Opens the code of an artifact that has a [Artifact.place] in the editor. Null where nothing can be edited. */
+val LocalEditArtifact = staticCompositionLocalOf<((Artifact, List<Artifact>) -> Unit)?> { null }
+
+/** The places of the artifacts in the message part being drawn. Null where they can't be edited. */
+internal val LocalMessageArtifacts = compositionLocalOf<MessageArtifacts?> { null }
+
+internal enum class ArtifactEditing { OFF, ON, IN_TEMPORARY_CHAT }
+
+/** On where the messages are those of the user's own chat, whose artifacts may be edited. */
+internal val LocalArtifactsEditable = staticCompositionLocalOf { ArtifactEditing.OFF }

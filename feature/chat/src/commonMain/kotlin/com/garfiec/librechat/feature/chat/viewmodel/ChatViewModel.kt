@@ -2084,6 +2084,11 @@ class ChatViewModel(
         }
     }
 
+    /** A temporary chat isn't cached, so it has to be loaded again to show a saved artifact edit. */
+    fun onArtifactEdited() {
+        _uiState.value.conversationId?.let(conversationLoadDelegate::reloadIfTemporary)
+    }
+
     override fun startEditing(messageId: String) {
         // Don't start a tree-message edit while a queued item occupies the composer (it would
         // build its resubmit from the queued item's loaded model/tools).

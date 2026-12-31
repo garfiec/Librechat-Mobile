@@ -38,6 +38,21 @@ internal fun removeArtifactDownloads(controller: WKUserContentController) {
     controller.removeScriptMessageHandlerForName(TAP_HANDLER, contentWorld = WKContentWorld.worldWithName(TAP_WORLD))
 }
 
+/** Tells [onDrawn] when a page [controller] loads has drawn its diagram, through the bridge `MermaidWebContent` looks for. */
+internal fun installDiagramDrawn(controller: WKUserContentController, onDrawn: () -> Unit) {
+    controller.addScriptMessageHandler(ScriptMessages { onDrawn() }, DIAGRAM_HANDLER)
+    controller.addUserScript(
+        WKUserScript(
+            source = "window.MermaidBridge = { onSvg: () => window.webkit.messageHandlers.$DIAGRAM_HANDLER.postMessage(0) };",
+            injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart,
+            forMainFrameOnly = true,
+        ),
+    )
+}
+
+internal fun removeDiagramDrawn(controller: WKUserContentController) =
+    controller.removeScriptMessageHandlerForName(DIAGRAM_HANDLER)
+
 private class ScriptMessages(private val onMessage: (body: Any?) -> Unit) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(
         userContentController: WKUserContentController,
@@ -47,6 +62,7 @@ private class ScriptMessages(private val onMessage: (body: Any?) -> Unit) : NSOb
 
 private const val TAP_WORLD = "switchboard-artifact-taps"
 private const val TAP_HANDLER = "artifactTap"
+private const val DIAGRAM_HANDLER = "diagramDrawn"
 
 /** WebKit marks some clicks a script makes as trusted, so the user must also have just acted. */
 private val TAP_SCRIPT = """

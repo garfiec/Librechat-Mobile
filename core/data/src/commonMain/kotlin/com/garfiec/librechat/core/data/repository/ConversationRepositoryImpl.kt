@@ -57,6 +57,7 @@ class ConversationRepositoryImpl(
     private val conversationDao: ConversationDao,
     private val messageDao: MessageDao,
     private val prefetchWatermarkDao: PrefetchWatermarkDao,
+    private val artifactDrafts: ArtifactDraftRepository,
     private val activeAccountProvider: ActiveAccountProvider,
     private val roster: AccountRoster,
     private val json: Json,
@@ -333,6 +334,8 @@ class ConversationRepositoryImpl(
                 // harmless — the pane navigates away, and it's cleared on the next sync/account wipe.
                 suspendRunCatching { messageDao.deleteAllForConversation(id, accountId) }
                     .onFailure { Logger.w(it) { "Deleted $id but failed to purge its cached messages" } }
+                suspendRunCatching { artifactDrafts.removeChat(accountId, id) }
+                    .onFailure { Logger.w(it) { "Deleted $id but failed to remove its artifact drafts" } }
             } else {
                 Logger.w { "Server-deleted $id but kept local row: no resolved account to scope the delete" }
             }
@@ -418,14 +421,15 @@ class ConversationRepositoryImpl(
             if (trashFiles) _filesTrashed.tryEmit(filesPending)
             shareChanges.bump()
             if (accountId != null) {
-                // The same set AccountDataPurger clears, minus the account-level rows (drafts, tags)
-                // the server call never touched. Messages have no FK to their conversation, so a
+                // The same set AccountDataPurger clears, minus the account-level rows (message and library
+                // drafts, tags) the server call never touched. Messages have no FK to their conversation, so a
                 // conversation-only wipe would strand every cached message (still searchable, still
                 // counted); a watermark outliving its rows reads as "already warm", so the
                 // prefetcher would never re-fetch a conversation restored from an import.
                 searchIndexMaintenance?.purgeAccountMessages(accountId) ?: messageDao.deleteAllForAccount(accountId)
                 prefetchWatermarkDao.deleteAllForAccount(accountId)
                 conversationDao.deleteAllForAccount(accountId)
+                artifactDrafts.removeChat(accountId, conversationId = null)
             }
             refreshTagCountsAfterDelete()
         }

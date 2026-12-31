@@ -40,7 +40,7 @@
     <string name="discard_changes_message">Незбережені зміни буде втрачено.</string>
     <string name="discard_changes_confirm">Відкинути</string>
     <string name="discard_changes_cancel">Скасувати</string>
-    <string name="artifact_edits_lost">Неопубліковані зміни артефактів буде втрачено.</string>
+    <string name="artifact_edits_lost">Незбережені зміни артефактів буде втрачено.</string>
     <string name="context_compact">Стиснути чат</string>
     <string name="context_compacting">Стиснення…</string>
     <string name="context_compact_info">Підсумовує все попереднє в коротшу нотатку, яку модель і далі читає, і звільняє контекст для наступного. Нічого не видаляється.</string>

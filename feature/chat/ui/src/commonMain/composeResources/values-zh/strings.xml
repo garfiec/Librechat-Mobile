@@ -515,7 +515,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">打开 artifact</string>
-    <string name="cd_share_artifact">分享 artifact</string>
     <string name="cd_add_artifact_to_home_screen">添加到主屏幕</string>
     <string name="add_to_home_screen_dialog_title">添加到主屏幕</string>
     <string name="add_to_home_screen_dialog_name_label">名称</string>
@@ -530,8 +529,34 @@
     <string name="cd_previous_version">上一个版本</string>
     <string name="cd_next_version">下一个版本</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">查看源代码</string>
     <string name="artifact_view_preview">查看预览</string>
+    <string name="artifact_editing">正在编辑</string>
+    <string name="artifact_edit_conflict">此 Artifact 已在其他地方更改。你的文本已保留。</string>
+    <string name="artifact_edit_see_change">查看更改</string>
+    <string name="artifact_edit_save_mine">保存我的版本</string>
+    <string name="artifact_edit_change_title">已在其他地方更改</string>
+    <string name="artifact_edit_gone">无法再编辑此 Artifact：其消息已更改或删除。</string>
+    <string name="artifact_edit_gone_text">无法再编辑此 Artifact：其消息已更改或删除。如需保留文本，请复制。</string>
+    <string name="artifact_edit_writing">回复仍在撰写中。完成后即可编辑此 Artifact。</string>
+    <string name="artifact_edit_not_now">未保存：此对话中仍有回复正在撰写。请在完成后重试。</string>
+    <string name="artifact_edit_ends_early">未保存：此文本的一部分会使 Artifact 过早结束。请查找只有 ``` 或以 ::: 开头的行。</string>
+    <string name="artifact_edit_formula">未保存：服务器会更改写成 %1$s 的公式。请改为在两侧各使用一个 $。</string>
+    <string name="artifact_edit_unclear">连接已断开，因此不清楚你的更改是否已保存。请再保存一次以确认。</string>
+    <string name="artifact_edit_restored">已恢复你未保存的更改。</string>
+    <string name="artifact_edit_lost">应用已关闭，你未保存的更改已丢失。</string>
+    <string name="artifact_edit_offline">未保存：无法连接到服务器。</string>
+    <string name="artifact_edit_signed_out">未保存：你的会话已结束。请重新登录以继续。</string>
+    <string name="artifact_edit_may_not">未保存：无法更改此消息。</string>
+    <string name="artifact_edit_blocked">未保存：此服务器的内容规则不允许此文本。</string>
+    <string name="artifact_edit_too_large">未保存：此文本超过此服务器允许的大小。</string>
+    <string name="artifact_edit_too_often">未保存：短时间内请求过多。请几分钟后重试。</string>
+    <string name="artifact_edit_failed">未保存。你的文本仍在这里，请重试。</string>
+    <string name="artifact_edit_not_finished">未能完成 Artifact 的保存。你的文本已保留，再次编辑该 Artifact 即可继续。</string>
+    <string name="artifact_edit_not_finished_lost">未能完成 Artifact 的保存，此设备也未能存储你的文本。</string>
+    <string name="artifact_restart">重新启动</string>
+    <string name="artifact_save_png">保存为 PNG</string>
+    <string name="artifact_save_svg">保存为 SVG</string>
+    <string name="artifact_share_source">分享源代码</string>
     <string name="artifact_incomplete">未完成</string>
     <!-- Prompts -->
     <string name="prompts_library">提示词库</string>

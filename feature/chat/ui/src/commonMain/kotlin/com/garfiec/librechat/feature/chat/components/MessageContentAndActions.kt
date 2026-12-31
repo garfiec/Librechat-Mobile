@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.ContentType
 import com.garfiec.librechat.core.model.FeedbackRating
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTexts
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.media.IconSource
 import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenu
@@ -63,6 +65,10 @@ import com.garfiec.librechat.core.ui.components.AdaptiveDropdownMenuItem
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveMenuGroupDivider
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactEditing
+import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactsEditable
+import com.garfiec.librechat.feature.chat.components.artifact.LocalMessageArtifacts
+import com.garfiec.librechat.feature.chat.components.artifact.MessageArtifacts
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.util.ContentGroup
@@ -475,6 +481,12 @@ internal fun MessageContentAndActions(
                     // parts are filtered, so the index would not be the stored message's).
                     val parallel = remember(message.content) { hasParallelGroupIds(message.content.orEmpty()) }
                     val runsCode = !isUser && editSession == null && LocalCodeRunHost.current != null && !parallel
+                    // Same turns as runsCode: a lane's parts are filtered, and the server counts them all.
+                    val artifactEditing =
+                        if (!isUser && editSession == null && !parallel) LocalArtifactsEditable.current else ArtifactEditing.OFF
+                    val artifacts = remember(message, artifactEditing) {
+                        if (artifactEditing != ArtifactEditing.OFF) message.artifacts(artifactEditing) else null
+                    }
                     // Web wraps the message text, not its files or quotes, so those stay in view.
                     CollapsibleUserText(
                         enabled = isUser && LocalCollapseLongUserMessages.current && editSession == null,
@@ -575,23 +587,25 @@ internal fun MessageContentAndActions(
                                         )
                                     }
                                     ContentType.ACTIVITY_LABEL -> OrphanActivityLabel(part.activityLabelText())
-                                    ContentType.TEXT -> ProvideCodeRunPart(
-                                        part = CodeRunPart(message.messageId, entry.index).takeIf { runsCode },
-                                    ) {
-                                        ContentPartRenderer(
-                                            part = part,
-                                            baseUrl = baseUrl,
-                                            fontSizeMultiplier = fontSizeMultiplier,
-                                            useKatex = useKatex,
-                                            attachments = inlineAttachments,
-                                            showImageDescriptions = showImageDescriptions,
-                                            searchQuery = if (isSearchMatch) searchQuery else null,
-                                            searchFocusedOccurrence = focusedInPart,
-                                            onFocusedOccurrencePosition = if (isCurrentSearchMatch) onFocusedOccurrencePosition else null,
-                                            stateKey = "${message.messageId}:${entry.index}",
-                                            hideAttachments = hideAttachments,
-                                            modifier = Modifier.padding(vertical = 2.dp),
-                                        )
+                                    ContentType.TEXT -> CompositionLocalProvider(LocalMessageArtifacts provides artifacts) {
+                                        ProvideCodeRunPart(
+                                            part = CodeRunPart(message.messageId, entry.index).takeIf { runsCode },
+                                        ) {
+                                            ContentPartRenderer(
+                                                part = part,
+                                                baseUrl = baseUrl,
+                                                fontSizeMultiplier = fontSizeMultiplier,
+                                                useKatex = useKatex,
+                                                attachments = inlineAttachments,
+                                                showImageDescriptions = showImageDescriptions,
+                                                searchQuery = if (isSearchMatch) searchQuery else null,
+                                                searchFocusedOccurrence = focusedInPart,
+                                                onFocusedOccurrencePosition = onFocusedOccurrencePosition.takeIf { isCurrentSearchMatch },
+                                                stateKey = "${message.messageId}:${entry.index}",
+                                                hideAttachments = hideAttachments,
+                                                modifier = Modifier.padding(vertical = 2.dp),
+                                            )
+                                        }
                                     }
                                     else -> ContentPartRenderer(
                                         part = part,
@@ -730,25 +744,27 @@ internal fun MessageContentAndActions(
                                     // Reasoning only: nothing else to draw.
                                 } else {
                                     // A reply with no parts: web sends no partIndex for its blocks.
-                                    ProvideCodeRunPart(part = CodeRunPart(message.messageId, null).takeIf { runsCode }) {
-                                        if (message.textFallbackSplitsArtifacts()) {
-                                            TextContentPart(
-                                                text = runs.answer,
-                                                fontSizeMultiplier = fontSizeMultiplier,
-                                                useKatex = useKatex,
-                                                searchQuery = query,
-                                                searchFocusedOccurrence = answerFocused,
-                                                onFocusedOccurrencePosition = onFocused,
-                                            )
-                                        } else {
-                                            MarkdownContent(
-                                                text = runs.answer,
-                                                fontSizeMultiplier = fontSizeMultiplier,
-                                                useKatex = useKatex,
-                                                searchQuery = query,
-                                                searchFocusedOccurrence = answerFocused,
-                                                onFocusedOccurrencePosition = onFocused,
-                                            )
+                                    CompositionLocalProvider(LocalMessageArtifacts provides artifacts) {
+                                        ProvideCodeRunPart(part = CodeRunPart(message.messageId, null).takeIf { runsCode }) {
+                                            if (message.textFallbackSplitsArtifacts()) {
+                                                TextContentPart(
+                                                    text = runs.answer,
+                                                    fontSizeMultiplier = fontSizeMultiplier,
+                                                    useKatex = useKatex,
+                                                    searchQuery = query,
+                                                    searchFocusedOccurrence = answerFocused,
+                                                    onFocusedOccurrencePosition = onFocused,
+                                                )
+                                            } else {
+                                                MarkdownContent(
+                                                    text = runs.answer,
+                                                    fontSizeMultiplier = fontSizeMultiplier,
+                                                    useKatex = useKatex,
+                                                    searchQuery = query,
+                                                    searchFocusedOccurrence = answerFocused,
+                                                    onFocusedOccurrencePosition = onFocused,
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -875,3 +891,10 @@ internal fun MessageContentAndActions(
         }
     }
 }
+
+private fun Message.artifacts(editing: ArtifactEditing): MessageArtifacts = MessageArtifacts(
+    conversationId = conversationId,
+    messageId = messageId,
+    texts = MessageTexts(content.orEmpty().map { part -> part.text.takeIf { part.type == ContentType.TEXT } }, text),
+    isTemporary = editing == ArtifactEditing.IN_TEMPORARY_CHAT,
+)

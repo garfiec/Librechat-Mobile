@@ -37,7 +37,7 @@
     <string name="discard_changes_message">未保存的更改将会丢失。</string>
     <string name="discard_changes_confirm">放弃</string>
     <string name="discard_changes_cancel">取消</string>
-    <string name="artifact_edits_lost">未发布的 Artifact 更改将会丢失。</string>
+    <string name="artifact_edits_lost">未保存的 Artifact 更改将会丢失。</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">压缩对话</string>
     <string name="context_compacting">正在压缩…</string>

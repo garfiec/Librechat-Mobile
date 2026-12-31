@@ -35,4 +35,8 @@ interface DraftDao {
     // accountId predicate makes a delete a no-op unless the row belongs to the caller.
     @Query("DELETE FROM drafts WHERE conversation_id = :conversationId AND accountId = :accountId")
     suspend fun deleteDraftForAccount(conversationId: String, accountId: String)
+
+    /** Deletes the account's drafts whose key starts with [prefix]. */
+    @Query("DELETE FROM drafts WHERE accountId = :accountId AND substr(conversation_id, 1, length(:prefix)) = :prefix")
+    suspend fun deleteDraftsForAccount(prefix: String, accountId: String)
 }

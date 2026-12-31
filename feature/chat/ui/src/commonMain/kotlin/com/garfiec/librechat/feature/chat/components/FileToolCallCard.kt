@@ -19,15 +19,19 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.datetime.LocalDateTimeFormat
 import com.garfiec.librechat.core.ui.theme.statusColors
@@ -139,48 +143,51 @@ internal fun DiffView(diff: ParsedDiff, modifier: Modifier = Modifier) {
     val status = statusColors()
     val addBackground = status.success.copy(alpha = DIFF_TINT_ALPHA)
     val delBackground = status.error.copy(alpha = DIFF_TINT_ALPHA)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.surfaceContainerHighest, DIFF_SHAPE)
-            .heightIn(max = DIFF_MAX_HEIGHT)
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 8.dp),
-    ) {
-        for (line in diff.visibleLines) {
-            when (line.type) {
-                DiffLine.Type.HUNK -> if (line.text.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .fillMaxWidth()
-                            .heightIn(min = 1.dp, max = 1.dp)
-                            .background(colors.outlineVariant),
-                    )
-                } else {
-                    DisableSelection {
-                        Text(
-                            text = line.text,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp),
+    // Code reads from the left in every language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(colors.surfaceContainerHighest, DIFF_SHAPE)
+                .heightIn(max = DIFF_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 8.dp),
+        ) {
+            for (line in diff.visibleLines) {
+                when (line.type) {
+                    DiffLine.Type.HUNK -> if (line.text.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .heightIn(min = 1.dp, max = 1.dp)
+                                .background(colors.outlineVariant),
                         )
+                    } else {
+                        DisableSelection {
+                            Text(
+                                text = line.text,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                color = colors.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
                     }
+                    else -> DiffRow(
+                        line = line,
+                        hasLineNumbers = diff.hasLineNumbers,
+                        background = when (line.type) {
+                            DiffLine.Type.ADD -> addBackground
+                            DiffLine.Type.DEL -> delBackground
+                            else -> Color.Transparent
+                        },
+                        markerColor = when (line.type) {
+                            DiffLine.Type.ADD -> status.success
+                            DiffLine.Type.DEL -> status.error
+                            else -> colors.onSurfaceVariant
+                        },
+                    )
                 }
-                else -> DiffRow(
-                    line = line,
-                    hasLineNumbers = diff.hasLineNumbers,
-                    background = when (line.type) {
-                        DiffLine.Type.ADD -> addBackground
-                        DiffLine.Type.DEL -> delBackground
-                        else -> Color.Transparent
-                    },
-                    markerColor = when (line.type) {
-                        DiffLine.Type.ADD -> status.success
-                        DiffLine.Type.DEL -> status.error
-                        else -> colors.onSurfaceVariant
-                    },
-                )
             }
         }
     }
@@ -188,7 +195,7 @@ internal fun DiffView(diff: ParsedDiff, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DiffRow(line: DiffLine, hasLineNumbers: Boolean, background: Color, markerColor: Color) {
-    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, textDirection = TextDirection.Ltr)
     Row(modifier = Modifier.fillMaxWidth().background(background)) {
         DisableSelection {
             if (hasLineNumbers) {

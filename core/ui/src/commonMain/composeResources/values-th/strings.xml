@@ -40,7 +40,7 @@
     <string name="discard_changes_message">การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะหายไป</string>
     <string name="discard_changes_confirm">ละทิ้ง</string>
     <string name="discard_changes_cancel">ยกเลิก</string>
-    <string name="artifact_edits_lost">การเปลี่ยนแปลง artifact ที่ยังไม่ได้เผยแพร่จะหายไป</string>
+    <string name="artifact_edits_lost">การเปลี่ยนแปลง artifact ที่ยังไม่ได้บันทึกจะหายไป</string>
     <string name="context_compact">บีบอัดแชท</string>
     <string name="context_compacting">กำลังบีบอัด…</string>
     <string name="context_compact_info">สรุปทุกอย่างที่ผ่านมาเป็นบันทึกที่สั้นลงให้โมเดลอ่านต่อ เพื่อเพิ่มพื้นที่บริบทสำหรับสิ่งที่จะตามมา โดยไม่มีการลบข้อมูลใด ๆ</string>

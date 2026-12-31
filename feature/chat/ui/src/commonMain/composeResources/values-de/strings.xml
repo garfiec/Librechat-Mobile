@@ -521,7 +521,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">Artefakt öffnen</string>
-    <string name="cd_share_artifact">Artefakt teilen</string>
     <string name="cd_add_artifact_to_home_screen">Zum Startbildschirm hinzufügen</string>
     <string name="add_to_home_screen_dialog_title">Zum Startbildschirm hinzufügen</string>
     <string name="add_to_home_screen_dialog_name_label">Name</string>
@@ -536,8 +535,34 @@
     <string name="cd_previous_version">Vorherige Version</string>
     <string name="cd_next_version">Nächste Version</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">Quelltext anzeigen</string>
     <string name="artifact_view_preview">Vorschau anzeigen</string>
+    <string name="artifact_editing">Wird bearbeitet</string>
+    <string name="artifact_edit_conflict">Dieses Artefakt wurde anderswo geändert. Dein Text bleibt erhalten.</string>
+    <string name="artifact_edit_see_change">Änderung ansehen</string>
+    <string name="artifact_edit_save_mine">Meine speichern</string>
+    <string name="artifact_edit_change_title">Anderswo geändert</string>
+    <string name="artifact_edit_gone">Dieses Artefakt kann nicht mehr bearbeitet werden: Seine Nachricht wurde geändert oder gelöscht.</string>
+    <string name="artifact_edit_gone_text">Dieses Artefakt kann nicht mehr bearbeitet werden: Seine Nachricht wurde geändert oder gelöscht. Kopiere deinen Text, wenn du ihn behalten möchtest.</string>
+    <string name="artifact_edit_writing">Die Antwort wird noch geschrieben. Du kannst dieses Artefakt bearbeiten, wenn sie fertig ist.</string>
+    <string name="artifact_edit_not_now">Nicht gespeichert: In diesem Chat wird noch eine Antwort geschrieben. Versuche es erneut, wenn sie fertig ist.</string>
+    <string name="artifact_edit_ends_early">Nicht gespeichert: Ein Teil dieses Textes würde das Artefakt zu früh beenden. Suche nach einer Zeile, die nur ``` enthält oder mit ::: beginnt.</string>
+    <string name="artifact_edit_formula">Nicht gespeichert: Der Server würde eine Formel ändern, die als %1$s geschrieben ist. Verwende stattdessen auf jeder Seite nur ein $.</string>
+    <string name="artifact_edit_unclear">Die Verbindung ist abgebrochen, daher ist unklar, ob deine Änderungen gespeichert wurden. Speichere noch einmal, um sicherzugehen.</string>
+    <string name="artifact_edit_restored">Deine nicht gespeicherten Änderungen sind wieder da.</string>
+    <string name="artifact_edit_lost">Die App wurde geschlossen, und deine nicht gespeicherten Änderungen sind verloren gegangen.</string>
+    <string name="artifact_edit_offline">Nicht gespeichert: keine Verbindung zum Server.</string>
+    <string name="artifact_edit_signed_out">Nicht gespeichert: Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren.</string>
+    <string name="artifact_edit_may_not">Nicht gespeichert: Diese Nachricht kann nicht geändert werden.</string>
+    <string name="artifact_edit_blocked">Nicht gespeichert: Die Inhaltsregeln dieses Servers erlauben diesen Text nicht.</string>
+    <string name="artifact_edit_too_large">Nicht gespeichert: Dieser Text ist größer, als dieser Server erlaubt.</string>
+    <string name="artifact_edit_too_often">Nicht gespeichert: zu viele Anfragen in kurzer Zeit. Versuche es in ein paar Minuten erneut.</string>
+    <string name="artifact_edit_failed">Nicht gespeichert. Dein Text ist noch da; versuche es erneut.</string>
+    <string name="artifact_edit_not_finished">Das Artefakt konnte nicht vollständig gespeichert werden. Dein Text bleibt erhalten: Bearbeite das Artefakt erneut, um weiterzumachen.</string>
+    <string name="artifact_edit_not_finished_lost">Das Artefakt konnte nicht vollständig gespeichert werden, und dieses Gerät konnte deinen Text nicht speichern.</string>
+    <string name="artifact_restart">Neu starten</string>
+    <string name="artifact_save_png">Als PNG speichern</string>
+    <string name="artifact_save_svg">Als SVG speichern</string>
+    <string name="artifact_share_source">Quelltext teilen</string>
     <string name="artifact_incomplete">Unvollständig</string>
     <!-- Prompts -->
     <string name="prompts_library">Prompt-Bibliothek</string>

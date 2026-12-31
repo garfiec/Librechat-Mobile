@@ -163,6 +163,7 @@ import com.garfiec.librechat.core.network.client.SwitchGate
 import com.garfiec.librechat.core.network.client.TokenManager
 import com.garfiec.librechat.core.network.sse.SseClient
 import com.garfiec.librechat.core.notifications.NotificationPermission
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPlace
 import com.garfiec.librechat.feature.conversations.export.ConversationExporter
 import com.garfiec.librechat.feature.files.platform.FileReader
 import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
@@ -385,6 +386,8 @@ class KoinGraphVerificationTest {
             FixedRunTarget::class,
             // SharedArtifactViewModel's artifact, injected via parametersOf
             SharedArtifactSource::class,
+            // ArtifactEditorViewModel's artifact, injected via parametersOf
+            ArtifactPlace::class,
         )
 
         // Types whose libraries aren't on the app test classpath (transitive

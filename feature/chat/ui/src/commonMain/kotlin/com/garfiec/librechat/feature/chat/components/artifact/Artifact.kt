@@ -36,6 +36,8 @@ data class Artifact(
     val source: ArtifactFileSource? = null,
     /** False when the reply gave none and [identifier] is a stand-in, which another message's artifact can have too. */
     val hasIdentifier: Boolean = true,
+    /** Where the message has it, when its code can be edited there. */
+    val place: ArtifactPlace? = null,
 )
 
 /** Identifies a generated file well enough to download it again: by id, or by sandbox path. */

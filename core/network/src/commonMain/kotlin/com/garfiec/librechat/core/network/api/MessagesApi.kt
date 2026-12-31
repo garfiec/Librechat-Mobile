@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.EditArtifactRequest
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.playground.PlaygroundInsertRequest
@@ -145,6 +146,20 @@ class MessagesApi constructor(
     suspend fun updateMessage(conversationId: String, messageId: String, request: UpdateMessageRequest): Message =
         client.put {
             url { path("api/messages/$conversationId/$messageId") }
+            setBody(request)
+        }.body()
+
+    /** One message as the server stores it, or an empty list when the conversation has none with this id. */
+    suspend fun getRawMessage(conversationId: String, messageId: String): List<JsonObject> =
+        client.get {
+            url { appendPathSegments(listOf("api", "messages", conversationId, messageId), encodeSlash = true) }
+        }.body()
+
+    /** `POST /api/messages/artifact/:messageId`: answers `{ conversationId, content, text, artifactRevisions }`. */
+    suspend fun editArtifact(messageId: String, request: EditArtifactRequest): JsonObject =
+        client.post {
+            url { appendPathSegments(listOf("api", "messages", "artifact", messageId), encodeSlash = true) }
+            withToolCallPreviews()
             setBody(request)
         }.body()
 

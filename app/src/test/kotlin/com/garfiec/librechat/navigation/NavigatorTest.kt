@@ -12,6 +12,7 @@ import com.garfiec.librechat.feature.auth.navigation.Register
 import com.garfiec.librechat.feature.auth.navigation.ServerUrl
 import com.garfiec.librechat.feature.auth.navigation.Terms
 import com.garfiec.librechat.feature.auth.navigation.TwoFactorSetup
+import com.garfiec.librechat.feature.chat.navigation.ArtifactEditor
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactCode
 import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactEditor
@@ -667,5 +668,15 @@ class NavigatorTest {
         val other = LibraryArtifactEditor(LibraryArtifactCode("a2", 1), "index.html")
         navigator.navigate(other)
         assertEquals(listOf(NewChat(), code, LibraryArtifactViewer("a1"), again, next, other), navigator.backStack.toList())
+    }
+
+    @Test
+    fun `a message's artifacts have one editor`() {
+        fun editor(messageId: String, index: Int) = ArtifactEditor("c1", messageId, index, listOf("a", "b"), "Pier")
+        val navigator = createNavigator(Chat("c1"), editor("m1", 0), editor("m2", 0), Chat("c1"))
+
+        navigator.navigate(editor("m1", 1))
+
+        assertEquals(listOf(Chat("c1"), editor("m2", 0), Chat("c1"), editor("m1", 1)), navigator.backStack.toList())
     }
 }

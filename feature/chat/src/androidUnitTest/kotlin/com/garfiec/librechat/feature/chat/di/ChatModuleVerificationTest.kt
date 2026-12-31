@@ -14,6 +14,7 @@ import com.garfiec.librechat.core.data.datastore.ServerDataStore
 import com.garfiec.librechat.core.data.datastore.SettingsDataStore
 import com.garfiec.librechat.core.data.marketplace.MarketplacePublishControllerFactory
 import com.garfiec.librechat.core.data.repository.AgentRepository
+import com.garfiec.librechat.core.data.repository.ArtifactDraftRepository
 import com.garfiec.librechat.core.data.repository.ArtifactsRepository
 import com.garfiec.librechat.core.data.repository.BackgroundTaskRepository
 import com.garfiec.librechat.core.data.repository.BalanceStatus
@@ -59,6 +60,7 @@ import com.garfiec.librechat.core.data.update.AppUpdateRepository
 import com.garfiec.librechat.core.data.util.PermissionGate
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.network.client.ServerUrlProvider
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPlace
 import com.garfiec.librechat.feature.chat.library.SharedArtifactViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptShareViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
@@ -88,6 +90,7 @@ class ChatModuleVerificationTest {
             extraTypes = listOf(
                 MarketplacePublishControllerFactory::class,
                 ArtifactsRepository::class,
+                ArtifactDraftRepository::class,
                 LiveArtifactsRepository::class,
                 Context::class,
                 Application::class,
@@ -117,6 +120,9 @@ class ChatModuleVerificationTest {
                 ShareLinkControllerFactory::class,
                 // SharedArtifactViewModel's artifact, injected via parametersOf.
                 SharedArtifactSource::class,
+                // ArtifactEditorViewModel's artifact and hadChanges flag, injected via parametersOf.
+                ArtifactPlace::class,
+                Boolean::class,
                 TagRepository::class,
                 SubagentRepository::class,
                 SessionHandoffRepository::class,

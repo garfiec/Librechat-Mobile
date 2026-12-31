@@ -13,12 +13,15 @@ import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.file_download_failed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.io.encoding.Base64
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -36,13 +39,35 @@ internal class ArtifactDownloads(
     private val scope: CoroutineScope,
     private val save: (ArtifactDownload) -> Unit,
     private val onFailed: suspend (name: String) -> Unit,
+    private val diagram: DiagramExport = DiagramExport(),
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
+    /** Until when the last tap lets the page hand over a file. */
     private val unusedTap = AtomicReference<TimeMark?>(null)
 
+    /** Ends the wait for a diagram that never comes. */
+    private var waiting: Job? = null
+
     /** The user activated something in the page. Never called for a click the page made up. */
-    fun onTap() {
-        unusedTap.store(timeSource.markNow())
+    fun onTap() = allow(TAP_LASTS)
+
+    /** The user asked for the page's diagram as a file, which a large one takes a while to draw. */
+    fun onDiagramAsked() {
+        allow(DRAWING_LASTS)
+        diagram.isSaving = true
+        waiting?.cancel()
+        waiting = scope.launch {
+            delay(DRAWING_LASTS)
+            diagram.isSaving = false
+        }
+    }
+
+    /** A tap in the page while it draws the diagram must not shorten the time it has for that. */
+    private fun allow(lasts: Duration) {
+        do {
+            val held = unusedTap.load()
+            if (held != null && -held.elapsedNow() > lasts) return
+        } while (!unusedTap.compareAndSet(held, timeSource.markNow() + lasts))
     }
 
     /**
@@ -51,8 +76,10 @@ internal class ArtifactDownloads(
      */
     fun onDownload(name: String, address: String) {
         val tap = unusedTap.exchange(null) ?: return
-        val kept = address.takeIf { tap.elapsedNow() <= TAP_LASTS && fitsArtifactDownload(it) }.orEmpty()
+        val kept = address.takeIf { !tap.hasPassedNow() && fitsArtifactDownload(it) }.orEmpty()
         scope.launch {
+            waiting?.cancel()
+            diagram.isSaving = false
             val download = withContext(Dispatchers.Default) { readArtifactDownload(name, kept) }
             if (download != null) save(download) else onFailed(artifactDownloadName(name, mime = null))
         }
@@ -61,6 +88,7 @@ internal class ArtifactDownloads(
     private companion object {
         /** As long as a tap lets a page act in Chromium. */
         val TAP_LASTS = 5.seconds
+        val DRAWING_LASTS = 60.seconds
     }
 }
 
@@ -78,14 +106,16 @@ internal fun ProvideArtifactDownloads(content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val save by rememberUpdatedState(rememberSaveFile())
     val notice by rememberUpdatedState(LocalFileNotice.current)
+    val diagram = remember { DiagramExport() }
     val downloads = remember(scope) {
         ArtifactDownloads(
             scope = scope,
             save = { save(it.bytes, it.name, it.mime) },
             onFailed = { notice(getString(Res.string.file_download_failed, it)) },
+            diagram = diagram,
         )
     }
-    CompositionLocalProvider(LocalArtifactDownloads provides downloads, content = content)
+    CompositionLocalProvider(LocalArtifactDownloads provides downloads, LocalDiagramExport provides diagram, content = content)
 }
 
 /** Whether [address] is short enough to hold [maxBytes] at most, before any of it is decoded. */

@@ -12,8 +12,11 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.core.common.BackendVersion
+import com.garfiec.librechat.core.common.DetectedBackend
 import com.garfiec.librechat.core.data.datastore.AppPreferences
 import com.garfiec.librechat.core.data.datastore.PreferenceStore
+import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
 import com.garfiec.librechat.feature.chat.components.LocalArtifactFileActions
@@ -22,6 +25,7 @@ import com.garfiec.librechat.feature.chat.components.LocalOpenSubagentThreadPane
 import com.garfiec.librechat.feature.chat.components.SubagentThreadPanel
 import com.garfiec.librechat.feature.chat.components.artifact.Artifact
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactOrigin
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPlace
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPresentationHost
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactPresentationState
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactSheetHalfOpenBelowWidth
@@ -29,6 +33,7 @@ import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewer
 import com.garfiec.librechat.feature.chat.components.artifact.ArtifactViewerHandoff
 import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactHome
 import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactOrigin
+import com.garfiec.librechat.feature.chat.components.artifact.LocalEditArtifact
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
 import com.garfiec.librechat.feature.chat.components.artifact.ProvideAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.artifact.ProvideArtifactDownloads
@@ -42,6 +47,7 @@ import com.garfiec.librechat.feature.chat.library.LibraryArtifactViewerScreen
 import com.garfiec.librechat.feature.chat.library.SharedArtifactScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptEditorScreen
 import com.garfiec.librechat.feature.chat.prompts.PromptsLibraryScreen
+import com.garfiec.librechat.feature.chat.screen.ArtifactEditorScreen
 import com.garfiec.librechat.feature.chat.screen.ArtifactFullscreenScreen
 import com.garfiec.librechat.feature.chat.screen.ChatScreen
 import com.garfiec.librechat.feature.chat.screen.ConversationMediaScreen
@@ -132,6 +138,16 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
     val sharedChat: SharedChat? = null,
     /** The user's own chat it was opened from. */
     val conversationId: String? = null,
+) : ChatRoute
+
+/** The code of the artifact at an [ArtifactPlace], called [title]. */
+@Serializable data class ArtifactEditor(
+    val conversationId: String,
+    val messageId: String,
+    val index: Int,
+    val openings: List<String>,
+    val title: String,
+    val isTemporary: Boolean = false,
 ) : ChatRoute
 
 /** The artifact library (0.9.0-rc1 exhibits). */
@@ -269,7 +285,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
         }
     }
     sharedChatEntry(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
-    artifactFullscreenEntry(onBack = onBack)
+    chatArtifactEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
     artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove, onSignInAgain = onSignInAgain)
     entry<PromptsLibrary> {
         // The chat entry is off-composition while the library is up, so the text is staged here and
@@ -294,24 +310,39 @@ fun EntryProviderScope<NavKey>.chatEntries(
     }
 }
 
-private fun EntryProviderScope<NavKey>.artifactFullscreenEntry(onBack: () -> Unit) {
+private fun EntryProviderScope<NavKey>.chatArtifactEntries(
+    onNavigate: (NavKey) -> Unit,
+    onBack: () -> Unit,
+    onRemove: (NavKey) -> Unit,
+) {
     entry<ArtifactFullscreen> { key ->
         // Provider present so the fullscreen viewer's toolbar can pin the artifact too.
         ProvideArtifactHome(key.conversationId, key.sharedChat) {
             ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
-                ProvideFileNotice {
+                ProvideFileNotice(key.conversationId) {
                     ProvideAttachmentDownloader(key.sharedChat) {
                         ProvideArtifactDownloads {
-                            ArtifactFullscreenScreen(
-                                identifier = key.identifier,
-                                version = key.version,
-                                onBack = onBack,
-                            )
+                            val handoff = koinInject<ArtifactViewerHandoff>()
+                            val editArtifact = rememberEditArtifact(onNavigate, key.sharedChat, handoff::turnTo)
+                            CompositionLocalProvider(LocalEditArtifact provides editArtifact) {
+                                ArtifactFullscreenScreen(
+                                    identifier = key.identifier,
+                                    version = key.version,
+                                    onBack = onBack,
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+    entry<ArtifactEditor> { key ->
+        ArtifactEditorScreen(
+            place = remember(key) { ArtifactPlace(key.conversationId, key.messageId, key.index, key.openings, key.isTemporary) },
+            title = key.title,
+            onBack = { onRemove(key) },
+        )
     }
 }
 
@@ -440,7 +471,6 @@ internal fun ProvideOpenArtifact(
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.ArtifactDisplay))
     val splitFraction by preferences.observe(AppPreferences.ArtifactSplitFraction)
         .collectAsStateWithLifecycle(preferences.initial(AppPreferences.ArtifactSplitFraction))
-    val presentation = remember { ArtifactPresentationState<ChatPanel>() }
     val origin = remember { ArtifactOrigin() }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -448,6 +478,21 @@ internal fun ProvideOpenArtifact(
     // Read at tap time: the mode and the window only matter as the artifact opens.
     val currentMode by rememberUpdatedState(displayMode)
     val currentWindowWidth by rememberUpdatedState(windowWidth)
+    val presentation = remember {
+        ArtifactPresentationState<ChatPanel>().apply {
+            handoff.takeReopened(conversationId)?.let { entry ->
+                show(ChatPanel.Artifact(entry), opensFull = windowWidth >= ArtifactSheetHalfOpenBelowWidth)
+            }
+        }
+    }
+    LaunchedEffect(handoff.lastEdit) {
+        val edit = handoff.takeLastEdit() ?: return@LaunchedEffect
+        val shown = presentation.entry as? ChatPanel.Artifact ?: return@LaunchedEffect
+        presentation.show(ChatPanel.Artifact(shown.entry.edited(edit.place, edit.text)), opensFull = false)
+    }
+    val editArtifact = rememberEditArtifact(onNavigate, sharedChat) { entry ->
+        if (conversationId != null) handoff.reopenAfterEdit(conversationId, entry)
+    }
 
     val openArtifact = remember(onNavigate, handoff, presentation, sharedChat, conversationId) {
         { artifact: Artifact, versions: List<Artifact> ->
@@ -470,10 +515,11 @@ internal fun ProvideOpenArtifact(
     // Wraps the content and the viewer alike, so the pin action reaches inline cards and the viewer
     // (no-op on platforms without a pin action).
     ProvideArtifactHome(conversationId, sharedChat) {
-        ProvideFileNotice {
+        ProvideFileNotice(conversationId) {
             ProvideAddArtifactToHomeScreen(rememberAddArtifactToHomeScreen()) {
                 CompositionLocalProvider(
                     LocalOpenArtifact provides openArtifact,
+                    LocalEditArtifact provides editArtifact,
                     LocalArtifactOrigin provides origin,
                     LocalOpenSubagentThreadPanel provides openSubagentThread,
                 ) {
@@ -524,6 +570,38 @@ internal fun ProvideOpenArtifact(
     }
 }
 
+/**
+ * Opens the editor of a shown artifact that has a place. Null where none can be edited: in a shared chat, and
+ * on a server that wouldn't refuse to save over somebody else's change. [onEdit] runs before it opens.
+ */
+@Composable
+private fun rememberEditArtifact(
+    onNavigate: (NavKey) -> Unit,
+    sharedChat: SharedChat?,
+    onEdit: (ArtifactViewerHandoff.Entry) -> Unit,
+): ((Artifact, List<Artifact>) -> Unit)? {
+    val backend by koinInject<ConfigRepository>().detectedBackend.collectAsStateWithLifecycle()
+    val currentOnNavigate by rememberUpdatedState(onNavigate)
+    val currentOnEdit by rememberUpdatedState(onEdit)
+    val isOffered = sharedChat == null && refusesStaleArtifactEdits(backend)
+    return remember(isOffered) {
+        val edit = { artifact: Artifact, versions: List<Artifact> ->
+            artifact.place?.let { place ->
+                currentOnEdit(ArtifactViewerHandoff.Entry(artifact, versions))
+                currentOnNavigate(
+                    ArtifactEditor(place.conversationId, place.messageId, place.index, place.openings, artifact.title, place.isTemporary),
+                )
+            }
+            Unit
+        }
+        edit.takeIf { isOffered }
+    }
+}
+
+/** Older servers ignore the revision an edit names, and would save over somebody else's change. */
+internal fun refusesStaleArtifactEdits(backend: DetectedBackend?): Boolean =
+    BackendVersion.supportsFeature(backend, "0.9.0-rc1", landedDate = "2026-11-30")
+
 /** Provides [LocalArtifactHome] to an artifact's viewer and its pin action alike. */
 @Composable
 private fun ProvideArtifactHome(conversationId: String?, sharedChat: SharedChat?, content: @Composable () -> Unit) =
@@ -544,6 +622,7 @@ val chatSerializersModule = SerializersModule {
         subclass(PromptEditor::class, PromptEditor.serializer())
         subclass(ConversationMedia::class, ConversationMedia.serializer())
         subclass(ArtifactFullscreen::class, ArtifactFullscreen.serializer())
+        subclass(ArtifactEditor::class, ArtifactEditor.serializer())
         subclass(SharedChat::class, SharedChat.serializer())
         subclass(SharedChatArtifact::class, SharedChatArtifact.serializer())
         subclass(PublicArtifact::class, PublicArtifact.serializer())

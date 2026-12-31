@@ -40,7 +40,7 @@
     <string name="discard_changes_message">Các thay đổi chưa lưu sẽ bị mất.</string>
     <string name="discard_changes_confirm">Bỏ</string>
     <string name="discard_changes_cancel">Hủy</string>
-    <string name="artifact_edits_lost">Các thay đổi chưa xuất bản đối với artifact sẽ bị mất.</string>
+    <string name="artifact_edits_lost">Các thay đổi chưa lưu đối với artifact sẽ bị mất.</string>
     <string name="context_compact">Nén cuộc trò chuyện</string>
     <string name="context_compacting">Đang nén…</string>
     <string name="context_compact_info">Tóm tắt toàn bộ nội dung đến giờ thành một ghi chú ngắn hơn để mô hình tiếp tục đọc, giải phóng ngữ cảnh cho phần tiếp theo. Không có gì bị xóa.</string>

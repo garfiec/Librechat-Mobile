@@ -37,7 +37,7 @@
     <string name="discard_changes_message">Vos modifications non enregistrées seront perdues.</string>
     <string name="discard_changes_confirm">Abandonner</string>
     <string name="discard_changes_cancel">Annuler</string>
-    <string name="artifact_edits_lost">Les modifications non publiées des artefacts seront perdues.</string>
+    <string name="artifact_edits_lost">Les modifications non enregistrées des artefacts seront perdues.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">Compacter la conversation</string>
     <string name="context_compacting">Compactage…</string>

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,11 +37,6 @@ fun ArtifactFullscreenScreen(
     if (entry == null) {
         LaunchedEffect(Unit) { latestOnBack() }
         return
-    }
-
-    // Clear the slot when the route leaves so a stale payload can't linger.
-    DisposableEffect(Unit) {
-        onDispose { handoff.clear() }
     }
 
     Surface(

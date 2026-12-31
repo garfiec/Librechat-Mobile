@@ -2,6 +2,7 @@ package com.garfiec.librechat.feature.chat.components.artifact
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,8 @@ actual fun ArtifactPreviewSurface(
 
     val assetBase = rememberWebAssetBaseUrl() ?: return
     val downloads = LocalArtifactDownloads.current
+    val diagram = LocalDiagramExport.current
+    DisposableEffect(diagram) { onDispose { diagram?.save = null } }
     val navigationPolicy = remember { LocalOnlyNavigationPolicy() }
     val okLabel = stringResource(Res.string.artifact_dialog_ok)
     val cancelLabel = stringResource(Res.string.cancel)
@@ -69,6 +72,12 @@ actual fun ArtifactPreviewSurface(
                     frame = cValue { },
                     configuration = config,
                 )
+                installDiagramDrawn(config.userContentController) {
+                    diagram?.save = { format, title ->
+                        downloads.onDiagramAsked()
+                        webView.evaluateJavaScript(MermaidWebContent.saveCall(format, title), completionHandler = null)
+                    }
+                }
                 webView.showPageBackground(type)
                 webView.navigationDelegate = navigationPolicy
                 webView.UIDelegate = scriptDialogs
@@ -79,12 +88,16 @@ actual fun ArtifactPreviewSurface(
             update = { webView ->
                 webView.showPageBackground(type)
                 if (html != loadedHtml) {
+                    diagram?.save = null
                     scriptDialogs.limit.onPageLoaded()
                     webView.loadVendoredHtml(html, assetBase)
                     loadedHtml = html
                 }
             },
-            onRelease = { webView -> removeArtifactDownloads(webView.configuration.userContentController) },
+            onRelease = { webView ->
+                removeArtifactDownloads(webView.configuration.userContentController)
+                removeDiagramDrawn(webView.configuration.userContentController)
+            },
         )
     }
 }

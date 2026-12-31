@@ -15,6 +15,7 @@ import kotlin.time.TestTimeSource
 class ArtifactDownloadsTest {
 
     private val clock = TestTimeSource()
+    private val diagram = DiagramExport().apply { save = { _, _ -> } }
     private val saved = mutableListOf<String>()
     private val failed = mutableListOf<String>()
 
@@ -23,7 +24,7 @@ class ArtifactDownloadsTest {
     }
 
     private fun downloads(scope: CoroutineScope) =
-        ArtifactDownloads(scope, save = { saved += it.name }, onFailed = { failed += it }, timeSource = clock)
+        ArtifactDownloads(scope, save = { saved += it.name }, onFailed = { failed += it }, diagram = diagram, timeSource = clock)
 
     @Test
     fun `a page saves one file for each tap`() = runTest {
@@ -39,6 +40,27 @@ class ArtifactDownloadsTest {
         }
         assertEquals(listOf("a.csv"), saved)
         assertEquals(listOf("late.csv"), failed, "a file made too long after its tap is reported, once")
+    }
+
+    @Test
+    fun `a diagram may take longer to draw than a tap lasts`() = runTest {
+        runDownloads {
+            onDiagramAsked()
+            assertNull(diagram.save, "no second one while the first is drawn")
+            clock += 10.seconds
+            onTap()
+            clock += 20.seconds
+            onDownload("a.png", CSV)
+            onDownload("b.png", CSV)
+        }
+        assertEquals(listOf("a.png"), saved)
+        assertNotNull(diagram.save)
+    }
+
+    @Test
+    fun `a diagram that never comes can be asked for again`() = runTest {
+        runDownloads { onDiagramAsked() }
+        assertNotNull(diagram.save)
     }
 
     @Test

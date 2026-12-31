@@ -533,7 +533,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">Открыть артефакт</string>
-    <string name="cd_share_artifact">Поделиться артефактом</string>
     <string name="cd_add_artifact_to_home_screen">Добавить на главный экран</string>
     <string name="add_to_home_screen_dialog_title">Добавить на главный экран</string>
     <string name="add_to_home_screen_dialog_name_label">Название</string>
@@ -548,8 +547,34 @@
     <string name="cd_previous_version">Предыдущая версия</string>
     <string name="cd_next_version">Следующая версия</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">Исходный код</string>
     <string name="artifact_view_preview">Предпросмотр</string>
+    <string name="artifact_editing">Правка</string>
+    <string name="artifact_edit_conflict">Этот артефакт изменён в другом месте. Ваш текст сохранён здесь.</string>
+    <string name="artifact_edit_see_change">Посмотреть изменение</string>
+    <string name="artifact_edit_save_mine">Сохранить мой текст</string>
+    <string name="artifact_edit_change_title">Изменено в другом месте</string>
+    <string name="artifact_edit_gone">Этот артефакт больше нельзя править: его сообщение изменено или удалено.</string>
+    <string name="artifact_edit_gone_text">Этот артефакт больше нельзя править: его сообщение изменено или удалено. Скопируйте текст, если хотите его сохранить.</string>
+    <string name="artifact_edit_writing">Ответ ещё пишется. Когда он будет готов, вы сможете править этот артефакт.</string>
+    <string name="artifact_edit_not_now">Не сохранено: в этом чате ещё пишется ответ. Попробуйте снова, когда он будет готов.</string>
+    <string name="artifact_edit_ends_early">Не сохранено: часть этого текста завершила бы артефакт раньше времени. Найдите строку, где есть только ``` или которая начинается с :::.</string>
+    <string name="artifact_edit_formula">Не сохранено: сервер изменил бы формулу, записанную как %1$s. Используйте вместо этого по одному знаку $ с каждой стороны.</string>
+    <string name="artifact_edit_unclear">Соединение прервалось, поэтому неясно, сохранены ли ваши изменения. Сохраните ещё раз, чтобы убедиться.</string>
+    <string name="artifact_edit_restored">Ваши несохранённые изменения восстановлены.</string>
+    <string name="artifact_edit_lost">Приложение закрылось, и ваши несохранённые изменения потеряны.</string>
+    <string name="artifact_edit_offline">Не сохранено: нет соединения с сервером.</string>
+    <string name="artifact_edit_signed_out">Не сохранено: сеанс завершён. Войдите снова, чтобы продолжить.</string>
+    <string name="artifact_edit_may_not">Не сохранено: это сообщение нельзя изменить.</string>
+    <string name="artifact_edit_blocked">Не сохранено: правила содержимого этого сервера не разрешают этот текст.</string>
+    <string name="artifact_edit_too_large">Не сохранено: этот текст больше, чем разрешает этот сервер.</string>
+    <string name="artifact_edit_too_often">Не сохранено: слишком много запросов за короткое время. Попробуйте через несколько минут.</string>
+    <string name="artifact_edit_failed">Не сохранено. Ваш текст на месте — попробуйте ещё раз.</string>
+    <string name="artifact_edit_not_finished">Не удалось завершить сохранение артефакта. Ваш текст остался на устройстве: откройте артефакт для редактирования, чтобы продолжить.</string>
+    <string name="artifact_edit_not_finished_lost">Не удалось завершить сохранение артефакта, и это устройство не смогло сохранить ваш текст.</string>
+    <string name="artifact_restart">Перезапустить</string>
+    <string name="artifact_save_png">Сохранить как PNG</string>
+    <string name="artifact_save_svg">Сохранить как SVG</string>
+    <string name="artifact_share_source">Поделиться исходным кодом</string>
     <string name="artifact_incomplete">Не завершено</string>
     <!-- Prompts -->
     <string name="prompts_library">Библиотека промптов</string>
