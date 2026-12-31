@@ -85,6 +85,9 @@ data class InterfaceConfig(
     val schedules: JsonElement? = null,
     /** The usage dashboard, a boolean or `{enabled?, limit?}`; read it through `insightsOffered`. */
     val insights: JsonElement? = null,
+    // --- v0.9.0-rc1 ---
+    /** Usage figures of skills, prompts, MCP servers and agents. Raw, so an odd value can't fail the whole decode. */
+    val usageStats: JsonElement? = null,
     // --- v0.8.8-rc3 ---
     /**
      * Conversation trace viewer. An OBJECT — `{ enabled, showInputOutput, maxRecords, … }` — and

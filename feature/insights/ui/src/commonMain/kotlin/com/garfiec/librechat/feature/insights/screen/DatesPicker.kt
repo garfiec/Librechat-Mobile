@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.common.datetime.ResolvedDateTimeFormat
 import com.garfiec.librechat.core.model.insights.InsightsDates
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptiveModalBottomSheet
@@ -139,6 +140,10 @@ internal fun datesLabel(dates: InsightsDates, format: ResolvedDateTimeFormat): S
     listOf(dates.start, dates.end).distinct().joinToString(" – ") {
         format.format(it.atStartOfDayIn(TimeZone.UTC), format.patterns.dateNoYear, TimeZone.UTC)
     }
+
+/** The UTC days [period] touches. */
+internal fun periodLabel(period: UsagePeriod.Between, format: ResolvedDateTimeFormat): String =
+    datesLabel(InsightsDates(utcDay(period.from.toEpochMilliseconds()), utcDay(period.to.toEpochMilliseconds())), format)
 
 // M3's picker names a day by its midnight in UTC.
 private fun LocalDate.utcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()

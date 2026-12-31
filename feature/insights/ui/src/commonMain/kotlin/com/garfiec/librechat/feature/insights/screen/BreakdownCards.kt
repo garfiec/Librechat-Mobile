@@ -178,7 +178,7 @@ internal fun emptyMark(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha
 
 /** Anything above nothing shows, however small. */
 @Composable
-private fun ShareBar(share: Float, color: Color) {
+internal fun ShareBar(share: Float, color: Color) {
     Box(
         Modifier
             .fillMaxWidth()

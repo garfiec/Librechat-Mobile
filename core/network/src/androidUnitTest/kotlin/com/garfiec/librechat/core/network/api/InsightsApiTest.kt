@@ -1,5 +1,9 @@
 package com.garfiec.librechat.core.network.api
 
+import com.garfiec.librechat.core.model.insights.UsageDetail
+import com.garfiec.librechat.core.model.insights.UsageItem
+import com.garfiec.librechat.core.model.insights.UsageKind
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.network.di.librechatJson
 import com.google.common.truth.Truth.assertThat
 import io.ktor.client.HttpClient
@@ -13,6 +17,7 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import kotlin.time.Instant
 
 class InsightsApiTest {
     private val urls = mutableListOf<Url>()
@@ -81,5 +86,26 @@ class InsightsApiTest {
             .containsExactly("all", "ana", "2", "25").inOrder()
         assertThat(answer.pages).isEqualTo(3)
         assertThat(answer.conversations.single().firstMessage).isEqualTo("Two adults")
+    }
+
+    @Test
+    fun `usage is asked for by days or by dates, never both, and a limited report has only totals`() = runTest {
+        val item = UsageItem(UsageKind.MCP, "config:web search")
+        val limited = api("""{"kind":"mcp","itemId":"config:web search","name":"web search","uses":3,"users":2,"limited":true}""")
+            .itemUsage(item, UsagePeriod.Rolling.MONTH)
+        assertThat(limited).isEqualTo(UsageDetail(name = "web search", uses = 3, users = 2, limited = true))
+        with(urls.last()) {
+            assertThat(encodedPath).isEqualTo("/api/insights/usage/item")
+            assertThat(parameters.names()).containsExactly("days", "kind", "itemId")
+            assertThat(parameters["itemId"]).isEqualTo("config:web search")
+        }
+
+        val between = UsagePeriod.Between(Instant.parse("2026-12-29T06:00:00Z"), Instant.parse("2026-12-30T15:00:00Z"))
+        api("""{"items":[],"page":2,"hasMore":true}""").compareUsage(between, kind = null, leastFirst = true, page = 2)
+        with(urls.last()) {
+            assertThat(encodedPath).isEqualTo("/api/insights/usage/comparison")
+            assertThat(parameters.names()).containsExactly("fromTimestamp", "toTimestamp", "order", "page")
+            assertThat(parameters["fromTimestamp"]).isEqualTo("2026-12-29T06:00:00Z")
+        }
     }
 }

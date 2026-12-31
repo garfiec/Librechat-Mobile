@@ -19,6 +19,7 @@ import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.UnderBarsPullToRefreshBox
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBarSpec
+import com.garfiec.librechat.core.ui.components.topbar.BarAction
 import com.garfiec.librechat.core.ui.components.topbar.BarIcons
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
@@ -50,6 +51,7 @@ internal fun InsightsPage(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    actions: List<BarAction> = emptyList(),
     content: @Composable (barPadding: PaddingValues) -> Unit,
 ) {
     AdaptiveScaffold(
@@ -59,6 +61,7 @@ internal fun InsightsPage(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, onBack),
                     title = BarTitle(title, subtitle = subtitle),
+                    actions = actions,
                 ),
                 materialStyle = MaterialBarStyle(translucent = true),
             )

@@ -7,6 +7,9 @@ import com.garfiec.librechat.core.model.insights.InsightsOverview
 import com.garfiec.librechat.core.model.insights.InsightsPoint
 import com.garfiec.librechat.core.model.insights.InsightsRange
 import com.garfiec.librechat.core.model.insights.InsightsSummary
+import com.garfiec.librechat.core.model.insights.UsageDay
+import com.garfiec.librechat.core.model.insights.UsageDetail
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.feature.insights.resources.Res
 import com.garfiec.librechat.feature.insights.resources.insights_spend
 import com.garfiec.librechat.feature.insights.resources.insights_tokens
@@ -14,6 +17,8 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class InsightsFiguresTest {
@@ -105,5 +110,20 @@ class InsightsFiguresTest {
     fun `the axis tops out at a round number that halves evenly`() {
         assertThat(listOf(1L, 2L, 3L, 9L, 37L, 640L, 1_130L).map(::axisTop))
             .containsExactly(2L, 2L, 4L, 10L, 40L, 800L, 1_400L).inOrder()
+    }
+
+    @Test
+    fun `usage gets a bar for every UTC day, the unused ones too`() {
+        val now = Instant.parse("2026-12-30T01:00:00Z")
+        val days = listOf(UsageDay("2026-12-24", 2), UsageDay("2026-12-30", 3))
+        val detail = UsageDetail(uses = 5, users = 1, daily = days)
+
+        val week = usageFigures(detail, UsagePeriod.Rolling.WEEK, format, now)
+        assertThat(week.bars.map { it.value }).containsExactly(2L, 0L, 0L, 0L, 0L, 0L, 3L).inOrder()
+
+        val day = usageFigures(detail, UsagePeriod.Between(now - 1.days, now), format, now)
+        assertThat(day.bars.map { it.value }).containsExactly(0L, 3L).inOrder()
+
+        assertThat(usageFigures(detail.copy(limited = true), UsagePeriod.Rolling.WEEK, format, now).bars).isEmpty()
     }
 }

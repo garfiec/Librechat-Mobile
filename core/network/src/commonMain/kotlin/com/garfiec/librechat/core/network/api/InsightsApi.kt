@@ -3,6 +3,12 @@ package com.garfiec.librechat.core.network.api
 import com.garfiec.librechat.core.model.insights.InsightsAccess
 import com.garfiec.librechat.core.model.insights.InsightsConversations
 import com.garfiec.librechat.core.model.insights.InsightsOverview
+import com.garfiec.librechat.core.model.insights.UsageDetail
+import com.garfiec.librechat.core.model.insights.UsageItem
+import com.garfiec.librechat.core.model.insights.UsageKind
+import com.garfiec.librechat.core.model.insights.UsagePage
+import com.garfiec.librechat.core.model.insights.UsagePeriod
+import com.garfiec.librechat.core.model.insights.UsageSection
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
@@ -33,6 +39,36 @@ class InsightsApi(private val client: HttpClient) {
             parameter("page", page)
             parameter("pageSize", pageSize)
         }.body()
+
+    suspend fun itemUsage(item: UsageItem, period: UsagePeriod): UsageDetail =
+        client.get {
+            usage("item", period)
+            parameter("kind", item.kind.wire)
+            parameter("itemId", item.id)
+        }.body()
+
+    /** [page] counts from 1. A null [kind] is every kind. */
+    suspend fun compareUsage(period: UsagePeriod, kind: UsageKind?, leastFirst: Boolean, page: Int): UsagePage =
+        client.get {
+            usage("comparison", period)
+            parameter("kind", kind?.wire)
+            parameter("order", if (leastFirst) "asc" else "desc")
+            parameter("page", page)
+        }.body()
+
+    suspend fun usageSections(period: UsagePeriod): List<UsageSection> = client.get { usage("sections", period) }.body()
+
+    /** These routes refuse a parameter they don't know, and `days` together with the timestamps. */
+    private fun HttpRequestBuilder.usage(view: String, period: UsagePeriod) {
+        url { appendPathSegments("api", "insights", "usage", view) }
+        when (period) {
+            is UsagePeriod.Rolling -> parameter("days", period.days)
+            is UsagePeriod.Between -> {
+                parameter("fromTimestamp", period.from.toString())
+                parameter("toTimestamp", period.to.toString())
+            }
+        }
+    }
 
     private fun HttpRequestBuilder.filters(request: InsightsRequest) {
         parameter("range", request.range)

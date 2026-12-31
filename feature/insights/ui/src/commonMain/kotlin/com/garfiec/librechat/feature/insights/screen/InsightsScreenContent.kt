@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.insights.InsightsDates
+import com.garfiec.librechat.core.model.insights.InsightsScope
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.core.ui.theme.statusColors
@@ -41,10 +42,14 @@ import com.garfiec.librechat.feature.insights.resources.insights_change_down
 import com.garfiec.librechat.feature.insights.resources.insights_change_new
 import com.garfiec.librechat.feature.insights.resources.insights_change_none
 import com.garfiec.librechat.feature.insights.resources.insights_change_up
+import com.garfiec.librechat.feature.insights.resources.insights_conversations
 import com.garfiec.librechat.feature.insights.resources.insights_empty
 import com.garfiec.librechat.feature.insights.resources.insights_empty_detail
+import com.garfiec.librechat.feature.insights.resources.insights_in_period
 import com.garfiec.librechat.feature.insights.resources.insights_new_accounts
 import com.garfiec.librechat.feature.insights.resources.insights_title
+import com.garfiec.librechat.feature.insights.resources.insights_usage
+import com.garfiec.librechat.feature.insights.resources.insights_usage_detail
 import com.garfiec.librechat.feature.insights.resources.insights_was
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsFocus
 import com.garfiec.librechat.feature.insights.viewmodel.InsightsPeriod
@@ -60,6 +65,8 @@ class InsightsActions(
     val onFocusChange: (InsightsFocus) -> Unit = {},
     val onOpenPeople: (quiet: Boolean) -> Unit = {},
     val onOpenConversations: () -> Unit = {},
+    /** Null where the server keeps no usage figures, or not for this account. */
+    val onOpenUsage: (() -> Unit)? = null,
 )
 
 @Composable
@@ -111,7 +118,24 @@ fun InsightsScreenContent(
                         item(key = "cards_${row.first().key}") { CardRow(row, shade) }
                     }
                     item(key = "people") { PeopleCard(shown.people, actions.onOpenPeople, shade) }
-                    item(key = "conversations") { ConversationsCard(shown.conversations, actions.onOpenConversations, shade) }
+                    item(key = "conversations") {
+                        LinkCard(
+                            title = stringResource(Res.string.insights_conversations),
+                            detail = stringResource(Res.string.insights_in_period, shown.conversations),
+                            onOpen = actions.onOpenConversations,
+                            modifier = shade,
+                        )
+                    }
+                    actions.onOpenUsage?.takeIf { uiState.focus?.scope == InsightsScope.ALL }?.let { onOpenUsage ->
+                        item(key = "usage") {
+                            LinkCard(
+                                title = stringResource(Res.string.insights_usage),
+                                detail = stringResource(Res.string.insights_usage_detail),
+                                onOpen = onOpenUsage,
+                                modifier = shade,
+                            )
+                        }
+                    }
                 }
             }
         }

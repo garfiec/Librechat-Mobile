@@ -162,6 +162,8 @@ import com.garfiec.librechat.core.data.repository.ToolFavoritesRepository
 import com.garfiec.librechat.core.data.repository.ToolFavoritesRepositoryImpl
 import com.garfiec.librechat.core.data.repository.TraceRepository
 import com.garfiec.librechat.core.data.repository.TraceRepositoryImpl
+import com.garfiec.librechat.core.data.repository.UsageRepository
+import com.garfiec.librechat.core.data.repository.UsageRepositoryImpl
 import com.garfiec.librechat.core.data.repository.UserRepository
 import com.garfiec.librechat.core.data.repository.UserRepositoryImpl
 import com.garfiec.librechat.core.data.repository.WebSearchReadinessRepository
@@ -641,6 +643,8 @@ val dataModule = module {
     single<InsightsRepository> {
         InsightsRepositoryImpl(api = get(), configRepository = get(), activeAccountProvider = get())
     }
+
+    single<UsageRepository> { UsageRepositoryImpl(api = get(), configRepository = get()) }
 
     single<ArtifactsRepository> {
         ArtifactsRepositoryImpl(
