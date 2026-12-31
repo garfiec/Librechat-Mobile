@@ -36,6 +36,7 @@ import java.io.IOException
  * The shared-link access editor's controller, over the real repository and a mocked API, so error
  * bodies travel the same path they do in the app (HTTP exception → safeApiCall → editor error).
  */
+@Suppress("LargeClass")
 class AclControllerTest {
 
     private val api = mockk<PermissionsApi>()
@@ -769,5 +770,22 @@ class AclControllerTest {
         assertThat(state.entries).hasSize(1)
         // link1's open read only: the dropped write never read its grants back.
         coVerify(exactly = 1) { permissions.getResourcePermissions("sharedLink", "link1") }
+    }
+
+    @Test
+    fun `an event connection is made public by whoever manages events, whatever the role says`() = runTest {
+        role.value = fullRole(sharePublic = true)
+        coEvery { api.getResourceRoles("eventConnection") } returns
+            listOf(AccessRole(accessRoleId = "eventConnection_viewer", name = "com_ui_role_viewer"))
+        coEvery { api.getResourcePermissions("eventConnection", "r1") } returns grants(owner)
+        val manages = MutableStateFlow(false)
+        val controller = AclController(AclPolicy.EventConnection, repository, roleRepository, backgroundScope, manages)
+
+        controller.open("r1")
+        assertThat(controller.awaitReady().canSharePublic).isFalse()
+
+        manages.value = true
+        settle()
+        assertThat(controller.awaitReady().canSharePublic).isTrue()
     }
 }

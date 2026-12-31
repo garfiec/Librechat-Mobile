@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.outlined.Cable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -32,6 +33,8 @@ import com.garfiec.librechat.core.ui.mcp.McpOAuthSignInDialog
 import com.garfiec.librechat.core.ui.resources.artifact_edits_lost
 import com.garfiec.librechat.feature.settings.resources.*
 import com.garfiec.librechat.feature.settings.resources.Res
+import com.garfiec.librechat.feature.settings.resources.settings_event_connections
+import com.garfiec.librechat.feature.settings.resources.settings_event_connections_body
 import com.garfiec.librechat.feature.settings.screen.sections.BackupCodesDialog
 import com.garfiec.librechat.feature.settings.screen.sections.TwoFactorSetupDialog
 import com.garfiec.librechat.feature.settings.viewmodel.AccountSettingsUiState
@@ -97,6 +100,7 @@ fun AccountSettingsContent(
     actions: AccountSettingsActions,
     onNavigateToPasskeys: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenEventConnections: () -> Unit = {},
     integrationAccounts: IntegrationAccountsUiState = IntegrationAccountsUiState(),
     backgroundSignIn: BackgroundSignInUiState = BackgroundSignInUiState(),
     contentPadding: PaddingValues = PaddingValues(),
@@ -203,7 +207,7 @@ fun AccountSettingsContent(
             val legacyConnected = pullRequestAccount.status == PullRequestAccountStatus.CONNECTED ||
                 pullRequestAccount.status == PullRequestAccountStatus.NOT_IN_USE
             val showLegacy = pullRequestAccount.visible && (!integrationAccounts.visible || legacyConnected)
-            if (showLegacy || integrationAccounts.visible || backgroundSignIn.visible) {
+            if (showLegacy || integrationAccounts.visible || integrationAccounts.eventConnections || backgroundSignIn.visible) {
                 item(key = "connections_header") {
                     AdaptiveSectionHeader(stringResource(Res.string.section_connected_accounts))
                 }
@@ -228,6 +232,16 @@ fun AccountSettingsContent(
                     if (integrationAccounts.canAdd) {
                         row(key = "integration_add") {
                             AddIntegrationAccountRow(busy = integrationAccounts.busy, onClick = actions.integrationAccounts.add)
+                        }
+                    }
+                    if (integrationAccounts.eventConnections) {
+                        row(key = "event_connections") {
+                            SettingsRow(
+                                icon = Icons.Outlined.Cable,
+                                title = stringResource(Res.string.settings_event_connections),
+                                summary = stringResource(Res.string.settings_event_connections_body),
+                                onClick = onOpenEventConnections,
+                            )
                         }
                     }
                     if (backgroundSignIn.visible) {
@@ -284,6 +298,7 @@ fun AccountSettingsContent(
                 row = row,
                 disconnecting = integrationAccounts.disconnecting,
                 failed = integrationAccounts.disconnectFailed,
+                stopsEvents = integrationAccounts.eventConnections,
                 onConfirm = actions.confirmIntegrationDisconnect,
                 onDismiss = actions.dismissIntegrationDisconnect,
             )

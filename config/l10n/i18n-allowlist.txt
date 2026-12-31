@@ -183,3 +183,9 @@ site	feature/agents/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/agent
 # see it. Not a UI slot despite the `message: String = "…"` shape.
 site	core/network/src/commonMain/kotlin/com/garfiec/librechat/core/network/sse/SseHttpTransport.kt:40
 
+
+# "Webhook" and "Callback URL" are what the services themselves call these, and the languages that
+# keep them match English letter for letter.
+key	feature/schedules/ui/event_sources
+key	feature/schedules/ui/event_source_url
+key	feature/schedules/ui/event_connect_callback

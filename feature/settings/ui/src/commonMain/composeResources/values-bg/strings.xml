@@ -1172,4 +1172,7 @@
     <string name="code_environment_use_pairing_code">Използване на код за сдвояване</string>
     <string name="code_setup_only_plane">Този компютър ще бъде добавен към %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Клиентски сертификат</string>
+    <string name="settings_event_connections">Връзки за събития</string>
+    <string name="settings_event_connections_body">Акаунти и услуги, които могат да стартират вашите агенти</string>
+    <string name="pr_account_disconnect_events">Тригерите за събития, които следят чрез този акаунт, спират.</string>
 </resources>

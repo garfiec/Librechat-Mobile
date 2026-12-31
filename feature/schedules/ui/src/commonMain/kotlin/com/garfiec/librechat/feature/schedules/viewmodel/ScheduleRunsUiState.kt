@@ -143,6 +143,10 @@ data class ScheduleRunsUiState(
     val hasMore: Boolean = false,
     /** ISO-8601: how far back [resultFilter] has looked, while older pages exist. */
     val lookedBackTo: String? = null,
+    /** The user manages events, so the feed can switch to what they did for [everyone]. */
+    val canSwitchScope: Boolean = false,
+    /** Listing what events did for everyone on the server, whose chats this user can't open. */
+    val everyone: Boolean = false,
     /** Showing one schedule's runs or one automation's events. */
     val filtered: Boolean = false,
 )

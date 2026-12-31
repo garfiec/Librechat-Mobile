@@ -1172,4 +1172,7 @@
     <string name="code_environment_use_pairing_code">به‌جای آن از کد جفت‌سازی استفاده کنید</string>
     <string name="code_setup_only_plane">این رایانه در %1$s افزوده می‌شود.</string>
     <string name="server_certificates_with_client_cert">%1$s · گواهی کلاینت</string>
+    <string name="settings_event_connections">اتصال‌های رویداد</string>
+    <string name="settings_event_connections_body">حساب‌ها و سرویس‌هایی که می‌توانند ایجنت‌های شما را شروع کنند</string>
+    <string name="pr_account_disconnect_events">محرک‌های رویدادی که از طریق این حساب گوش می‌دهند متوقف می‌شوند.</string>
 </resources>

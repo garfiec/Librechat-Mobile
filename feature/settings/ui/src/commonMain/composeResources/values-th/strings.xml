@@ -1155,4 +1155,7 @@
     <string name="code_environment_use_pairing_code">ใช้รหัสจับคู่แทน</string>
     <string name="code_setup_only_plane">คอมพิวเตอร์เครื่องนี้จะถูกเพิ่มไปที่ %1$s</string>
     <string name="server_certificates_with_client_cert">%1$s · ใบรับรองไคลเอนต์</string>
+    <string name="settings_event_connections">การเชื่อมต่อเหตุการณ์</string>
+    <string name="settings_event_connections_body">บัญชีและบริการที่เริ่มเอเจนต์ของคุณได้</string>
+    <string name="pr_account_disconnect_events">ทริกเกอร์เหตุการณ์ที่รับฟังผ่านบัญชีนี้จะหยุดทำงาน</string>
 </resources>

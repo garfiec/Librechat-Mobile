@@ -37,10 +37,14 @@ fun EntryProviderScope<NavKey>.settingsPaneEntries(
     onLogout: () -> Unit,
     onSignInAgain: () -> Unit,
     onNavigateToArchive: () -> Unit,
+    onOpenEventConnections: () -> Unit,
 ) {
-    entry<AppearanceSettings> { SettingsPaneScreen(it, onNavigate, onBack, onLogout, onSignInAgain, onNavigateToArchive) }
-    entry<SettingsCategory> { SettingsPaneScreen(it, onNavigate, onBack, onLogout, onSignInAgain, onNavigateToArchive) }
-    entry<AdvancedSettings> { SettingsPaneScreen(it, onNavigate, onBack, onLogout, onSignInAgain, onNavigateToArchive) }
+    val pane = @Composable { route: SettingsPaneRoute ->
+        SettingsPaneScreen(route, onNavigate, onBack, onLogout, onSignInAgain, onNavigateToArchive, onOpenEventConnections)
+    }
+    entry<AppearanceSettings> { pane(it) }
+    entry<SettingsCategory> { pane(it) }
+    entry<AdvancedSettings> { pane(it) }
 }
 
 /** The bar title of [this] page, on its route and its row on the Settings home. */
@@ -66,6 +70,7 @@ private fun SettingsPaneScreen(
     onLogout: () -> Unit,
     onSignInAgain: () -> Unit,
     onNavigateToArchive: () -> Unit,
+    onOpenEventConnections: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SettingsPageScaffold(
@@ -79,6 +84,7 @@ private fun SettingsPaneScreen(
             onLogout = onLogout,
             onSignInAgain = onSignInAgain,
             onNavigateToArchive = onNavigateToArchive,
+            onOpenEventConnections = onOpenEventConnections,
             onOpenAdvancedSettings = { onNavigate(AdvancedSettings(it)) },
             contentPadding = contentPadding,
             snackbarHostState = snackbarHostState,
@@ -97,6 +103,7 @@ internal fun SettingsPaneContent(
     onLogout: () -> Unit,
     onSignInAgain: () -> Unit,
     onNavigateToArchive: () -> Unit,
+    onOpenEventConnections: () -> Unit,
     onOpenAdvancedSettings: (AdvancedSection) -> Unit,
     contentPadding: PaddingValues,
     snackbarHostState: SnackbarHostState,
@@ -120,6 +127,7 @@ internal fun SettingsPaneContent(
                 onLogout = onLogout,
                 onSignInAgain = onSignInAgain,
                 onNavigateToPasskeys = { onNavigate(Passkeys) },
+                onOpenEventConnections = onOpenEventConnections,
                 contentPadding = contentPadding,
                 snackbarHostState = snackbarHostState,
             )

@@ -1238,4 +1238,7 @@
     <string name="code_environment_use_pairing_code">대신 페어링 코드 사용</string>
     <string name="code_setup_only_plane">이 컴퓨터는 %1$s에 추가됩니다.</string>
     <string name="server_certificates_with_client_cert">%1$s · 클라이언트 인증서</string>
+    <string name="settings_event_connections">이벤트 연결</string>
+    <string name="settings_event_connections_body">에이전트를 시작할 수 있는 계정과 서비스</string>
+    <string name="pr_account_disconnect_events">이 계정으로 지켜보는 이벤트 트리거가 중단됩니다.</string>
 </resources>

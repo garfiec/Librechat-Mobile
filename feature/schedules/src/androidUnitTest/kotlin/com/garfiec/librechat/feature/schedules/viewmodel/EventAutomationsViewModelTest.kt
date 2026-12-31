@@ -5,6 +5,7 @@ import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.Agent
@@ -14,6 +15,7 @@ import com.garfiec.librechat.core.model.events.EventGroup
 import com.garfiec.librechat.core.model.events.EventManualBlock
 import com.garfiec.librechat.core.model.events.EventRun
 import com.garfiec.librechat.core.model.events.EventRunReceipt
+import com.garfiec.librechat.core.model.events.EventSetupAccess
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.EventSubscriptionsResponse
 import com.garfiec.librechat.core.model.events.EventSuspension
@@ -51,6 +53,7 @@ class EventAutomationsViewModelTest {
     private val projectRepository = mockk<ProjectRepository>()
     private val configRepository = mockk<ConfigRepository>()
     private val roleRepository = mockk<RoleRepository>()
+    private val setupRepository = mockk<EventSetupRepository>()
     private val automation = EventSubscription(
         id = "e1",
         connection = "c1",
@@ -65,6 +68,7 @@ class EventAutomationsViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         listed(automation)
+        coEvery { setupRepository.access() } returns Result.Success(EventSetupAccess(use = true))
         coEvery { repository.connections() } returns Result.Success(listOf(EventConnection("c1", "github", "acme")))
         coEvery { repository.grantStates() } returns Result.Success(mapOf("e1" to "active"))
         coEvery { agentRepository.getAgents(any()) } returns Result.Success(listOf(Agent(id = "a1", name = "Triage")))
@@ -294,7 +298,7 @@ class EventAutomationsViewModelTest {
         every { roleRepository.userPermissions } returns
             MutableStateFlow(UserRolePermissions("user", permissions = mapOf("AGENT_EVENTS" to role)))
         return EventAutomationsViewModel(
-            repository, agentRepository, projectRepository, configRepository, roleRepository, automationId,
+            repository, agentRepository, projectRepository, configRepository, roleRepository, setupRepository, automationId,
         )
     }
 }

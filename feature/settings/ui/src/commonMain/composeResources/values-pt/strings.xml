@@ -1257,4 +1257,7 @@
     <string name="code_environment_use_pairing_code">Usar um código de pareamento</string>
     <string name="code_setup_only_plane">Este computador será adicionado em %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Certificado de cliente</string>
+    <string name="settings_event_connections">Conexões de eventos</string>
+    <string name="settings_event_connections_body">Contas e serviços que podem iniciar seus agentes</string>
+    <string name="pr_account_disconnect_events">Os gatilhos de evento que escutam por esta conta param.</string>
 </resources>

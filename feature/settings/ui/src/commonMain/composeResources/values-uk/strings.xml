@@ -1206,4 +1206,7 @@
     <string name="code_environment_use_pairing_code">Використати код сполучення</string>
     <string name="code_setup_only_plane">Цей комп'ютер буде додано до %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Клієнтський сертифікат</string>
+    <string name="settings_event_connections">Підключення подій</string>
+    <string name="settings_event_connections_body">Облікові записи й сервіси, що можуть запускати ваших агентів</string>
+    <string name="pr_account_disconnect_events">Тригери подій, що слухають через цей обліковий запис, зупиняться.</string>
 </resources>

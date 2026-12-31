@@ -30,6 +30,8 @@ data class IntegrationAccountsUiState(
     val accounts: List<IntegrationAccountRow> = emptyList(),
     /** "Add account": the deployment offers a GitHub sign-in for pull requests. */
     val canAdd: Boolean = false,
+    /** What events arrive from can be opened: the server runs events and this user may see them. */
+    val eventConnections: Boolean = false,
     /** A sign-in or default change is out. */
     val busy: Boolean = false,
     val signIn: McpOAuthLaunch.InApp? = null,

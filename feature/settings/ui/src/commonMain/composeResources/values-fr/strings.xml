@@ -1257,4 +1257,7 @@
     <string name="code_environment_use_pairing_code">Utiliser plutôt un code d'appairage</string>
     <string name="code_setup_only_plane">Cet ordinateur sera ajouté sous %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · Certificat client</string>
+    <string name="settings_event_connections">Connexions d'événements</string>
+    <string name="settings_event_connections_body">Comptes et services qui peuvent lancer vos agents</string>
+    <string name="pr_account_disconnect_events">Les déclencheurs par événement qui écoutent via ce compte s'arrêtent.</string>
 </resources>

@@ -9,13 +9,16 @@ import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.data.repository.ScheduleRepository
 import com.garfiec.librechat.core.model.config.isSchedulesEnabled
 import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.events.EventActivity
+import com.garfiec.librechat.core.model.events.EventActivityPage
 import com.garfiec.librechat.core.model.events.EventErrorCode
 import com.garfiec.librechat.core.model.events.offersEventAutomations
+import com.garfiec.librechat.core.model.events.runsAgentEvents
 import com.garfiec.librechat.core.model.permissions.Permission
 import com.garfiec.librechat.core.model.permissions.PermissionType
 import com.garfiec.librechat.core.model.permissions.hasAccessOrPermissive
@@ -30,6 +33,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
@@ -49,7 +53,9 @@ class ScheduleRunsViewModel(
     private val agentRepository: AgentRepository,
     configRepository: ConfigRepository,
     roleRepository: RoleRepository,
+    private val setupRepository: EventSetupRepository,
     private val subject: ActivitySubject,
+    startsWithEveryone: Boolean = false,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleRunsUiState(filtered = subject != ActivitySubject()))
@@ -58,7 +64,9 @@ class ScheduleRunsViewModel(
     /** What is read of one source, in [read] pages; [next] asks for the following one. */
     private class Pages<T>(val items: List<T>, val next: String?, val read: Int)
 
-    private data class Sources(val runs: Boolean, val events: Boolean)
+    private data class Sources(val runs: Boolean, val events: Boolean) {
+        val isEmpty: Boolean get() = !runs && !events
+    }
 
     private var sources = Sources(runs = false, events = false)
     private var schedules: List<Schedule> = emptyList()
@@ -67,6 +75,11 @@ class ScheduleRunsViewModel(
     private var events: Pages<EventActivity>? = null
     private var loading: Job? = null
 
+    /** What the user's own feed reads, and whether they may read everyone's. */
+    private var offered = Sources(runs = false, events = false)
+    private var manages = false
+    private var wantsEveryone = startsWithEveryone
+
     init {
         viewModelScope.launch {
             combine(
@@ -74,23 +87,61 @@ class ScheduleRunsViewModel(
                 configRepository.startupConfig,
                 roleRepository.userPermissions,
             ) { backend, config, role ->
-                Sources(
+                val own = Sources(
                     runs = subject.automationId == null &&
                         BackendVersion.supportsFeature(backend, SCHEDULE_RUN_HISTORY_MIN_VERSION, SCHEDULE_RUN_HISTORY_LANDED) &&
                         isSchedulesEnabled(config?.interfaceConfig?.schedules) &&
                         role.hasAccessOrPermissive(PermissionType.SCHEDULES, Permission.USE),
                     events = subject.scheduleId == null && config.offersEventAutomations(role),
                 )
-            }.distinctUntilChanged().collect { offered ->
-                sources = offered
-                if (!offered.runs) runs = null
-                if (!offered.events) events = null
-                _uiState.update { it.copy(supported = offered.runs, hasEvents = offered.events, isLoading = false) }
-                loading?.cancel()
-                refresh()
+                own to (subject == ActivitySubject() && config.runsAgentEvents())
+            }.distinctUntilChanged().collectLatest { (own, mayBeEveryones) ->
+                offered = own
+                manages = false
+                val asksFirst = mayBeEveryones && (wantsEveryone || own.isEmpty)
+                if (asksFirst) _uiState.update { it.copy(isLoading = true) } else readScope()
+                if (mayBeEveryones) {
+                    manages = setupRepository.access().getOrNull()?.manage == true
+                    if (asksFirst) readScope() else _uiState.update { it.copy(canSwitchScope = manages) }
+                }
             }
         }
     }
+
+    /** Whose activity to list; only offered to whoever manages events. */
+    fun setEveryone(everyone: Boolean) {
+        if (!manages || offered.isEmpty || everyone == _uiState.value.everyone) return
+        wantsEveryone = everyone
+        readScope()
+    }
+
+    /** Reads from the start: neither feed's lines belong in the other. */
+    private fun readScope() {
+        // Someone who has no feed of their own sees everyone's, or nothing.
+        val everyone = manages && (wantsEveryone || offered.isEmpty)
+        if (everyone != _uiState.value.everyone) events = null
+        sources = if (everyone) Sources(runs = false, events = true) else offered
+        if (!sources.runs) runs = null
+        if (!sources.events) events = null
+        loading?.cancel()
+        publish {
+            it.copy(
+                supported = offered.runs,
+                hasEvents = sources.events,
+                canSwitchScope = manages && !offered.isEmpty,
+                everyone = everyone,
+                isLoading = false,
+                isRefreshing = false,
+                isLoadingMore = false,
+                loadFailed = false,
+                moreFailed = false,
+            )
+        }
+        refresh()
+    }
+
+    private suspend fun eventPage(before: String?): Result<EventActivityPage> =
+        if (_uiState.value.everyone) setupRepository.everyonesActivity(before) else eventRepository.activity(subject.automationId, before)
 
     /**
      * Reads the newest lines again. The screen calls it on every return: runs start and end without
@@ -172,7 +223,7 @@ class ScheduleRunsViewModel(
     }
 
     private suspend fun appendEvents(before: String?): Boolean {
-        val page = eventRepository.activity(subject.automationId, before).getOrNull() ?: return false
+        val page = eventPage(before).getOrNull() ?: return false
         val known = events?.items.orEmpty()
         events = Pages(known + page.activity.filter { event -> known.none { it.id == event.id } }, page.next, (events?.read ?: 0) + 1)
         return true
@@ -208,7 +259,7 @@ class ScheduleRunsViewModel(
         var cursor: String? = null
         var pages = 0
         do {
-            when (val result = eventRepository.activity(subject.automationId, cursor)) {
+            when (val result = eventPage(cursor)) {
                 is Result.Success -> {
                     collected += result.data.activity
                     cursor = result.data.next

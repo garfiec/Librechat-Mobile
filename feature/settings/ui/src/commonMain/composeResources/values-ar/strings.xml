@@ -1323,4 +1323,7 @@
     <string name="code_environment_use_pairing_code">استخدام رمز اقتران بدلًا من ذلك</string>
     <string name="code_setup_only_plane">سيُضاف هذا الجهاز ضمن %1$s.</string>
     <string name="server_certificates_with_client_cert">%1$s · شهادة العميل</string>
+    <string name="settings_event_connections">اتصالات الأحداث</string>
+    <string name="settings_event_connections_body">حسابات وخدمات يمكنها تشغيل وكلائك</string>
+    <string name="pr_account_disconnect_events">تتوقف مشغّلات الأحداث التي تستمع عبر هذا الحساب.</string>
 </resources>

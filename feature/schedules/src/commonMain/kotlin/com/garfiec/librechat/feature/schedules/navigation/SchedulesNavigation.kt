@@ -6,6 +6,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.feature.schedules.screen.AutomationsAgent
 import com.garfiec.librechat.feature.schedules.screen.EventAutomationScreen
+import com.garfiec.librechat.feature.schedules.screen.EventConnectionsScreen
+import com.garfiec.librechat.feature.schedules.screen.EventDeadLettersScreen
 import com.garfiec.librechat.feature.schedules.screen.EventEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
@@ -42,8 +44,22 @@ data class ScheduleEditor(
     val agentId: String? = null,
 ) : SchedulesRoute
 
-/** Activity; [scheduleId] or [automationId] narrows it to one schedule or event automation. */
-@Serializable data class ScheduleRunHistory(val scheduleId: String? = null, val automationId: String? = null) : SchedulesRoute
+/**
+ * Activity; [scheduleId] or [automationId] narrows it to one schedule or event automation, and
+ * [everyone] opens it on what events did for everyone, for whoever manages them.
+ */
+@Serializable
+data class ScheduleRunHistory(
+    val scheduleId: String? = null,
+    val automationId: String? = null,
+    val everyone: Boolean = false,
+) : SchedulesRoute
+
+/** What events arrive from (0.9.0-rc1): connected accounts and webhook sources. */
+@Serializable data object EventConnections : SchedulesRoute
+
+/** The deliveries the server gave up on, for whoever may view events. */
+@Serializable data object EventDeadLetters : SchedulesRoute
 
 /** The review of [scheduleId]'s fixed-chat run in [conversationId]; [runId] when already known. */
 @Serializable
@@ -88,6 +104,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onOpenConversation = onOpenConversation,
             onOpenRuns = { onNavigate(ScheduleRunHistory()) },
             onOpenAgent = onOpenAgent,
+            onOpenConnections = { onNavigate(EventConnections) },
             onOpenEvent = { id -> onNavigate(EventAutomation(id)) },
             onCreateEvent = { provider -> onNavigate(EventEditor(provider = provider, agentId = agent?.id)) },
             agent = agent,
@@ -104,6 +121,14 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onEdit = { onNavigate(EventEditor(automationId = key.automationId)) },
         )
     }
+    entry<EventConnections> {
+        EventConnectionsScreen(
+            onBack = onBack,
+            onOpenEveryone = { onNavigate(ScheduleRunHistory(everyone = true)) },
+            onOpenDeadLetters = { onNavigate(EventDeadLetters) },
+        )
+    }
+    entry<EventDeadLetters> { EventDeadLettersScreen(onBack = onBack) }
     entry<EventEditor> { key ->
         EventEditorScreen(
             opening = EventEditorOpening(key.automationId, key.provider, key.agentId),
@@ -130,6 +155,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
     entry<ScheduleRunHistory> { key ->
         ScheduleRunHistoryScreen(
             subject = ActivitySubject(key.scheduleId, key.automationId),
+            everyone = key.everyone,
             onBack = onBack,
             onOpenConversation = onOpenConversation,
             onReview = review,
@@ -154,6 +180,8 @@ val schedulesSerializersModule = SerializersModule {
         subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
         subclass(FixedRunReview::class, FixedRunReview.serializer())
         subclass(EventEditor::class, EventEditor.serializer())
+        subclass(EventConnections::class, EventConnections.serializer())
+        subclass(EventDeadLetters::class, EventDeadLetters.serializer())
         subclass(EventAutomation::class, EventAutomation.serializer())
     }
 }

@@ -1,6 +1,8 @@
 package com.garfiec.librechat.core.network.api
 
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
+import com.garfiec.librechat.core.model.events.AddEventSourceRequest
+import com.garfiec.librechat.core.model.events.AddEventTokenRequest
 import com.garfiec.librechat.core.model.events.CreateEventAutomationRequest
 import com.garfiec.librechat.core.model.events.EventAction
 import com.garfiec.librechat.core.model.events.EventAutomationEdit
@@ -8,7 +10,11 @@ import com.garfiec.librechat.core.model.events.EventChange
 import com.garfiec.librechat.core.model.events.EventCondition
 import com.garfiec.librechat.core.model.events.EventConditions
 import com.garfiec.librechat.core.model.events.EventGroup
+import com.garfiec.librechat.core.model.events.EventSource
+import com.garfiec.librechat.core.model.events.EventSourceSecret
 import com.garfiec.librechat.core.model.events.EventWindow
+import com.garfiec.librechat.core.model.events.InstallEventAppRequest
+import com.garfiec.librechat.core.model.events.MarkEventConnectionRequest
 import com.garfiec.librechat.core.model.events.RenewEventGrant
 import com.garfiec.librechat.core.model.events.RunEventRequest
 import com.garfiec.librechat.core.model.events.SetEventEnabledRequest
@@ -161,5 +167,52 @@ class AgentEventsApiTest {
             "GET /api/agents/events/activity",
             "GET /api/agents/events/subscriptions/s1/activity?before=b%3D1%26c",
         ).inOrder()
+    }
+
+    @Test
+    fun `setup requests reach their own routes and send only what was given`() = runTest {
+        val connection = api("""{"id":"c1","provider":"github","account":{"id":"1","name":"acme"}}""")
+        connection.markConnection("c1", MarkEventConnectionRequest("suspended"))
+        connection.addToken(AddEventTokenRequest(token = "t"))
+        connection.addToken(AddEventTokenRequest(integration = "i1"))
+        api("""{"url":"https://a","authorize":"https://b"}""").installApp(InstallEventAppRequest("linear"))
+        api("""{"source":{"id":"s1","name":"CI"},"secret":"x"}""").run {
+            addSource(AddEventSourceRequest("CI"))
+            rotateSecret("s1")
+        }
+        api("""{"id":"s1","name":"CI"}""").retireSecret("s1")
+        api("""{"letters":[],"total":0}""").deadLetters(limit = 20, offset = 40)
+        api("""{"activity":[]}""").everyonesActivity("p2")
+        api("{}").run {
+            removeConnection("c1")
+            removeToken("c2")
+            removeSource("s1")
+            requeueLetter("d1")
+            dismissLetter("d1")
+        }
+
+        val base = "/api/agents/events/setup"
+        assertThat(sent).containsExactly(
+            """PATCH $base/connections/c1 {"status":"suspended"}""",
+            """POST $base/tokens {"token":"t"}""",
+            """POST $base/tokens {"integration":"i1"}""",
+            """POST $base/connections/install {"provider":"linear"}""",
+            """POST $base/sources {"name":"CI"}""",
+            "POST $base/sources/s1/rotate",
+            "POST $base/sources/s1/retire",
+            "GET $base/dead?limit=20&offset=40",
+            "GET $base/activity?before=p2",
+            "DELETE $base/connections/c1",
+            "DELETE $base/tokens/c2",
+            "DELETE $base/sources/s1",
+            "POST $base/dead/d1/requeue",
+            "DELETE $base/dead/d1",
+        ).inOrder()
+    }
+
+    @Test
+    fun `a token or a secret never prints`() {
+        assertThat(AddEventTokenRequest(token = "ghp_x").toString()).doesNotContain("ghp_x")
+        assertThat(EventSourceSecret(EventSource("s1"), "whsec_x").toString()).doesNotContain("whsec_x")
     }
 }

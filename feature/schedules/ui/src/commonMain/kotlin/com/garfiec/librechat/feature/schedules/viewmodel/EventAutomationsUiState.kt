@@ -3,6 +3,7 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 import androidx.compose.runtime.Immutable
 import com.garfiec.librechat.core.model.events.EventConnection
 import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventSetupAccess
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.EventTestResult
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
@@ -26,6 +27,8 @@ data class EventAutomationsUiState(
     val notRecorded: Boolean = false,
     /** The connections shared with this user; null while unread. */
     val connections: List<EventConnection>? = null,
+    /** The list: what this user may do with event connections. */
+    val setupAccess: EventSetupAccess = EventSetupAccess(),
     /** The deployment lets an owner start a run by hand. */
     val manualRuns: Boolean = false,
     /** The agents this user can open, by id. */

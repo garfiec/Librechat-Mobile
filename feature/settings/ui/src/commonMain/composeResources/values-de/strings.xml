@@ -1255,4 +1255,7 @@
     <string name="code_environment_use_pairing_code">Stattdessen einen Kopplungscode verwenden</string>
     <string name="code_setup_only_plane">Dieser Computer wird unter %1$s hinzugefügt.</string>
     <string name="server_certificates_with_client_cert">%1$s · Client-Zertifikat</string>
+    <string name="settings_event_connections">Ereignisverbindungen</string>
+    <string name="settings_event_connections_body">Konten und Dienste, die deine Agents starten können</string>
+    <string name="pr_account_disconnect_events">Ereignisauslöser, die über dieses Konto lauschen, hören auf.</string>
 </resources>

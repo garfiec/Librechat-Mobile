@@ -24,7 +24,8 @@ internal val BUILT_IN_ACCESS_ROLE_LABELS: Map<String, StringResource> = mapOf(
 )
 
 /** The resource types whose seeded roles carry the `com_ui_role_*` names above. */
-private val BUILT_IN_ROLE_RESOURCE_TYPES = setOf(ResourceType.AGENT, ResourceType.SKILL, ResourceType.PROJECT)
+private val BUILT_IN_ROLE_RESOURCE_TYPES =
+    setOf(ResourceType.AGENT, ResourceType.SKILL, ResourceType.PROJECT, ResourceType.EVENT_CONNECTION)
 
 /** Upstream `AccessRoleIds`: `agent_viewer`, `skill_owner`, and so on. */
 private fun builtInRoleId(resourceType: String, suffix: String) = "${resourceType}_$suffix"

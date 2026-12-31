@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.events.AGENT_EVENTS_NOT_SUPPORTED
@@ -45,6 +46,7 @@ class EventAutomationsViewModel(
     private val projectRepository: ProjectRepository,
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
+    private val setupRepository: EventSetupRepository,
     private val automationId: String? = null,
 ) : ViewModel() {
 
@@ -191,6 +193,7 @@ class EventAutomationsViewModel(
         val connections = async { repository.connections() }
         val grants = async { repository.grantStates() }
         val agents = async { agentRepository.getAgents() }
+        val setup = if (automationId == null) async { setupRepository.access() } else null
         val runs = automationId?.let { async { repository.runs(it) } }
         val grant = automationId?.let { async { repository.grant(it) } }
         val listed = repository.list()
@@ -198,6 +201,7 @@ class EventAutomationsViewModel(
         val grantStates = grants.await().getOrNull().orEmpty()
         val names = agents.await().getOrNull()?.associate { it.id to it.name.orEmpty() }
         val lastRuns = runs?.await()
+        val setupAccess = setup?.await()?.getOrNull()
         val access = grant?.await()?.getOrNull()
         val projectId = listed.getOrNull()?.subscriptions?.firstOrNull { it.id == automationId }?.chatProjectId
         val project = projectId?.let { projectRepository.getProject(it) }
@@ -208,6 +212,7 @@ class EventAutomationsViewModel(
                 runs = lastRuns?.getOrNull() ?: state.runs,
                 runsFailed = lastRuns is Result.Error,
                 connections = connected?.values?.toList() ?: state.connections,
+                setupAccess = setupAccess ?: state.setupAccess,
                 grant = access ?: state.grant,
                 project = when (project) {
                     is Result.Success -> listOf(ProjectChoice(project.data.id, project.data.name))

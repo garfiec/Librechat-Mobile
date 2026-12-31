@@ -117,20 +117,19 @@ internal fun eventEditorErrorLabel(error: EventEditorError): String = when (erro
     EventEditorError.Reason.FAILED -> stringResource(Res.string.event_error_generic)
 }
 
-/** Upstream `ConnectionHookNeed`: a fine-grained token's permission, or a classic token's scope by its name. */
 @Composable
 private fun hooksErrorLabel(target: String?, need: String?): String = when {
     target == null -> stringResource(Res.string.event_error_hooks)
     need == null -> stringResource(Res.string.event_error_hooks_target, target)
-    else -> stringResource(
-        Res.string.event_error_hooks_need,
-        target,
-        when (need) {
-            "repository_hooks" -> stringResource(Res.string.event_need_repository_hooks)
-            "organization_hooks" -> stringResource(Res.string.event_need_organization_hooks)
-            else -> stringResource(Res.string.event_need_scope, need)
-        },
-    )
+    else -> stringResource(Res.string.event_error_hooks_need, target, eventNeedLabel(need))
+}
+
+/** Upstream `ConnectionHookNeed`: a fine-grained token's permission, or a classic token's scope by its name. */
+@Composable
+internal fun eventNeedLabel(need: String): String = when (need) {
+    "repository_hooks" -> stringResource(Res.string.event_need_repository_hooks)
+    "organization_hooks" -> stringResource(Res.string.event_need_organization_hooks)
+    else -> stringResource(Res.string.event_need_scope, need)
 }
 
 internal fun eventManualBlockLabel(block: EventManualBlock): StringResource = when (block) {

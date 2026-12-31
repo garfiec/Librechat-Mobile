@@ -40,6 +40,7 @@ import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicato
 import com.garfiec.librechat.core.ui.components.AdaptiveFilterChip
 import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
+import com.garfiec.librechat.core.ui.components.AdaptiveSegmentedChoice
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
 import com.garfiec.librechat.core.ui.components.topbar.AdaptiveTopBar
@@ -65,6 +66,9 @@ import com.garfiec.librechat.feature.schedules.resources.event_activity_partial
 import com.garfiec.librechat.feature.schedules.resources.event_error_connection
 import com.garfiec.librechat.feature.schedules.resources.event_outcome_skipped
 import com.garfiec.librechat.feature.schedules.resources.event_runs_none
+import com.garfiec.librechat.feature.schedules.resources.event_scope_everyone
+import com.garfiec.librechat.feature.schedules.resources.event_scope_everyone_empty
+import com.garfiec.librechat.feature.schedules.resources.event_scope_mine
 import com.garfiec.librechat.feature.schedules.resources.schedule_run_at_duration
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_deleted_schedule
 import com.garfiec.librechat.feature.schedules.resources.schedule_runs_empty_body
@@ -100,6 +104,7 @@ class ScheduleRunsActions(
     /** The page of what an event is about. */
     val onOpenLink: (url: String) -> Unit = {},
     val onResultFilterChange: (RunResultFilter) -> Unit = {},
+    val onScopeChange: (everyone: Boolean) -> Unit = {},
 )
 
 /** What the user's schedules and event automations did, newest first (web Automations "Activity"). */
@@ -134,6 +139,7 @@ fun ScheduleRunHistoryContent(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            if (uiState.canSwitchScope) ScopeChoice(uiState.everyone, actions.onScopeChange)
             if (uiState.hasRuns) ResultFilterChips(uiState.resultFilter, actions.onResultFilterChange)
             AdaptivePullToRefreshBox(
                 isRefreshing = uiState.isRefreshing,
@@ -180,7 +186,11 @@ fun ScheduleRunHistoryContent(
                         items(uiState.rows, key = { it.id }) { row ->
                             when (row) {
                                 is ScheduleRunRow -> ScheduleRunCard(row, actions.onOpenConversation, actions.onReview)
-                                is EventActivityRow -> EventActivityCard(row, actions.onOpenConversation, actions.onOpenLink)
+                                is EventActivityRow -> EventActivityCard(
+                                    row = row,
+                                    onOpenConversation = actions.onOpenConversation.takeUnless { uiState.everyone },
+                                    onOpenLink = actions.onOpenLink,
+                                )
                             }
                         }
                         if (uiState.hasMore || uiState.isLoadingMore) {
@@ -196,6 +206,16 @@ fun ScheduleRunHistoryContent(
 }
 
 @Composable
+private fun ScopeChoice(everyone: Boolean, onChange: (Boolean) -> Unit) {
+    AdaptiveSegmentedChoice(
+        options = listOf(stringResource(Res.string.event_scope_mine), stringResource(Res.string.event_scope_everyone)),
+        selectedIndex = if (everyone) 1 else 0,
+        onSelect = { onChange(it == 1) },
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp),
+    )
+}
+
+@Composable
 private fun NothingYet(uiState: ScheduleRunsUiState) = CenteredNotice(
     title = stringResource(
         when {
@@ -206,6 +226,7 @@ private fun NothingYet(uiState: ScheduleRunsUiState) = CenteredNotice(
     ),
     body = when {
         uiState.filtered -> null
+        uiState.everyone -> stringResource(Res.string.event_scope_everyone_empty)
         uiState.hasEvents -> stringResource(Res.string.event_activity_empty_body)
         else -> stringResource(Res.string.schedule_runs_empty_body)
     },
@@ -382,12 +403,12 @@ internal fun ScheduleRunCard(
 }
 
 @Composable
-private fun EventActivityCard(row: EventActivityRow, onOpenConversation: (String) -> Unit, onOpenLink: (String) -> Unit) {
+private fun EventActivityCard(row: EventActivityRow, onOpenConversation: ((String) -> Unit)?, onOpenLink: (String) -> Unit) {
     val event = row.event
-    val chat = event.run?.chatId
+    val chat = event.run?.chatId.takeIf { onOpenConversation != null }
     val url = event.url
     AdaptiveCard(
-        onClick = { chat?.let(onOpenConversation) },
+        onClick = { chat?.let { onOpenConversation?.invoke(it) } },
         enabled = chat != null,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -428,7 +449,14 @@ private fun ActivityTitle(icon: ImageVector, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Spacer(Modifier.size(8.dp))
-        Text(text = title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            // A card with no chat to open isn't an unavailable one.
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

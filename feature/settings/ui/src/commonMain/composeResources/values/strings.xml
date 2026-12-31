@@ -1091,6 +1091,7 @@
     <string name="pr_account_disconnect">Disconnect</string>
     <string name="pr_account_disconnect_title">Disconnect %1$s?</string>
     <string name="pr_account_disconnect_description">Pull requests will no longer be looked up with your account. You can connect it again at any time.</string>
+    <string name="pr_account_disconnect_events">Event triggers that listen through this account stop.</string>
     <string name="pr_account_disconnect_error">Couldn't disconnect. Try again.</string>
     <string name="pr_account_connect_error">Couldn't start connecting. Try again.</string>
     <string name="pr_account_not_available">Connecting an account isn't available on this server.</string>
@@ -1279,4 +1280,6 @@
     <string name="import_error_read">Could not read the chosen file.</string>
     <string name="import_error_previews">This export holds shortened tool output, which would import incomplete. Export the chats again from the web.</string>
     <string name="server_certificates_with_client_cert">%1$s · Client certificate</string>
+    <string name="settings_event_connections">Event connections</string>
+    <string name="settings_event_connections_body">Accounts and services that can start your agents</string>
 </resources>

@@ -1172,4 +1172,7 @@
     <string name="code_environment_use_pairing_code">Bunun yerine eşleştirme kodu kullan</string>
     <string name="code_setup_only_plane">Bu bilgisayar %1$s altına eklenecek.</string>
     <string name="server_certificates_with_client_cert">%1$s · İstemci sertifikası</string>
+    <string name="settings_event_connections">Olay bağlantıları</string>
+    <string name="settings_event_connections_body">Ajanlarınızı başlatabilen hesaplar ve hizmetler</string>
+    <string name="pr_account_disconnect_events">Bu hesap üzerinden dinleyen olay tetikleyicileri durur.</string>
 </resources>

@@ -25,6 +25,9 @@ object ResourceType {
     const val PROJECT = "project"
     const val ARTIFACT = "artifact"
 
+    /** A connection event automations listen to, a webhook source among them. */
+    const val EVENT_CONNECTION = "eventConnection"
+
     /** A Marketplace v2 listing: who can find and install it, never anything on its source. */
     const val LISTING = "listing"
 }

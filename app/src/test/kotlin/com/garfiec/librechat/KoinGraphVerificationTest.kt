@@ -56,6 +56,7 @@ import com.garfiec.librechat.core.data.repository.ConversationRepository
 import com.garfiec.librechat.core.data.repository.DraftRepository
 import com.garfiec.librechat.core.data.repository.EndpointTokenRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.EventSetupRepository
 import com.garfiec.librechat.core.data.repository.EventWatchRepository
 import com.garfiec.librechat.core.data.repository.FavoritesRepository
 import com.garfiec.librechat.core.data.repository.FileExclusionRepository
@@ -330,6 +331,7 @@ class KoinGraphVerificationTest {
             PullRequestConnectionRepository::class,
             PullRequestRepository::class,
             EventAutomationRepository::class,
+            EventSetupRepository::class,
             EventWatchRepository::class,
             FileExclusionRepository::class,
             CodeRunRepository::class,
