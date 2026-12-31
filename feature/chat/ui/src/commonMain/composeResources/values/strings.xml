@@ -567,7 +567,6 @@
     <string name="artifact_dialog_ok">OK</string>
     <!-- On such a message, once a page has shown several in a row: shows no more from that page. -->
     <string name="artifact_dialog_stop">Stop messages from this page</string>
-    <string name="cd_share_artifact">Share artifact</string>
     <string name="cd_add_artifact_to_home_screen">Add to Home screen</string>
     <string name="add_to_home_screen_dialog_title">Add to Home screen</string>
     <string name="add_to_home_screen_dialog_name_label">Name</string>
@@ -582,8 +581,34 @@
     <string name="cd_previous_version">Previous version</string>
     <string name="cd_next_version">Next version</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">View source</string>
     <string name="artifact_view_preview">View preview</string>
+    <string name="artifact_editing">Editing</string>
+    <string name="artifact_edit_conflict">This artifact changed elsewhere. Your text is kept.</string>
+    <string name="artifact_edit_see_change">See the change</string>
+    <string name="artifact_edit_save_mine">Save mine</string>
+    <string name="artifact_edit_change_title">Changed elsewhere</string>
+    <string name="artifact_edit_gone">This artifact can’t be edited any more: its message was changed or deleted.</string>
+    <string name="artifact_edit_gone_text">This artifact can’t be edited any more: its message was changed or deleted. Copy your text if you want to keep it.</string>
+    <string name="artifact_edit_writing">The reply is still being written. You can edit this artifact when it’s done.</string>
+    <string name="artifact_edit_not_now">Not saved: a reply is still being written in this chat. Try again when it’s done.</string>
+    <string name="artifact_edit_ends_early">Not saved: part of this text would end the artifact too early. Look for a line with only ``` or one that starts with :::.</string>
+    <string name="artifact_edit_formula">Not saved: the server would change a formula written as %1$s. Use a single $ on each side instead.</string>
+    <string name="artifact_edit_unclear">The connection was lost, so it isn’t clear whether your changes were saved. Save again to make sure.</string>
+    <string name="artifact_edit_restored">Your unsaved changes are back.</string>
+    <string name="artifact_edit_lost">The app was closed, and your unsaved changes were lost.</string>
+    <string name="artifact_edit_offline">Not saved: no connection to the server.</string>
+    <string name="artifact_edit_signed_out">Not saved: your session has ended. Sign in again to go on.</string>
+    <string name="artifact_edit_may_not">Not saved: this message can’t be changed.</string>
+    <string name="artifact_edit_blocked">Not saved: this server’s content rules don’t allow this text.</string>
+    <string name="artifact_edit_too_large">Not saved: this text is larger than this server allows.</string>
+    <string name="artifact_edit_too_often">Not saved: too many requests in a short time. Try again in a few minutes.</string>
+    <string name="artifact_edit_failed">Not saved. Your text is still here; try again.</string>
+    <string name="artifact_edit_not_finished">Couldn’t finish saving your artifact. Your text is kept: edit the artifact again to go on.</string>
+    <string name="artifact_edit_not_finished_lost">Couldn’t finish saving your artifact, and this device couldn’t store your text.</string>
+    <string name="artifact_restart">Restart</string>
+    <string name="artifact_save_png">Save as PNG</string>
+    <string name="artifact_save_svg">Save as SVG</string>
+    <string name="artifact_share_source">Share source</string>
     <string name="artifact_incomplete">Incomplete</string>
 
     <!-- Prompts -->

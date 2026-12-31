@@ -524,7 +524,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">Abrir artefacto</string>
-    <string name="cd_share_artifact">Compartir artefacto</string>
     <string name="cd_add_artifact_to_home_screen">Añadir a la pantalla de inicio</string>
     <string name="add_to_home_screen_dialog_title">Añadir a la pantalla de inicio</string>
     <string name="add_to_home_screen_dialog_name_label">Nombre</string>
@@ -539,8 +538,34 @@
     <string name="cd_previous_version">Versión anterior</string>
     <string name="cd_next_version">Versión siguiente</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">Ver código fuente</string>
     <string name="artifact_view_preview">Ver vista previa</string>
+    <string name="artifact_editing">Editando</string>
+    <string name="artifact_edit_conflict">Este artefacto cambió en otro lugar. Tu texto se conserva.</string>
+    <string name="artifact_edit_see_change">Ver el cambio</string>
+    <string name="artifact_edit_save_mine">Guardar lo mío</string>
+    <string name="artifact_edit_change_title">Cambiado en otro lugar</string>
+    <string name="artifact_edit_gone">Este artefacto ya no se puede editar: su mensaje se cambió o se eliminó.</string>
+    <string name="artifact_edit_gone_text">Este artefacto ya no se puede editar: su mensaje se cambió o se eliminó. Copia tu texto si quieres conservarlo.</string>
+    <string name="artifact_edit_writing">La respuesta aún se está escribiendo. Podrás editar este artefacto cuando termine.</string>
+    <string name="artifact_edit_not_now">No se guardó: aún se está escribiendo una respuesta en este chat. Inténtalo de nuevo cuando termine.</string>
+    <string name="artifact_edit_ends_early">No se guardó: parte de este texto terminaría el artefacto demasiado pronto. Busca una línea que solo tenga ``` o que empiece por :::.</string>
+    <string name="artifact_edit_formula">No se guardó: el servidor cambiaría una fórmula escrita como %1$s. Usa un solo $ a cada lado.</string>
+    <string name="artifact_edit_unclear">Se perdió la conexión, así que no está claro si tus cambios se guardaron. Guarda de nuevo para asegurarte.</string>
+    <string name="artifact_edit_restored">Has recuperado tus cambios sin guardar.</string>
+    <string name="artifact_edit_lost">La aplicación se cerró y perdiste tus cambios sin guardar.</string>
+    <string name="artifact_edit_offline">No se guardó: sin conexión con el servidor.</string>
+    <string name="artifact_edit_signed_out">No se guardó: tu sesión terminó. Vuelve a iniciar sesión para continuar.</string>
+    <string name="artifact_edit_may_not">No se guardó: este mensaje no se puede cambiar.</string>
+    <string name="artifact_edit_blocked">No se guardó: las reglas de contenido de este servidor no permiten este texto.</string>
+    <string name="artifact_edit_too_large">No se guardó: este texto es más grande de lo que permite este servidor.</string>
+    <string name="artifact_edit_too_often">No se guardó: demasiadas solicitudes en poco tiempo. Inténtalo de nuevo en unos minutos.</string>
+    <string name="artifact_edit_failed">No se guardó. Tu texto sigue aquí; inténtalo de nuevo.</string>
+    <string name="artifact_edit_not_finished">No se pudo terminar de guardar el artefacto. Tu texto se conserva: vuelve a editar el artefacto para continuar.</string>
+    <string name="artifact_edit_not_finished_lost">No se pudo terminar de guardar el artefacto y este dispositivo no pudo guardar tu texto.</string>
+    <string name="artifact_restart">Reiniciar</string>
+    <string name="artifact_save_png">Guardar como PNG</string>
+    <string name="artifact_save_svg">Guardar como SVG</string>
+    <string name="artifact_share_source">Compartir código fuente</string>
     <string name="artifact_incomplete">Incompleto</string>
     <!-- Prompts -->
     <string name="prompts_library">Biblioteca de prompts</string>

@@ -3,19 +3,15 @@ package com.garfiec.librechat.feature.chat.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,19 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.exhibits.isolated
 import com.garfiec.librechat.core.model.exhibits.visible
-import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
-import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.EmptyState
 import com.garfiec.librechat.core.ui.components.ErrorBanner
 import com.garfiec.librechat.core.ui.components.LoadingIndicator
@@ -54,8 +43,11 @@ import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.platform.formatFileSize
 import com.garfiec.librechat.feature.chat.components.CodeEditor
+import com.garfiec.librechat.feature.chat.components.EditorLayout
+import com.garfiec.librechat.feature.chat.components.EditorNotice
+import com.garfiec.librechat.feature.chat.components.EditorNoticeButton
+import com.garfiec.librechat.feature.chat.components.EditorNoticeButtons
 import com.garfiec.librechat.feature.chat.components.MAX_EDITED_BYTES
-import com.garfiec.librechat.feature.chat.components.codeTextStyle
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.cd_close
 import com.garfiec.librechat.feature.chat.resources.edit
@@ -142,33 +134,18 @@ fun LibraryArtifactEditorContent(
             )
         },
     ) { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding).imePadding()) {
-            // With the keyboard up on a small screen, a long notice leaves the text its half.
-            val noticeHeight = maxHeight / 2
-            // Where that would leave under three lines of text, only what must be seen stays: over the text
-            // when a line and a half fit below, otherwise at its side.
-            val line = with(LocalDensity.current) { codeTextStyle().lineHeight.toDp() }
-            val isTight = isKeyboardUp && maxHeight < 96.dp + line * 6
-            val isBeside = isTight && maxHeight < 8.dp + line * 2.5f && (state.notKept || state.notice != null)
-            val isStacked = maxWidth < 600.dp && maxHeight >= line * 5
-            val half = maxWidth / 2
-            Column(Modifier.fillMaxSize()) {
-                if (isTight) {
-                    if (!isBeside) NoticeLines(state, isStacked)
-                } else {
-                    Column(Modifier.heightIn(max = noticeHeight).verticalScroll(rememberScrollState())) {
-                        if (state.notKept) Notice(stringResource(Res.string.library_edit_not_kept), isError = true)
-                        state.notice?.let { Notice(it, state, actions) }
-                    }
-                    state.file?.let { FileRow(it, state, actions.onChoose) }
-                }
-                AdaptiveDivider()
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    Box(Modifier.padding(end = if (isBeside) half else 0.dp)) { EditorBody(state, actions.onRetry) }
-                    if (isBeside) Box(Modifier.align(Alignment.TopEnd).width(half)) { NoticeLines(state, isStacked = false) }
-                }
-            }
-        }
+        val notices = listOfNotNull(
+            if (state.notKept) EditorNotice(stringResource(Res.string.library_edit_not_kept), isError = true) else null,
+            state.notice?.let { notice ->
+                EditorNotice(notice.text(hasChanges = state.changed.isNotEmpty()), notice.isError) { NoticeActions(notice, state, actions) }
+            },
+        )
+        EditorLayout(
+            notices = notices,
+            isKeyboardUp = isKeyboardUp,
+            modifier = Modifier.padding(padding),
+            header = { state.file?.let { FileRow(it, state, actions.onChoose) } },
+        ) { EditorBody(state, actions.onRetry) }
     }
     state.question?.let { LibraryEditorQuestions(it, actions.question) }
 }
@@ -247,81 +224,26 @@ private fun NotEditable(title: String, reason: String? = null) = BoxWithConstrai
     )
 }
 
-/** A line of each notice, which closes the keyboard when tapped, to make room for all it says and offers. */
 @Composable
-private fun NoticeLines(state: LibraryArtifactEditorUiState, isStacked: Boolean) {
-    val lines = listOfNotNull(
-        if (state.notKept) stringResource(Res.string.library_edit_not_kept) to true else null,
-        state.notice?.let { it.text(hasChanges = state.changed.isNotEmpty()) to it.isError },
-    )
-    if (isStacked) {
-        Column { lines.forEach { (text, isError) -> NoticeLine(text, isError, Modifier.fillMaxWidth()) } }
-    } else {
-        Row { lines.forEach { (text, isError) -> NoticeLine(text, isError, Modifier.weight(1f)) } }
-    }
-}
-
-@Composable
-private fun NoticeLine(text: String, isError: Boolean, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val focus = LocalFocusManager.current
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (isError) colors.onErrorContainer else colors.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.background(if (isError) colors.errorContainer else colors.surfaceContainerHigh)
-            .clickable(role = Role.Button) { focus.clearFocus() }
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-    )
-}
-
-@Composable
-private fun Notice(text: String, isError: Boolean, more: @Composable () -> Unit = {}) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth()
-            .background(if (isError) colors.errorContainer else colors.surfaceContainerHigh)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isError) colors.onErrorContainer else colors.onSurface,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(bottom = 8.dp),
-        )
-        more()
-    }
-}
-
-@Composable
-private fun Notice(notice: LibraryEditorNotice, state: LibraryArtifactEditorUiState, actions: LibraryArtifactEditorActions) {
+private fun NoticeActions(notice: LibraryEditorNotice, state: LibraryArtifactEditorUiState, actions: LibraryArtifactEditorActions) {
     val enabled = !state.publishing
-    Notice(notice.text(hasChanges = state.changed.isNotEmpty()), notice.isError) {
-        if (notice is LibraryEditorNotice.BuildFailed) notice.problems.forEach { Problem(it, actions.onProblem) }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            when (notice) {
-                is LibraryEditorNotice.Conflict -> if (notice.paths.isEmpty()) {
-                    NoticeButton(stringResource(Res.string.library_edit_on_top), enabled, actions.onPublishOnTop)
-                } else {
-                    NoticeButton(stringResource(Res.string.library_edit_see_version, notice.version), enabled) {
-                        actions.onSeeVersion(notice.version)
-                    }
-                    NoticeButton(stringResource(Res.string.library_edit_replace), enabled, actions.onReplace)
+    if (notice is LibraryEditorNotice.BuildFailed) notice.problems.forEach { Problem(it, actions.onProblem) }
+    EditorNoticeButtons {
+        when (notice) {
+            is LibraryEditorNotice.Conflict -> if (notice.paths.isEmpty()) {
+                EditorNoticeButton(stringResource(Res.string.library_edit_on_top), enabled, actions.onPublishOnTop)
+            } else {
+                EditorNoticeButton(stringResource(Res.string.library_edit_see_version, notice.version), enabled) {
+                    actions.onSeeVersion(notice.version)
                 }
-                LibraryEditorNotice.Unclear, is LibraryEditorNotice.NotYet ->
-                    NoticeButton(stringResource(Res.string.library_edit_check_again), enabled, actions.onCheckAgain)
-                else -> Unit
+                EditorNoticeButton(stringResource(Res.string.library_edit_replace), enabled, actions.onReplace)
             }
+            LibraryEditorNotice.Unclear, is LibraryEditorNotice.NotYet ->
+                EditorNoticeButton(stringResource(Res.string.library_edit_check_again), enabled, actions.onCheckAgain)
+            else -> Unit
         }
     }
 }
-
-@Composable
-private fun NoticeButton(label: String, enabled: Boolean, onClick: () -> Unit) =
-    AdaptiveTextButton(onClick = onClick, enabled = enabled) { Text(label) }
 
 /** Where the build failed, which opens there when the build says so. */
 @Composable

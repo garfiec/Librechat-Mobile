@@ -10,7 +10,9 @@ import com.garfiec.librechat.core.data.db.entity.MessageEntity
 import com.garfiec.librechat.core.data.mapper.toEntity
 import com.garfiec.librechat.core.data.mapper.toModel
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.EditArtifactRequest
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTexts
 import com.garfiec.librechat.core.model.content.MessageContentPart
 import com.garfiec.librechat.core.model.request.UpdateMessageRequest
 import com.garfiec.librechat.core.network.api.MessagesApi
@@ -23,6 +25,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Before
 import org.junit.Test
 
@@ -172,4 +176,52 @@ class MessageContentPartEditTest {
         assertThat(result).isInstanceOf(Result.Error::class.java)
         coVerify(exactly = 0) { messageDao.upsertReindexed(any()) }
     }
+
+    @Test
+    fun `an artifact edit puts the answered texts into the cached message`() = runTest {
+        val call = MessageContentPart(type = ContentType.TOOL_CALL)
+        coEvery { messageDao.getByIdForAccount("a1", account.value) } returns cached(textPart("old"), call, textPart("same"))
+        coEvery { messagesApi.editArtifact("a1", any()) } returns answer
+        val written = slot<MessageEntity>()
+        coEvery { messageDao.upsertReindexed(capture(written)) } returns Unit
+
+        val result = repository.editArtifact("a1", EditArtifactRequest(0, "x", "y", revision = 1), account)
+
+        val message = (result as Result.Success).data
+        // A text the server stores as an object holds no artifact for it.
+        assertThat(message.texts).isEqualTo(MessageTexts(listOf("new", null, null), "flat"))
+        assertThat(message.revisions).containsExactly(0, 2)
+        assertThat(written.captured.toModel().content!!.map { it.text }).containsExactly("new", null, "same").inOrder()
+        assertThat(written.captured.accountId).isEqualTo(account.value)
+    }
+
+    @Test
+    fun `an artifact edit never caches a message that wasn't`() = runTest {
+        coEvery { messageDao.getByIdForAccount(any(), any()) } returns null
+        coEvery { messagesApi.editArtifact("a1", any()) } returns answer
+
+        repository.editArtifact("a1", EditArtifactRequest(0, "x", "y", revision = 1), account)
+
+        coVerify(exactly = 0) { messageDao.upsertReindexed(any()) }
+    }
+
+    @Test
+    fun `an artifact edit is not sent after a switch to another account`() = runTest {
+        val result = repository.editArtifact("a1", EditArtifactRequest(0, "x", "y", revision = 1), AccountId("srv:user-b"))
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        coVerify(exactly = 0) { messagesApi.editArtifact(any(), any()) }
+    }
+
+    @Test
+    fun `a message the server no longer has is no artifact message`() = runTest {
+        coEvery { messagesApi.getRawMessage("c1", "a1") } returns emptyList()
+
+        assertThat((repository.getArtifactMessage("c1", "a1", account) as Result.Success).data).isNull()
+    }
+
+    private val answer = Json.parseToJsonElement(
+        """{"text":"flat","artifactRevisions":{"0":2},"content":[{"type":"text","text":"new"},{"type":"tool_call"},
+            {"type":"text","text":{"value":"same"}}]}""",
+    ).jsonObject
 }

@@ -515,7 +515,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">アーティファクトを開く</string>
-    <string name="cd_share_artifact">アーティファクトを共有</string>
     <string name="cd_add_artifact_to_home_screen">ホーム画面に追加</string>
     <string name="add_to_home_screen_dialog_title">ホーム画面に追加</string>
     <string name="add_to_home_screen_dialog_name_label">名前</string>
@@ -530,8 +529,34 @@
     <string name="cd_previous_version">前のバージョン</string>
     <string name="cd_next_version">次のバージョン</string>
     <string name="artifact_version">v%1$d/%2$d</string>
-    <string name="artifact_view_source">ソースを表示</string>
     <string name="artifact_view_preview">プレビューを表示</string>
+    <string name="artifact_editing">編集中</string>
+    <string name="artifact_edit_conflict">このアーティファクトは別の場所で変更されました。テキストは残っています。</string>
+    <string name="artifact_edit_see_change">変更を表示</string>
+    <string name="artifact_edit_save_mine">自分の内容を保存</string>
+    <string name="artifact_edit_change_title">別の場所での変更</string>
+    <string name="artifact_edit_gone">このアーティファクトは編集できなくなりました: メッセージが変更または削除されました。</string>
+    <string name="artifact_edit_gone_text">このアーティファクトは編集できなくなりました: メッセージが変更または削除されました。残しておきたい場合はテキストをコピーしてください。</string>
+    <string name="artifact_edit_writing">返信はまだ作成中です。完了するとこのアーティファクトを編集できます。</string>
+    <string name="artifact_edit_not_now">保存されませんでした: このチャットで返信がまだ作成中です。完了してからもう一度お試しください。</string>
+    <string name="artifact_edit_ends_early">保存されませんでした: このテキストの一部がアーティファクトを途中で終了させます。``` だけの行、または ::: で始まる行を探してください。</string>
+    <string name="artifact_edit_formula">保存されませんでした: %1$s の形で書かれた数式はサーバーで変更されます。代わりに両側に $ を1つずつ使ってください。</string>
+    <string name="artifact_edit_unclear">接続が切れたため、変更が保存されたかどうか不明です。確実にするにはもう一度保存してください。</string>
+    <string name="artifact_edit_restored">未保存の変更を復元しました。</string>
+    <string name="artifact_edit_lost">アプリが終了したため、未保存の変更は失われました。</string>
+    <string name="artifact_edit_offline">保存されませんでした: サーバーに接続できません。</string>
+    <string name="artifact_edit_signed_out">保存されませんでした: セッションが終了しました。続けるにはもう一度サインインしてください。</string>
+    <string name="artifact_edit_may_not">保存されませんでした: このメッセージは変更できません。</string>
+    <string name="artifact_edit_blocked">保存されませんでした: このサーバーのコンテンツルールでは、このテキストは許可されていません。</string>
+    <string name="artifact_edit_too_large">保存されませんでした: このテキストはこのサーバーで許可されているサイズを超えています。</string>
+    <string name="artifact_edit_too_often">保存されませんでした: 短時間にリクエストが多すぎます。数分後にもう一度お試しください。</string>
+    <string name="artifact_edit_failed">保存されませんでした。テキストは残っています。もう一度お試しください。</string>
+    <string name="artifact_edit_not_finished">アーティファクトの保存を完了できませんでした。テキストは残っています。もう一度編集すると続けられます。</string>
+    <string name="artifact_edit_not_finished_lost">アーティファクトの保存を完了できず、この端末にもテキストを保存できませんでした。</string>
+    <string name="artifact_restart">再起動</string>
+    <string name="artifact_save_png">PNG として保存</string>
+    <string name="artifact_save_svg">SVG として保存</string>
+    <string name="artifact_share_source">ソースを共有</string>
     <string name="artifact_incomplete">不完全</string>
     <!-- Prompts -->
     <string name="prompts_library">プロンプトライブラリ</string>

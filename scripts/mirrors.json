@@ -8812,6 +8812,47 @@
       "failure_mode": "The in-app page boots the web app after a sign-in instead of closing, or every start fails for want of its cookie."
     },
     {
+      "id": "artifact-edit-places",
+      "upstream": {
+        "file": "packages/api/src/artifacts/update.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/artifact/StoredArtifacts.kt",
+        "symbol": "StoredArtifact"
+      },
+      "why": "How the edit route counts a message's artifacts, which part of one it replaces, and how it writes the new text back. Ported so that the app names the artifact the user sees, and refuses a text that would end the artifact early.",
+      "failure_mode": "An edit is refused as not found or out of bounds, or it lands in another artifact with the same text."
+    },
+    {
+      "id": "artifact-edit-unescape",
+      "upstream": {
+        "file": "packages/api/src/utils/latex.ts",
+        "symbol": "unescapeLaTeX",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/artifact/StoredArtifacts.kt",
+        "symbol": "asRequestText / storedForm"
+      },
+      "why": "The edit route takes the escapes that the web client's own drawing adds out of both texts it gets, so the app adds them first.",
+      "failure_mode": "Backslashes before a dollar sign disappear from a saved artifact, or its edits are refused as not found."
+    },
+    {
+      "id": "diagram-png-limits",
+      "upstream": {
+        "file": "client/src/utils/diagram/export.ts",
+        "symbol": "MAX_CANVAS_DIMENSION",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "feature/chat/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/chat/components/artifact/MermaidWebContent.kt",
+        "symbol": "SAVE_SCRIPT (PNG_SCALE, MAX_PNG_SIDE, MAX_PNG_PIXELS)"
+      },
+      "why": "The scale of a diagram saved as a PNG, and the largest side and area of its canvas.",
+      "failure_mode": "The same diagram is saved in another size than on the web."
+    },
+    {
       "id": "event-type-labels",
       "upstream": {
         "file": "client/src/components/SidePanel/Agents/Events/labels.ts",

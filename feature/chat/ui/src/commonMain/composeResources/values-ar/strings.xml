@@ -545,7 +545,6 @@
 
     <!-- Artifacts -->
     <string name="cd_open_artifact">فتح العنصر التفاعلي</string>
-    <string name="cd_share_artifact">مشاركة العنصر التفاعلي</string>
     <string name="cd_add_artifact_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
     <string name="add_to_home_screen_dialog_title">إضافة إلى الشاشة الرئيسية</string>
     <string name="add_to_home_screen_dialog_name_label">الاسم</string>
@@ -560,8 +559,34 @@
     <string name="cd_previous_version">الإصدار السابق</string>
     <string name="cd_next_version">الإصدار التالي</string>
     <string name="artifact_version">الإصدار %1$d/%2$d</string>
-    <string name="artifact_view_source">عرض المصدر</string>
     <string name="artifact_view_preview">عرض المعاينة</string>
+    <string name="artifact_editing">قيد التعديل</string>
+    <string name="artifact_edit_conflict">تغيّر هذا العنصر التفاعلي في مكان آخر. احتُفظ بنصك.</string>
+    <string name="artifact_edit_see_change">عرض التغيير</string>
+    <string name="artifact_edit_save_mine">حفظ نصي</string>
+    <string name="artifact_edit_change_title">تغيّر في مكان آخر</string>
+    <string name="artifact_edit_gone">لم يعد بالإمكان تعديل هذا العنصر التفاعلي: عُدّلت رسالته أو حُذفت.</string>
+    <string name="artifact_edit_gone_text">لم يعد بالإمكان تعديل هذا العنصر التفاعلي: عُدّلت رسالته أو حُذفت. انسخ نصك إذا أردت الاحتفاظ به.</string>
+    <string name="artifact_edit_writing">ما زال الرد قيد الكتابة. يمكنك تعديل هذا العنصر التفاعلي عند اكتماله.</string>
+    <string name="artifact_edit_not_now">لم يُحفظ: ما زال هناك رد قيد الكتابة في هذه المحادثة. حاول مرة أخرى عند اكتماله.</string>
+    <string name="artifact_edit_ends_early">لم يُحفظ: جزء من هذا النص سينهي العنصر التفاعلي قبل أوانه. ابحث عن سطر لا يحتوي إلا على ``` أو يبدأ بـ :::.</string>
+    <string name="artifact_edit_formula">لم يُحفظ: سيغيّر الخادم صيغة مكتوبة على شكل %1$s. استخدم علامة $ واحدة في كل جهة بدلاً من ذلك.</string>
+    <string name="artifact_edit_unclear">انقطع الاتصال، لذا ليس واضحًا ما إذا حُفظت تغييراتك. احفظ مرة أخرى للتأكد.</string>
+    <string name="artifact_edit_restored">عادت تغييراتك غير المحفوظة.</string>
+    <string name="artifact_edit_lost">أُغلق التطبيق، وفُقدت تغييراتك غير المحفوظة.</string>
+    <string name="artifact_edit_offline">لم يُحفظ: لا يوجد اتصال بالخادم.</string>
+    <string name="artifact_edit_signed_out">لم يُحفظ: انتهت جلستك. سجّل الدخول مرة أخرى للمتابعة.</string>
+    <string name="artifact_edit_may_not">لم يُحفظ: لا يمكن تغيير هذه الرسالة.</string>
+    <string name="artifact_edit_blocked">لم يُحفظ: لا تسمح قواعد المحتوى على هذا الخادم بهذا النص.</string>
+    <string name="artifact_edit_too_large">لم يُحفظ: هذا النص أكبر مما يسمح به هذا الخادم.</string>
+    <string name="artifact_edit_too_often">لم يُحفظ: طلبات كثيرة جدًا في وقت قصير. حاول مرة أخرى بعد بضع دقائق.</string>
+    <string name="artifact_edit_failed">لم يُحفظ. ما زال نصك هنا؛ حاول مرة أخرى.</string>
+    <string name="artifact_edit_not_finished">تعذّر إكمال حفظ العنصر التفاعلي. احتُفظ بنصك: عدّل العنصر مرة أخرى للمتابعة.</string>
+    <string name="artifact_edit_not_finished_lost">تعذّر إكمال حفظ العنصر التفاعلي، ولم يتمكن هذا الجهاز من حفظ نصك.</string>
+    <string name="artifact_restart">إعادة التشغيل</string>
+    <string name="artifact_save_png">حفظ بصيغة PNG</string>
+    <string name="artifact_save_svg">حفظ بصيغة SVG</string>
+    <string name="artifact_share_source">مشاركة المصدر</string>
     <string name="artifact_incomplete">غير مكتمل</string>
     <!-- Prompts -->
     <string name="prompts_library">مكتبة المطالبات</string>

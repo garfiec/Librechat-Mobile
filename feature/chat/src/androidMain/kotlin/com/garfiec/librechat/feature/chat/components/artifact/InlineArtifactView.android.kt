@@ -189,7 +189,7 @@ private fun createInlineWebView(
         }
     }
     if (mermaidReceiver != null) {
-        addJavascriptInterface(MermaidJsBridge(mermaidReceiver), "MermaidBridge")
+        addJavascriptInterface(MermaidJsBridge(mermaidReceiver::onSvg), "MermaidBridge")
     }
     if (onContentHeight != null) {
         addJavascriptInterface(ContentHeightJsBridge(onContentHeight), CONTENT_HEIGHT_ANDROID_BRIDGE)

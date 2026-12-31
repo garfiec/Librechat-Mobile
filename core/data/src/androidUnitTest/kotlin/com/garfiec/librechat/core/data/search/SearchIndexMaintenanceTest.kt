@@ -6,6 +6,7 @@ import com.garfiec.librechat.core.data.mapper.IndexedText
 import com.garfiec.librechat.core.data.mapper.searchTextOf
 import com.garfiec.librechat.core.data.repository.AccountDataPurger
 import com.google.common.truth.Truth.assertThat
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
@@ -82,6 +83,7 @@ class SearchIndexMaintenanceTest : AccountIsolationTestBase() {
             conversationDao = db.conversationDao(),
             messageDao = db.messageDao(),
             draftDao = db.draftDao(),
+            artifactDrafts = mockk(relaxed = true),
             tagDao = db.conversationTagDao(),
             prefetchWatermarkDao = db.prefetchWatermarkDao(),
             projectOrderDao = db.projectOrderDao(),

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +102,8 @@ internal fun ArtifactWebPage(
     var canGoBack by remember { mutableStateOf(false) }
     BackHandler(enabled = backThroughHistory && canGoBack) { webView?.goBack() }
     val downloads = LocalArtifactDownloads.current
+    val diagram = LocalDiagramExport.current
+    DisposableEffect(diagram) { onDispose { diagram?.save = null } }
     val assetBase = rememberWebAssetBaseUrl() ?: return
     val assets = LocalContext.current.assets
     val site = remember(origin, assetBase) { ArtifactSite(origin, assetBase, assets) }
@@ -125,6 +128,15 @@ internal fun ArtifactWebPage(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
                     addJavascriptInterface(ArtifactDownloadJsBridge(downloads), ARTIFACT_DOWNLOAD_ANDROID_BRIDGE)
+                    val onDrawn = MermaidJsBridge {
+                        post {
+                            diagram?.save = { format, title ->
+                                downloads.onDiagramAsked()
+                                evaluateJavascript(MermaidWebContent.saveCall(format, title), null)
+                            }
+                        }
+                    }
+                    addJavascriptInterface(onDrawn, "MermaidBridge")
                     // Prevent touch events from propagating to the bottom sheet
                     setOnTouchListener { v, event ->
                         when (event.action) {
@@ -197,6 +209,7 @@ internal fun ArtifactWebPage(
             update = { webView ->
                 webView.setBackgroundColor(bgColor)
                 if (html != loadedHtml) {
+                    diagram?.save = null
                     site.show(webView, html)
                     loadedHtml = html
                 }

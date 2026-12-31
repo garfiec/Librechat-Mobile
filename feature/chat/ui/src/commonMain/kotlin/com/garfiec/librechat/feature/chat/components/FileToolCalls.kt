@@ -291,6 +291,20 @@ internal fun buildEditPreviewDiff(edits: List<TextEditPreview>): ParsedDiff {
     return ParsedDiff(lines, additions, deletions, hasLineNumbers = false)
 }
 
+/** The lines from the first to the last one in which [before] and [after] differ, numbered. */
+internal fun lineChange(before: String, after: String): ParsedDiff {
+    val old = before.split('\n')
+    val new = after.split('\n')
+    val shorter = minOf(old.size, new.size)
+    val start = (0 until shorter).firstOrNull { old[it] != new[it] } ?: shorter
+    val end = (0 until shorter - start).firstOrNull { old[old.lastIndex - it] != new[new.lastIndex - it] } ?: (shorter - start)
+    val removed = old.subList(start, old.size - end)
+        .mapIndexed { index, text -> DiffLine(DiffLine.Type.DEL, text, oldLine = start + index + 1) }
+    val added = new.subList(start, new.size - end)
+        .mapIndexed { index, text -> DiffLine(DiffLine.Type.ADD, text, newLine = start + index + 1) }
+    return ParsedDiff(removed + added, added.size, removed.size, hasLineNumbers = true)
+}
+
 private fun previewRows(text: String): List<String> =
     if (text.isEmpty()) emptyList() else text.removeSuffix("\n").split('\n')
 

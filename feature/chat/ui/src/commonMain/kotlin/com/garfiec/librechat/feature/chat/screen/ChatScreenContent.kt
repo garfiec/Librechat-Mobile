@@ -87,6 +87,8 @@ import com.garfiec.librechat.feature.chat.components.ToolContentHost
 import com.garfiec.librechat.feature.chat.components.UpdateAvailableBanner
 import com.garfiec.librechat.feature.chat.components.UploadRoutingSheet
 import com.garfiec.librechat.feature.chat.components.UserKeyErrors
+import com.garfiec.librechat.feature.chat.components.artifact.ArtifactEditing
+import com.garfiec.librechat.feature.chat.components.artifact.LocalArtifactsEditable
 import com.garfiec.librechat.feature.chat.components.artifact.MermaidRenderCache
 import com.garfiec.librechat.feature.chat.components.avatarsById
 import com.garfiec.librechat.feature.chat.components.namesById
@@ -549,6 +551,7 @@ fun ChatScreenContent(
                 LocalStartNewChat provides onNewChat,
                 // Run Code on reply fences, behind RUN_CODE.USE (web `MarkdownComponents` `canRunCode`).
                 LocalCodeRunHost provides codeRunHost.takeIf { uiState.runCodeEnabled },
+                LocalArtifactsEditable provides if (uiState.isTemporaryChat) ArtifactEditing.IN_TEMPORARY_CHAT else ArtifactEditing.ON,
             ) {
                 AdaptiveRailBox(
                     Modifier

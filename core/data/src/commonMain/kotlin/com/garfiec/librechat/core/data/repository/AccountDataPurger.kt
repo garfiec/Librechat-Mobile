@@ -25,6 +25,7 @@ class AccountDataPurger(
     private val conversationDao: ConversationDao,
     private val messageDao: MessageDao,
     private val draftDao: DraftDao,
+    private val artifactDrafts: ArtifactDraftRepository,
     private val tagDao: ConversationTagDao,
     private val prefetchWatermarkDao: PrefetchWatermarkDao,
     private val projectOrderDao: ProjectOrderDao,
@@ -36,6 +37,7 @@ class AccountDataPurger(
         val id = accountId.value
         searchIndexMaintenance?.purgeAccountMessages(id) ?: messageDao.deleteAllForAccount(id)
         draftDao.deleteAllForAccount(id)
+        artifactDrafts.forget(id)
         tagDao.deleteAllForAccount(id)
         conversationDao.deleteAllForAccount(id)
         // Must go with the messages: a watermark outliving the rows it describes reads as "already

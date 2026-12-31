@@ -3,6 +3,7 @@ package com.garfiec.librechat.core.data.db
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.data.repository.AccountDataPurger
 import com.google.common.truth.Truth.assertThat
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -48,6 +49,7 @@ class ProjectOrderDaoTest : AccountIsolationTestBase() {
             conversationDao = db.conversationDao(),
             messageDao = db.messageDao(),
             draftDao = db.draftDao(),
+            artifactDrafts = mockk(relaxed = true),
             tagDao = db.conversationTagDao(),
             prefetchWatermarkDao = db.prefetchWatermarkDao(),
             projectOrderDao = dao,

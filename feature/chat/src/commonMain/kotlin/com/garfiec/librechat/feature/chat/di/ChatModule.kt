@@ -13,6 +13,7 @@ import com.garfiec.librechat.feature.chat.prompts.PromptEditorViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptPublishViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptShareViewModel
 import com.garfiec.librechat.feature.chat.prompts.PromptsViewModel
+import com.garfiec.librechat.feature.chat.viewmodel.ArtifactEditorViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.BackgroundTasksViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatBalanceViewModel
 import com.garfiec.librechat.feature.chat.viewmodel.ChatNoticeHandoff
@@ -99,6 +100,20 @@ val chatModule = module {
             openDraft = get<ArtifactDraftRepository>()::open,
             artifactId = params[0],
             path = params[1],
+            defaultDispatcher = get(KoinQualifiers.Default),
+        )
+    }
+    viewModel { params ->
+        ArtifactEditorViewModel(
+            messages = get(),
+            chats = get(),
+            handoff = get(),
+            accounts = get(),
+            drafts = get(),
+            place = params[0],
+            hadChanges = params[1],
+            scope = get(KoinQualifiers.ApplicationScope),
+            mainDispatcher = get(KoinQualifiers.Main),
             defaultDispatcher = get(KoinQualifiers.Default),
         )
     }

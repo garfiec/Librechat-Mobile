@@ -40,7 +40,7 @@
     <string name="discard_changes_message">Kaydedilmemiş değişiklikleriniz kaybolacak.</string>
     <string name="discard_changes_confirm">Sil</string>
     <string name="discard_changes_cancel">İptal</string>
-    <string name="artifact_edits_lost">Yapıtlardaki yayınlanmamış değişiklikler kaybolacak.</string>
+    <string name="artifact_edits_lost">Yapıtlardaki kaydedilmemiş değişiklikler kaybolacak.</string>
     <string name="context_compact">Sohbeti sıkıştır</string>
     <string name="context_compacting">Sıkıştırılıyor…</string>
     <string name="context_compact_info">Şimdiye kadarki her şeyi, modelin okumaya devam ettiği daha kısa bir nota özetler ve sonrası için bağlamda yer açar. Hiçbir şey silinmez.</string>

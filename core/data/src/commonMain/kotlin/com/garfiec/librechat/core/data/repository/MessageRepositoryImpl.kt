@@ -18,9 +18,12 @@ import com.garfiec.librechat.core.data.mapper.feedbackColumnValue
 import com.garfiec.librechat.core.data.mapper.toEntity
 import com.garfiec.librechat.core.data.mapper.toModel
 import com.garfiec.librechat.core.data.mapper.toModels
+import com.garfiec.librechat.core.model.ArtifactMessage
 import com.garfiec.librechat.core.model.ContentType
+import com.garfiec.librechat.core.model.EditArtifactRequest
 import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
+import com.garfiec.librechat.core.model.MessageTexts
 import com.garfiec.librechat.core.model.MinimalFeedback
 import com.garfiec.librechat.core.model.content.AgentToolCall
 import com.garfiec.librechat.core.model.content.MessageContentPart
@@ -45,6 +48,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlin.time.Clock
 
 class MessageRepositoryImpl(
@@ -329,6 +336,51 @@ class MessageRepositoryImpl(
         }
     }
 
+    override suspend fun getArtifactMessage(
+        conversationId: String,
+        messageId: String,
+        originAccount: AccountId?,
+    ): Result<ArtifactMessage?> = forArtifact(originAccount) {
+        val message = messagesApi.getRawMessage(conversationId, messageId).firstOrNull()?.toArtifactMessage()
+        message?.also { cacheTexts(messageId, it.texts, originAccount) }
+    }
+
+    override suspend fun editArtifact(
+        messageId: String,
+        request: EditArtifactRequest,
+        originAccount: AccountId?,
+    ): Result<ArtifactMessage> = forArtifact(originAccount) {
+        messagesApi.editArtifact(messageId, request).toArtifactMessage()
+            .also { cacheTexts(messageId, it.texts, originAccount) }
+    }
+
+    /** Runs [block] unless its request would reach another account's server after a switch. */
+    private suspend fun <T> forArtifact(originAccount: AccountId?, block: suspend () -> T): Result<T> =
+        if (originTransportAllowed(originAccount, activeAccountProvider)) {
+            safeApiCall { block() }
+        } else {
+            Result.Error(IllegalStateException("Skipped an artifact's message for a non-active account"))
+        }
+
+    /**
+     * Puts [texts] into the cached message, whose other parts stay as they are. One that isn't cached stays out:
+     * a temporary chat's never is.
+     */
+    private suspend fun cacheTexts(messageId: String, texts: MessageTexts, originAccount: AccountId?) {
+        val accountId = resolveWriteAccountId(originAccount, activeAccountProvider, roster) ?: return
+        val cached = messageDao.getByIdForAccount(messageId, accountId)?.toModel() ?: return
+        val parts = cached.content.orEmpty()
+        val edited = cached.copy(
+            text = texts.text ?: cached.text,
+            content = if (parts.size == texts.parts.size) {
+                cached.content?.mapIndexed { index, part -> texts.parts[index]?.let { part.copy(text = it) } ?: part }
+            } else {
+                cached.content
+            },
+        )
+        if (edited != cached) messageDao.upsertReindexed(edited.toEntity().copy(accountId = accountId))
+    }
+
     override suspend fun getOwnerTexts(conversationId: String, messageIds: List<String>): Result<List<OwnerText>> =
         safeApiCall {
             messagesApi.getOwnerTexts(conversationId, OwnerTextRequest(messageIds.take(OWNER_TEXT_BATCH))).messages
@@ -421,3 +473,18 @@ internal val HISTORY_BUSY_DELAYS_MS = listOf(500L, 1_000L, 2_000L)
 
 /** Conversation ids per trigger query, under SQLite's bind limit with the account id. */
 private const val TRIGGER_QUERY_CHUNK = 400
+
+/** Only a part whose text is a plain string counts: that is how the server finds a message's artifacts. */
+private fun JsonObject.toArtifactMessage() = ArtifactMessage(
+    texts = MessageTexts(
+        parts = (this["content"] as? JsonArray).orEmpty().map { part ->
+            (part as? JsonObject)?.takeIf { it.string("type") == "text" }?.string("text")
+        },
+        text = string("text"),
+    ),
+    revisions = (this["artifactRevisions"] as? JsonObject).orEmpty().entries.mapNotNull { (index, revision) ->
+        index.toIntOrNull()?.let { it to ((revision as? JsonPrimitive)?.intOrNull ?: 0) }
+    }.toMap(),
+)
+
+private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content

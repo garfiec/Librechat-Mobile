@@ -875,6 +875,9 @@ neither `codeEnvironmentMode` nor `codeWorkspaces` is sealed "No workspace" for 
 - **While streaming, complete artifacts render as `ArtifactButton`** even with an inline pref on
   (`shouldRenderInlineArtifact`, `InlineArtifactPrefsExt.kt`): an inline preview would reload its
   WebView per delta.
+- **An edit names an artifact by the server's count** (`StoredArtifact`, mirrored), never by
+  `ArtifactDetector`'s: the two differ on markers in prose and code blocks. Only a shown artifact that
+  matches exactly one stored one gets an `ArtifactPlace`, and only one with a place can be edited.
 - **The FileProvider authority must match the app's manifest** (`ArtifactDownloadHelper`).
 - **The open artifact's viewer is composed once, in the chat's own window** (`ArtifactPresentationHost`):
   sheet, split and full screen are placements of that one composition. A change of shape must never

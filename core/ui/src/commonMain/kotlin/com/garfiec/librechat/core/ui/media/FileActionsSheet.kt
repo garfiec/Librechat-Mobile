@@ -183,18 +183,24 @@ fun FileActionsMenu(
             }
         }
         AdaptiveDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            FILE_ACTIONS.forEach { (action, actionIcon, label) ->
-                AdaptiveDropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    leadingIcon = { Icon(actionIcon, contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onAction(action)
-                    },
-                )
+            FileActionItems { action ->
+                expanded = false
+                onAction(action)
             }
         }
     }
+}
+
+/** The rows of [FileActionsMenu], for a menu that has others too. */
+@Suppress("ModifierMissing")
+@Composable
+fun FileActionItems(enabled: Boolean = true, onAction: (FileAction) -> Unit) = FILE_ACTIONS.forEach { (action, icon, label) ->
+    AdaptiveDropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        enabled = enabled,
+        onClick = { onAction(action) },
+    )
 }
 
 private data class FileActionEntry(val action: FileAction, val icon: ImageVector, val label: StringResource)

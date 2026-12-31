@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -45,7 +47,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptiveIconToggleButton
@@ -166,33 +170,36 @@ fun CodeBlock(
         }
 
         // Code content with syntax highlighting
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (wrap || wrapped) Modifier else Modifier.horizontalScroll(rememberScrollState()))
-                .padding(12.dp),
-        ) {
-            val isDarkTheme = isSurfaceDark()
-            val syntax = chatColors().syntax
-            val highlightedCode = rememberHighlightedCode(
-                input = HighlightInput(code, language, searchQuery, searchFocusedOccurrence, isDarkTheme, syntax),
-                streaming = streaming,
-            )
-            val focusedRange = remember(code, searchQuery, searchFocusedOccurrence) {
-                if (searchQuery.isNullOrBlank()) {
-                    null
-                } else {
-                    findOccurrenceRange(code, searchQuery, searchFocusedOccurrence)
+        // Code reads from the left in every language.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (wrap || wrapped) Modifier else Modifier.horizontalScroll(rememberScrollState()))
+                    .padding(12.dp),
+            ) {
+                val isDarkTheme = isSurfaceDark()
+                val syntax = chatColors().syntax
+                val highlightedCode = rememberHighlightedCode(
+                    input = HighlightInput(code, language, searchQuery, searchFocusedOccurrence, isDarkTheme, syntax),
+                    streaming = streaming,
+                )
+                val focusedRange = remember(code, searchQuery, searchFocusedOccurrence) {
+                    if (searchQuery.isNullOrBlank()) {
+                        null
+                    } else {
+                        findOccurrenceRange(code, searchQuery, searchFocusedOccurrence)
+                    }
                 }
+                var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+                Text(
+                    text = highlightedCode,
+                    style = codeTextStyle().copy(textDirection = TextDirection.Ltr),
+                    color = syntax.text,
+                    onTextLayout = { layoutResult = it },
+                    modifier = Modifier.reportFocusedMatchPosition(layoutResult, focusedRange, onFocusedMatchPosition),
+                )
             }
-            var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-            Text(
-                text = highlightedCode,
-                style = codeTextStyle(),
-                color = syntax.text,
-                onTextLayout = { layoutResult = it },
-                modifier = Modifier.reportFocusedMatchPosition(layoutResult, focusedRange, onFocusedMatchPosition),
-            )
         }
         if (run != null && runHost != null) CodeRunOutput(run, runHost)
     }

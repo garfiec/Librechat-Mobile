@@ -40,7 +40,7 @@
     <string name="discard_changes_message">Le modifiche non salvate andranno perse.</string>
     <string name="discard_changes_confirm">Scarta</string>
     <string name="discard_changes_cancel">Annulla</string>
-    <string name="artifact_edits_lost">Le modifiche non pubblicate agli artefatti andranno perse.</string>
+    <string name="artifact_edits_lost">Le modifiche non salvate agli artefatti andranno perse.</string>
     <string name="context_compact">Compatta chat</string>
     <string name="context_compacting">Compattazione…</string>
     <string name="context_compact_info">Riassume tutto finora in una nota più breve che il modello continua a leggere, liberando contesto per ciò che segue. Non viene eliminato nulla.</string>

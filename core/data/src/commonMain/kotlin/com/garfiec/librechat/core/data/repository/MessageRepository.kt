@@ -2,6 +2,8 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.result.Result
+import com.garfiec.librechat.core.model.ArtifactMessage
+import com.garfiec.librechat.core.model.EditArtifactRequest
 import com.garfiec.librechat.core.model.EventChatSource
 import com.garfiec.librechat.core.model.Message
 import com.garfiec.librechat.core.model.MinimalFeedback
@@ -13,6 +15,7 @@ import com.garfiec.librechat.core.model.response.SubagentAttachmentCallsEntry
 import com.garfiec.librechat.core.model.response.SubagentAttachmentFile
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("TooManyFunctions") // one per use of the message routes
 interface MessageRepository {
     fun observeMessages(conversationId: String): Flow<List<Message>>
 
@@ -151,6 +154,20 @@ interface MessageRepository {
         index: Int,
         text: String,
     ): Result<Unit>
+
+    /** The message as the server has it now, or null when it is gone there. The cached copy takes over its texts. */
+    suspend fun getArtifactMessage(
+        conversationId: String,
+        messageId: String,
+        originAccount: AccountId?,
+    ): Result<ArtifactMessage?>
+
+    /** Replaces an artifact's text in a message, there and in the cached copy, and returns the message after it. */
+    suspend fun editArtifact(
+        messageId: String,
+        request: EditArtifactRequest,
+        originAccount: AccountId?,
+    ): Result<ArtifactMessage>
     suspend fun branchMessage(conversationId: String, messageId: String, agentId: String? = null): Result<Message>
 
     /**

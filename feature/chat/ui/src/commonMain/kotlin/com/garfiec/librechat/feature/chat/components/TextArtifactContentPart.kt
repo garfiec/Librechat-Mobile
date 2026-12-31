@@ -26,7 +26,9 @@ import com.garfiec.librechat.feature.chat.components.artifact.InlineSvgSurface
 import com.garfiec.librechat.feature.chat.components.artifact.LocalAddArtifactToHomeScreen
 import com.garfiec.librechat.feature.chat.components.artifact.LocalInlineArtifactPrefs
 import com.garfiec.librechat.feature.chat.components.artifact.LocalMermaidRenderCache
+import com.garfiec.librechat.feature.chat.components.artifact.LocalMessageArtifacts
 import com.garfiec.librechat.feature.chat.components.artifact.LocalOpenArtifact
+import com.garfiec.librechat.feature.chat.components.artifact.MessageArtifacts
 import com.garfiec.librechat.feature.chat.components.artifact.detectArtifacts
 import com.garfiec.librechat.feature.chat.components.artifact.groupArtifactVersions
 import com.garfiec.librechat.feature.chat.components.artifact.isCacheableMermaid
@@ -60,7 +62,11 @@ internal fun TextContentPart(
 
     // A marker still being written (`\ui{ab`) would flash as text until its brace arrives.
     val shown = if (streaming) withoutTrailingPartialUiMarker(text) else text
-    val segments = remember(shown) { detectArtifacts(shown) }
+    val places = LocalMessageArtifacts.current.takeUnless { streaming }
+    val segments = remember(shown, places) {
+        val found = detectArtifacts(shown)
+        if (places == null) found else found.map { it.placedBy(places) }
+    }
     val hasArtifacts = remember(segments) { segments.any { it is ArtifactSegment.ArtifactReference } }
 
     if (!hasArtifacts) {
@@ -221,6 +227,9 @@ internal fun TextContentPart(
         }
     }
 }
+
+private fun ArtifactSegment.placedBy(places: MessageArtifacts): ArtifactSegment =
+    if (this is ArtifactSegment.ArtifactReference) copy(artifact = artifact.copy(place = places.placeOf(artifact))) else this
 
 /**
  * Reads the [LocalMermaidRenderCache] for the given artifact content and theme,

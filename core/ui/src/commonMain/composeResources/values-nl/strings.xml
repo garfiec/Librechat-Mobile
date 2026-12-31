@@ -40,7 +40,7 @@
     <string name="discard_changes_message">Je niet-opgeslagen wijzigingen gaan verloren.</string>
     <string name="discard_changes_confirm">Verwerpen</string>
     <string name="discard_changes_cancel">Annuleren</string>
-    <string name="artifact_edits_lost">Niet-gepubliceerde wijzigingen in artefacten gaan verloren.</string>
+    <string name="artifact_edits_lost">Niet-opgeslagen wijzigingen in artefacten gaan verloren.</string>
     <string name="context_compact">Chat comprimeren</string>
     <string name="context_compacting">Comprimeren…</string>
     <string name="context_compact_info">Vat alles tot nu toe samen in een kortere notitie die het model blijft lezen, zodat er context vrijkomt voor wat volgt. Er wordt niets verwijderd.</string>

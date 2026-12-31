@@ -37,7 +37,7 @@
     <string name="discard_changes_message">保存していない変更は失われます。</string>
     <string name="discard_changes_confirm">破棄</string>
     <string name="discard_changes_cancel">キャンセル</string>
-    <string name="artifact_edits_lost">公開していないアーティファクトの変更は失われます。</string>
+    <string name="artifact_edits_lost">保存していないアーティファクトの変更は失われます。</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">会話を圧縮</string>
     <string name="context_compacting">圧縮中…</string>

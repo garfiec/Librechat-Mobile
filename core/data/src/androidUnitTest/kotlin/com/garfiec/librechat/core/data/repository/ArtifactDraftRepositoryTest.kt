@@ -64,10 +64,11 @@ class ArtifactDraftRepositoryTest {
         unanswered = listOf(SentVersion(3, mapOf("index.html" to "cd"))),
     )
 
-    private fun purger() = AccountDataPurger(
+    private fun purger(drafts: ArtifactDraftRepository = repository()) = AccountDataPurger(
         conversationDao = db.conversationDao(),
         messageDao = db.messageDao(),
         draftDao = db.draftDao(),
+        artifactDrafts = drafts,
         tagDao = db.conversationTagDao(),
         prefetchWatermarkDao = db.prefetchWatermarkDao(),
         projectOrderDao = db.projectOrderDao(),
@@ -267,5 +268,44 @@ class ArtifactDraftRepositoryTest {
         }
 
         assertThat(logged.filter { "secretPlan" in it }).isEmpty()
+    }
+
+    private val edit =
+        MessageArtifactDraft(1, listOf("a", "b"), base = "old", revision = 2, text = "new", unanswered = setOf("ab"))
+    private suspend fun ArtifactDraftRepository.chat(chat: String, message: String = "m1", isTemporary: Boolean = false) =
+        openMessage(chat, message, isTemporary)
+
+    @Test
+    fun `a message's drafts outlive the app and go with their chat`() = runBlocking<Unit> {
+        repository().open("c1").put { draft("library") }.join()
+        for (chat in listOf("c1", "c11")) repository().chat(chat).put { listOf(edit) }.join()
+        repository().chat("c1", "m2").put { listOf(edit) }.join()
+        assertThat(repository().chat("c1").load().getOrNull()).containsExactly(edit)
+        assertThat(repository().hasDraft.first()).isTrue()
+
+        repository().removeChat(bob.value, "c1")
+        assertThat(repository().chat("c1").load().getOrNull()).containsExactly(edit)
+        repository().removeChat(alice.value, "c1")
+        assertThat(repository().chat("c1").load().getOrNull()).isNull()
+        assertThat(repository().chat("c1", "m2").load().getOrNull()).isNull()
+        assertThat(repository().chat("c11").load().getOrNull()).containsExactly(edit)
+
+        repository().removeChat(alice.value, conversationId = null)
+        assertThat(repository().chat("c11").load().getOrNull()).isNull()
+        assertThat(repository().open("c1").load().getOrNull()).isEqualTo(draft("library"))
+    }
+
+    @Test
+    fun `a temporary chat's drafts are never stored, and gone with the app or the account`() = runBlocking<Unit> {
+        val drafts = repository()
+        drafts.chat("c1", isTemporary = true).put { listOf(edit) }.join()
+        assertThat(db.draftDao().observeDraftsForAccount(alice.value).first()).isEmpty()
+        assertThat(drafts.chat("c1", isTemporary = true).load().getOrNull()).containsExactly(edit)
+        assertThat(drafts.accountsWithDrafts.first()).containsExactly(alice.value)
+        assertThat(repository().chat("c1", isTemporary = true).load().getOrNull()).isNull()
+
+        purger(drafts).purge(alice)
+        assertThat(drafts.chat("c1", isTemporary = true).load().getOrNull()).isNull()
+        assertThat(drafts.accountsWithDrafts.first()).isEmpty()
     }
 }

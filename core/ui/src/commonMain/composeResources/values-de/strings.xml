@@ -37,7 +37,7 @@
     <string name="discard_changes_message">Deine nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="discard_changes_confirm">Verwerfen</string>
     <string name="discard_changes_cancel">Abbrechen</string>
-    <string name="artifact_edits_lost">Nicht veröffentlichte Änderungen an Artefakten gehen verloren.</string>
+    <string name="artifact_edits_lost">Nicht gespeicherte Änderungen an Artefakten gehen verloren.</string>
     <!-- Context usage breakdown -->
     <string name="context_compact">Unterhaltung komprimieren</string>
     <string name="context_compacting">Wird komprimiert…</string>

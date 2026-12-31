@@ -47,6 +47,7 @@ class ConversationRepositoryImplTest {
     private val conversationDao = mockk<ConversationDao>(relaxed = true)
     private val messageDao = mockk<MessageDao>(relaxed = true)
     private val prefetchWatermarkDao = mockk<PrefetchWatermarkDao>(relaxed = true)
+    private val artifactDrafts = mockk<ArtifactDraftRepository>(relaxed = true)
     private val roster = mockk<AccountRoster>(relaxed = true)
     private val json = Json { ignoreUnknownKeys = true }
     private val account = AccountId("srv:user-1")
@@ -69,6 +70,7 @@ class ConversationRepositoryImplTest {
             conversationDao = conversationDao,
             messageDao = messageDao,
             prefetchWatermarkDao = prefetchWatermarkDao,
+            artifactDrafts = artifactDrafts,
             activeAccountProvider = activeAccountProvider,
             roster = roster,
             json = json,
@@ -403,6 +405,7 @@ class ConversationRepositoryImplTest {
         // chat pane keep rendering the deleted thread. Both deletes must be account-scoped.
         coVerify(exactly = 1) { conversationDao.deleteById("convo-1", account.value) }
         coVerify(exactly = 1) { messageDao.deleteAllForConversation("convo-1", account.value) }
+        coVerify(exactly = 1) { artifactDrafts.removeChat(account.value, "convo-1") }
     }
 
     @Test
@@ -462,6 +465,7 @@ class ConversationRepositoryImplTest {
         coVerify(exactly = 1) { messageDao.deleteAllForAccount(account.value) }
         coVerify(exactly = 1) { prefetchWatermarkDao.deleteAllForAccount(account.value) }
         coVerify(exactly = 1) { conversationDao.deleteAllForAccount(account.value) }
+        coVerify(exactly = 1) { artifactDrafts.removeChat(account.value, conversationId = null) }
     }
 
     @Test
@@ -474,6 +478,7 @@ class ConversationRepositoryImplTest {
             conversationDao = conversationDao,
             messageDao = messageDao,
             prefetchWatermarkDao = prefetchWatermarkDao,
+            artifactDrafts = artifactDrafts,
             activeAccountProvider = activeAccountProvider,
             roster = roster,
             json = json,
