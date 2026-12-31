@@ -37,6 +37,9 @@ private val CODE_BLOCK_REGEX = Regex("```(\\w*)[^\\S\\n]*\\n([\\s\\S]*?)```")
 private val BLOCK_LATEX_REGEX = Regex("\\$\\$([\\s\\S]+?)\\$\\$|\\\\\\[([\\s\\S]+?)\\\\\\]")
 private val TABLE_SEPARATOR_REGEX = Regex("^\\|?\\s*:?-{1,}:?\\s*(\\|\\s*:?-{1,}:?\\s*)*\\|?$")
 
+// A `\|` is a bar inside the cell, in code spans too, as in web's parser.
+private val CELL_BAR_REGEX = Regex("""(?<!\\)\|""")
+
 private val HTML_BLOCK_TAG_NAMES = setOf(
     "html", "head", "body", "div", "section", "article", "main", "header", "footer",
     "nav", "aside", "table", "form", "fieldset", "details", "dialog", "figure",
@@ -451,36 +454,9 @@ private fun isTableRow(line: String): Boolean {
 
 private fun isTableSeparator(line: String): Boolean = TABLE_SEPARATOR_REGEX.matches(line.trim())
 
-/**
- * Splits a row where web does: `\|` is a bar inside the cell, in code spans too, and any other backslash
- * is left to the cell's own Markdown. `\\` is read as a pair, so a bar behind it still ends the cell.
- */
 internal fun parseTableRow(line: String): List<String> {
-    val row = line.trim().removePrefix("|")
-    val cells = mutableListOf<String>()
-    val cell = StringBuilder()
-    var endsWithBar = false
-    var i = 0
-    while (i < row.length) {
-        val char = row[i]
-        endsWithBar = char == '|'
-        when (char) {
-            '\\' -> {
-                val escaped = row.getOrNull(++i)
-                if (escaped != '|') cell.append(char)
-                escaped?.let(cell::append)
-            }
-            '|' -> {
-                cells += cell.toString().trim()
-                cell.clear()
-            }
-            else -> cell.append(char)
-        }
-        i++
-    }
-    // A bar at the end of the row closes the last cell and opens none.
-    if (!endsWithBar) cells += cell.toString().trim()
-    return cells
+    val inner = line.trim().removePrefix("|").removeSuffix("|")
+    return inner.split(CELL_BAR_REGEX).map { it.trim().replace("\\|", "|") }
 }
 
 internal fun parseAlignments(separatorLine: String, columnCount: Int): List<TableCellAlignment> {
