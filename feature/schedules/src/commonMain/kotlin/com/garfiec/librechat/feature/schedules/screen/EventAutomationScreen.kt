@@ -31,6 +31,7 @@ fun EventAutomationScreen(
     automationId: String,
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
+    onSeeAllActivity: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventAutomationsViewModel = koinViewModel { parametersOf(automationId) },
 ) {
@@ -52,6 +53,7 @@ fun EventAutomationScreen(
         actions = eventAutomationActions(viewModel, onOpen = {}),
         onBack = onBack,
         onOpenConversation = onOpenConversation,
+        onSeeAllActivity = onSeeAllActivity,
         onOpenWeb = links::open,
         snackbarHostState = snackbarHostState,
         modifier = modifier,

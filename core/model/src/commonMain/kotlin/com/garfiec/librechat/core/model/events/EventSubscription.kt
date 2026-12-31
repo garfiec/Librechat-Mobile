@@ -119,7 +119,8 @@ data class EventGrantStates(val states: Map<String, String> = emptyMap())
 /** One delivery's run. [key] names the delivery. */
 @Serializable
 data class EventRun(
-    val key: String,
+    /** Left out in an [EventActivity], which is the delivery. */
+    val key: String = "",
     /** One of [ScheduleRunStatus]. */
     val status: String = "",
     val firedAt: String? = null,
@@ -128,6 +129,8 @@ data class EventRun(
     /** A code for why it ran without its agent's tools. */
     val withheld: String? = null,
     val conversationId: String? = null,
+    /** How posting the answer back went, for an automation that replies. */
+    val reply: EventReply? = null,
 ) {
     /** The chat a tap opens: only a run that began has one worth opening. */
     val chatId: String? get() = conversationId?.takeIf { status in ScheduleRunStatus.CHAT_RUNS }
@@ -135,6 +138,51 @@ data class EventRun(
     /** It finished, but without tools its agent has. */
     val ranWithoutTools: Boolean get() = status == ScheduleRunStatus.SUCCESS && withheld != null
 }
+
+/** [status] is `sending`, `sent` or `failed`; [code] says why it failed. */
+@Serializable
+data class EventReply(val status: String = "", val code: String? = null)
+
+/**
+ * What one event did for one automation (upstream `EventActivity`). Never the event's text, only what
+ * names it.
+ */
+@Serializable
+data class EventActivity(
+    val id: String,
+    val type: String = "",
+    val receivedAt: String = "",
+    /** What it is about, such as `owner/repo#12`, and its page. */
+    val label: String? = null,
+    val url: String? = null,
+    /** Who caused it, as the provider shows them. */
+    val actor: String? = null,
+    /** One of [EventOutcome]. */
+    val outcome: String = "",
+    /** For a skipped or failed event: a code for why. */
+    val reason: String? = null,
+    /** For one a condition turned away: that condition's index. */
+    val rule: Int? = null,
+    /** The run it started, once one is on record. */
+    val run: EventRun? = null,
+    /** Set only in the list across automations. */
+    val agentId: String? = null,
+)
+
+object EventOutcome {
+    const val PENDING = "pending"
+    const val QUEUED = "queued"
+    const val DUPLICATE = "duplicate"
+    const val SKIPPED = "skipped"
+    const val FAILED = "failed"
+}
+
+/** The [EventActivity.type] of a run the owner started by hand. */
+const val MANUAL_EVENT = "subscription.manual"
+
+/** Newest first; [next] asks for the page after it. */
+@Serializable
+data class EventActivityPage(val activity: List<EventActivity> = emptyList(), val next: String? = null)
 
 /** Newest first. */
 @Serializable

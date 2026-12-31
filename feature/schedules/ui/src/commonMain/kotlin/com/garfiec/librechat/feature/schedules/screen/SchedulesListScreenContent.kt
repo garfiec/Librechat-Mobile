@@ -163,7 +163,7 @@ fun SchedulesListScreenContent(
                 spec = AdaptiveTopBarSpec(
                     navigation = BarNavigation(BarIcons.Back, null, actions.onBack),
                     title = BarTitle(stringResource(if (events.usable) Res.string.automations else Res.string.schedules)),
-                    actions = if (uiState.runHistory && !uiState.isDisabledOnServer) {
+                    actions = if (events.usable || (uiState.runHistory && !uiState.isDisabledOnServer)) {
                         listOf(
                             BarAction.Icon(
                                 id = "activity",

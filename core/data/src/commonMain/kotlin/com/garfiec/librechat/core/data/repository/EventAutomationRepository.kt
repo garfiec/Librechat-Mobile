@@ -2,6 +2,7 @@ package com.garfiec.librechat.core.data.repository
 
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.safeApiCall
+import com.garfiec.librechat.core.model.events.EventActivityPage
 import com.garfiec.librechat.core.model.events.EventConnection
 import com.garfiec.librechat.core.model.events.EventRun
 import com.garfiec.librechat.core.model.events.EventSubscription
@@ -31,6 +32,10 @@ class EventAutomationRepository(private val api: AgentEventsApi) {
     suspend fun delete(id: String): Result<Unit> = safeApiCall { api.deleteSubscription(id) }
 
     suspend fun runs(id: String): Result<List<EventRun>> = safeApiCall { api.runs(id).runs }
+
+    /** Of every automation when [id] is null. */
+    suspend fun activity(id: String?, before: String? = null): Result<EventActivityPage> =
+        safeApiCall { api.activity(id, before) }
 
     suspend fun grant(id: String): Result<ScheduleMcpConsentView> = safeApiCall { api.grant(id) }
 
