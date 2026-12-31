@@ -10,6 +10,7 @@ import com.garfiec.librechat.core.common.ToolConstants
 import com.garfiec.librechat.core.common.identity.AccountId
 import com.garfiec.librechat.core.common.identity.ActiveAccountProvider
 import com.garfiec.librechat.core.common.identity.currentAccountId
+import com.garfiec.librechat.core.common.lifecycle.ForegroundSignal
 import com.garfiec.librechat.core.common.network.ConnectivityObserver
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.speech.sttEndsOnPause
@@ -103,6 +104,7 @@ import com.garfiec.librechat.feature.chat.model.ComposerPickerItem
 import com.garfiec.librechat.feature.chat.model.McpPick
 import com.garfiec.librechat.feature.chat.model.PresetDisplayData
 import com.garfiec.librechat.feature.chat.model.PromptMentionDisplayData
+import com.garfiec.librechat.feature.chat.navigation.ShownChatSignal
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.pending_action_expired
 import com.garfiec.librechat.feature.chat.resources.pending_action_gone
@@ -143,6 +145,7 @@ import com.garfiec.librechat.feature.chat.viewmodel.delegate.ComparisonModeDeleg
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ContextProjectionDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationActionsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.ConversationLoadDelegate
+import com.garfiec.librechat.feature.chat.viewmodel.delegate.CoveredChatDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.DraftItemsDelegate
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndedRun
 import com.garfiec.librechat.feature.chat.viewmodel.delegate.EndpointKeyStatusDelegate
@@ -286,6 +289,8 @@ class ChatViewModel(
     private val composerToolPinsStore: ComposerToolPinsStore,
     /** Outlives this ViewModel: work that must finish after the chat is left (a waiting message delete). */
     applicationScope: CoroutineScope,
+    shownChat: ShownChatSignal,
+    foreground: ForegroundSignal,
     private val replyWatchScheduler: ReplyWatchScheduler? = null,
     /** Keeps a reply streaming with live progress after the user leaves, where the platform can. */
     liveReplies: LiveReplies? = null,
@@ -524,6 +529,7 @@ class ChatViewModel(
             if (!isTemporary) rememberTools(conversationId)
         },
         awaitsSpokenReply = handsFreeDelegate::awaitsReply,
+        isUnderArtifact = { coveredChatDelegate.isCovered },
         onReplyEnd = handsFreeDelegate::onReplyEnd,
     )
 
@@ -978,6 +984,22 @@ class ChatViewModel(
         onStop = { streamingManager.stopGeneration() },
     )
 
+    // Explicitly typed: inference cannot close the loop through completionDelegate.
+    private val coveredChatDelegate: CoveredChatDelegate = CoveredChatDelegate(
+        scope = viewModelScope,
+        shownChat = shownChat,
+        foreground = foreground,
+        onAttach = {
+            attachReply()
+            // The screen's pause ended the poll, the only way to hear of a queued turn the server starts.
+            queueOrchestrationDelegate.refreshQueuedTurns()
+        },
+        onDetach = {
+            queuedTurnDelegate.stopPolling()
+            detachReply()
+        },
+    )
+
     private val messageDeletionDelegate = MessageDeletionDelegate(
         handle = MessageDeletionHandle(stateHandle),
         messageRepository = messageRepository,
@@ -1115,10 +1137,11 @@ class ChatViewModel(
      */
     private val isHandedOffNewChat: Boolean
 
+    private val draftRestore: Job
+
     init {
         val conversationId = initialConversationId
         isNewConversation = conversationId == null
-        val draftRestore: Job
         if (conversationId != null) {
             _uiState.update {
                 it.copy(
@@ -1224,7 +1247,7 @@ class ChatViewModel(
         // on subscribe) and one arriving while this ViewModel is already on screen.
         val handoffKey = chatHandoffKey(initialConversationId, initialChatProjectId)
         viewModelScope.launch {
-            shareConsumer.sharesFor(handoffKey).collect { applyShare(it, draftRestore) }
+            shareConsumer.sharesFor(handoffKey).collect { applyShare(it) }
         }
 
         // Collect server-file picker results routed to this conversation's own channel
@@ -1653,7 +1676,7 @@ class ChatViewModel(
         }
     }
 
-    private suspend fun applyShare(shareData: ShareData, draftRestore: Job) {
+    private suspend fun applyShare(shareData: ShareData) {
         Logger.d { "applyShare: text=${shareData.text != null}, files=${shareData.fileRefs.size}" }
 
         if (shareData.fileRefs.isNotEmpty()) {
@@ -1669,20 +1692,22 @@ class ChatViewModel(
             uploadIntakeDelegate.intakePickedFiles(shareData.fileRefs, prompt = false)
         }
 
-        if (!shareData.text.isNullOrBlank()) {
-            // Joined before the merge: the restore drops the saved draft once the composer has text.
-            // The files above don't wait for it.
-            draftRestore.join()
-            // Appended, never assigned: the composer may already hold a restored draft or something
-            // half-typed, and a share is one more thing the user wants to send — not a reason to
-            // drop what is already there.
-            _uiState.update {
-                val existing = it.composer.inputText
-                val merged = if (existing.isBlank()) shareData.text else "$existing\n${shareData.text}"
-                it.copy(composer = it.composer.copy(inputText = merged))
-            }
-            persistComposerDraft(_uiState.value.inputText)
+        // The files above don't wait for the draft.
+        shareData.text?.takeIf { it.isNotBlank() }?.let { appendToComposer(it) }
+    }
+
+    /**
+     * Appended, never assigned: the composer may already hold a restored draft or something half-typed,
+     * and [text] is one more thing the user wants to send — not a reason to drop what is already there.
+     */
+    private suspend fun appendToComposer(text: String) {
+        // Joined before the merge: the restore drops the saved draft once the composer has text.
+        draftRestore.join()
+        _uiState.update {
+            val existing = it.composer.inputText
+            it.copy(composer = it.composer.copy(inputText = if (existing.isBlank()) text else "$existing\n$text"))
         }
+        persistComposerDraft(_uiState.value.inputText)
     }
 
     // --- Message sending ---
@@ -2017,10 +2042,29 @@ class ChatViewModel(
         mcpServersDelegate.onBackground()
     }
 
-    /** The app left the foreground; a dialog or another window taking focus only pauses it. */
+    /** The app left the foreground or another screen covers the chat; a dialog or another window only pauses it. */
     fun onStop() {
+        if (!coveredChatDelegate.onStop()) {
+            detachReply()
+        } else if (streamingManager.isFollowingReply) {
+            // The user can't see the reply end under the artifact, though the stream goes on.
+            watchDetachedReply()
+        }
+    }
+
+    private fun detachReply() {
+        // Another account can neither follow this one's reply nor be told of it.
+        if (streamingManager.originAccountChanged()) {
+            streamingManager.onPause()
+            return
+        }
         // Kept streaming or detached, the watcher announces the reply when it ends.
         if (liveProgressDelegate.keepStreaming() || streamingManager.onPause()) watchDetachedReply()
+    }
+
+    private fun attachReply() {
+        liveProgressDelegate.release()
+        streamingManager.onResume()
     }
 
     /** Whether this chat is on screen, in an app in the foreground. */
@@ -2035,8 +2079,8 @@ class ChatViewModel(
     /** [mcpSignInEnding]: an MCP sign-in ends on this return and re-reads the MCP statuses itself. */
     fun onResume(mcpSignInEnding: Boolean = false) {
         uiState.value.conversationId?.let { replyWatchScheduler?.stop(it) }
-        liveProgressDelegate.release()
-        streamingManager.onResume()
+        coveredChatDelegate.onResume()
+        attachReply()
         codeWorkspaceDelegate.onForeground(true)
         pullRequestDelegate.onForeground(true)
         eventWatchesDelegate.onForeground()
@@ -2608,13 +2652,19 @@ class ChatViewModel(
     }
 
     /**
-     * Picks up text staged in [PromptInsertionHandoff] (the prompts library, an agent's starter).
-     * Called whenever the chat screen enters composition, first or again, which is when either
-     * producer's text can be waiting. It replaces the composer text outright, so a new-chat draft
-     * restored first yields to it, and one restored later yields because the composer isn't blank.
+     * Picks up text staged in [PromptInsertionHandoff] , whenever the chat screen enters composition,
+     * first or again. A request about an artifact is appended. Other text replaces the composer's, so a
+     * new-chat draft restored first yields to it, and one restored later yields because the composer
+     * isn't blank.
      */
     override fun consumePendingPromptInsertion() {
-        promptInsertionHandoff.take()?.let { presetPromptDelegate.insertPromptText(it.text, it.promptGroupId) }
+        promptInsertionHandoff.take()?.let {
+            if (it.append) {
+                viewModelScope.launch { appendToComposer(it.text) }
+            } else {
+                presetPromptDelegate.insertPromptText(it.text, it.promptGroupId)
+            }
+        }
     }
 
     /**

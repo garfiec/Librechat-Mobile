@@ -1420,6 +1420,26 @@
     <string name="library_viewer_outdated">เวอร์ชัน %1$d จาก %2$d</string>
     <string name="library_viewer_restore">กู้คืน</string>
     <string name="library_viewer_show_newest">แสดงเวอร์ชันล่าสุด</string>
+    <string name="library_updated">อัปเดตเป็นเวอร์ชัน %1$d แล้ว</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">ข้อผิดพลาด %1$d รายการ</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">ไฟล์ที่หายไป %1$d ไฟล์</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">ที่อยู่ที่ถูกบล็อก %1$d รายการ</item>
+    </plurals>
+    <string name="library_problem_blank">artifact นี้ไม่แสดงอะไรเลย</string>
+    <string name="library_problem_file_absent">ไฟล์นี้ไม่ได้เป็นส่วนหนึ่งของ artifact</string>
+    <string name="library_problem_file_not_loaded">ไฟล์นี้โหลดไม่ได้</string>
+    <string name="library_problem_file_refused">ไฟล์นี้โหลดไม่ได้ (%1$s)</string>
+    <string name="library_problem_blocked_by">ถูกบล็อกโดย %1$s</string>
+    <string name="library_problem_unknown">ข้อผิดพลาดที่ไม่รู้จัก</string>
+    <string name="library_fix">แก้ไข</string>
+    <string name="library_ask_change">ขอให้เปลี่ยน</string>
+    <string name="library_fix_request">artifact "%1$s" (%3$s) มีปัญหาในเวอร์ชัน %2$d ช่วยตรวจดูว่าแสดงผลให้ฉันเห็นอย่างไร แล้วแก้ไขปัญหา</string>
+    <string name="library_change_request">เปลี่ยน artifact "%1$s" (%2$s) ดังนี้:</string>
     <string name="library_viewer_public_link">ลิงก์สาธารณะ</string>
     <string name="library_viewer_link_copied">คัดลอกลิงก์แล้ว</string>
     <string name="library_viewer_open_link_title">เปิดลิงก์นี้ใช่ไหม</string>

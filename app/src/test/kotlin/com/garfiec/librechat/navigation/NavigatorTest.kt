@@ -655,6 +655,26 @@ class NavigatorTest {
     }
 
     @Test
+    fun `an artifact goes back to the chat it was opened from once, and to no other screen`() {
+        val viewer = LibraryArtifactViewer("a1", 3, fromChat = true)
+        val temporary = Chat("c2", isTemporary = true)
+        val navigator = createNavigator(Chat("c1"), temporary, viewer)
+
+        assertTrue(navigator.returnToChat(viewer))
+        assertFalse(navigator.returnToChat(viewer))
+        assertEquals(listOf(Chat("c1"), temporary), navigator.backStack.toList())
+
+        navigator.navigateToLibraryArtifact("a1", 3)
+        assertEquals(viewer, navigator.currentRoute)
+        navigator.navigateToLibraryArtifact("a2", null)
+        assertEquals(LibraryArtifactViewer("a2"), navigator.currentRoute)
+
+        val elsewhere = createNavigator(Chat("c1"), Memories, viewer)
+        assertFalse(elsewhere.returnToChat(viewer))
+        assertEquals(3, elsewhere.backStack.size)
+    }
+
+    @Test
     fun `an artifact has one editor, and opening another leaves the other screens alone`() {
         val code = LibraryArtifactCode("a1", 3)
         val editor = LibraryArtifactEditor(code, "index.html")

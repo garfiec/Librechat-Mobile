@@ -90,6 +90,23 @@ class ArtifactsRepositoryTest {
     }
 
     @Test
+    fun `a new version is left for a viewer that follows, but not one the viewer won't show`() = runTest {
+        val repository = repository()
+        repository.setShown(ArtifactVersionRef("a1", 2), follows = true)
+
+        repository.answerDisplay(event(3))
+        repository.answerDisplay(event(1))
+        repository.answerDisplay(event(4).copy(inspect = true))
+        repository.answerDisplay(event(3).copy(artifactId = "other"))
+        runCurrent()
+
+        coVerify(exactly = 1, timeout = 5_000) { api.decline("a1", 1, any()) }
+        coVerify(exactly = 1, timeout = 5_000) { api.decline("a1", 4, any()) }
+        coVerify(exactly = 1, timeout = 5_000) { api.decline("other", 3, any()) }
+        coVerify(exactly = 0) { api.decline("a1", 3, any()) }
+    }
+
+    @Test
     fun `the library is off without the server flag and waits for the role with it`() = runTest {
         val repository = repository()
 

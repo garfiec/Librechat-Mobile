@@ -1512,6 +1512,26 @@
     <string name="library_viewer_outdated">版本 %1$d/%2$d</string>
     <string name="library_viewer_restore">恢复</string>
     <string name="library_viewer_show_newest">显示最新版本</string>
+    <string name="library_updated">已更新到版本 %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">%1$d 个错误</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">%1$d 个缺失的文件</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">%1$d 个被阻止的地址</item>
+    </plurals>
+    <string name="library_problem_blank">此 Artifact 未显示任何内容</string>
+    <string name="library_problem_file_absent">此文件不属于该 Artifact</string>
+    <string name="library_problem_file_not_loaded">此文件未加载</string>
+    <string name="library_problem_file_refused">此文件未加载（%1$s）</string>
+    <string name="library_problem_blocked_by">被 %1$s 阻止</string>
+    <string name="library_problem_unknown">未知错误</string>
+    <string name="library_fix">修复</string>
+    <string name="library_ask_change">请求更改</string>
+    <string name="library_fix_request">Artifact“%1$s”（%3$s）的版本 %2$d 存在问题。请检查它在我这里的显示情况并修复。</string>
+    <string name="library_change_request">请按如下方式更改 Artifact“%1$s”（%2$s）：</string>
     <string name="library_viewer_public_link">公开链接</string>
     <string name="library_viewer_link_copied">链接已复制</string>
     <string name="library_viewer_open_link_title">打开此链接？</string>

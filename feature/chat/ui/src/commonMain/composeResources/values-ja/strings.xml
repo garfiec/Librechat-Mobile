@@ -1512,6 +1512,26 @@
     <string name="library_viewer_outdated">バージョン %1$d / %2$d</string>
     <string name="library_viewer_restore">復元</string>
     <string name="library_viewer_show_newest">最新を表示</string>
+    <string name="library_updated">バージョン %1$d に更新しました</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">エラー %1$d 件</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">見つからないファイル %1$d 件</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">ブロックされたアドレス %1$d 件</item>
+    </plurals>
+    <string name="library_problem_blank">このアーティファクトには何も表示されていません</string>
+    <string name="library_problem_file_absent">このファイルはアーティファクトに含まれていません</string>
+    <string name="library_problem_file_not_loaded">このファイルは読み込まれませんでした</string>
+    <string name="library_problem_file_refused">このファイルは読み込まれませんでした（%1$s）</string>
+    <string name="library_problem_blocked_by">%1$s によりブロック</string>
+    <string name="library_problem_unknown">不明なエラー</string>
+    <string name="library_fix">修正</string>
+    <string name="library_ask_change">変更を依頼</string>
+    <string name="library_fix_request">アーティファクト「%1$s」（%3$s）のバージョン %2$d に問題があります。こちらでどう表示されたかを確認して修正してください。</string>
+    <string name="library_change_request">アーティファクト「%1$s」（%2$s）を次のように変更してください：</string>
     <string name="library_viewer_public_link">公開リンク</string>
     <string name="library_viewer_link_copied">リンクをコピーしました</string>
     <string name="library_viewer_open_link_title">このリンクを開きますか？</string>

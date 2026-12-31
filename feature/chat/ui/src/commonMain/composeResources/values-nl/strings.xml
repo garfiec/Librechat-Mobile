@@ -1453,6 +1453,29 @@
     <string name="library_viewer_outdated">Versie %1$d van %2$d</string>
     <string name="library_viewer_restore">Herstellen</string>
     <string name="library_viewer_show_newest">Nieuwste tonen</string>
+    <string name="library_updated">Bijgewerkt naar versie %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d fout</item>
+        <item quantity="other">%1$d fouten</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d ontbrekend bestand</item>
+        <item quantity="other">%1$d ontbrekende bestanden</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d geblokkeerd adres</item>
+        <item quantity="other">%1$d geblokkeerde adressen</item>
+    </plurals>
+    <string name="library_problem_blank">Dit artefact toont niets</string>
+    <string name="library_problem_file_absent">Dit bestand hoort niet bij het artefact</string>
+    <string name="library_problem_file_not_loaded">Dit bestand is niet geladen</string>
+    <string name="library_problem_file_refused">Dit bestand is niet geladen (%1$s)</string>
+    <string name="library_problem_blocked_by">Geblokkeerd door %1$s</string>
+    <string name="library_problem_unknown">Onbekende fout</string>
+    <string name="library_fix">Oplossen</string>
+    <string name="library_ask_change">Om een wijziging vragen</string>
+    <string name="library_fix_request">Het artefact “%1$s” (%3$s) heeft problemen in versie %2$d. Bekijk hoe het bij mij werd weergegeven en los ze op.</string>
+    <string name="library_change_request">Wijzig het artefact “%1$s” (%2$s) als volgt:</string>
     <string name="library_viewer_public_link">Openbare link</string>
     <string name="library_viewer_link_copied">Link gekopieerd</string>
     <string name="library_viewer_open_link_title">Deze link openen?</string>

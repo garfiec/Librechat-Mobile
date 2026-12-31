@@ -17,6 +17,8 @@ data class LibraryArtifactCodeUiState(
     val content: LibraryCodeContent = LibraryCodeContent.Loading,
     /** The user may change [file], and publish it as the version after this one. */
     val canEdit: Boolean = false,
+    /** A newer version that has just taken the place of the one on screen, to be said once. */
+    val updatedTo: Int? = null,
 )
 
 @Immutable

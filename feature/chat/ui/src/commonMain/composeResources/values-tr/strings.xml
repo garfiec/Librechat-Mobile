@@ -1453,6 +1453,29 @@
     <string name="library_viewer_outdated">Sürüm %1$d / %2$d</string>
     <string name="library_viewer_restore">Geri yükle</string>
     <string name="library_viewer_show_newest">En yeniyi göster</string>
+    <string name="library_updated">%1$d. sürüme güncellendi</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d hata</item>
+        <item quantity="other">%1$d hata</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d eksik dosya</item>
+        <item quantity="other">%1$d eksik dosya</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d engellenen adres</item>
+        <item quantity="other">%1$d engellenen adres</item>
+    </plurals>
+    <string name="library_problem_blank">Bu yapıt hiçbir şey göstermiyor</string>
+    <string name="library_problem_file_absent">Bu dosya yapıtın parçası değil</string>
+    <string name="library_problem_file_not_loaded">Bu dosya yüklenmedi</string>
+    <string name="library_problem_file_refused">Bu dosya yüklenmedi (%1$s)</string>
+    <string name="library_problem_blocked_by">Engelleyen: %1$s</string>
+    <string name="library_problem_unknown">Bilinmeyen hata</string>
+    <string name="library_fix">Düzelt</string>
+    <string name="library_ask_change">Değişiklik iste</string>
+    <string name="library_fix_request">“%1$s” yapıtının (%3$s) %2$d. sürümünde sorunlar var. Bende nasıl görüntülendiğine bak ve sorunları düzelt.</string>
+    <string name="library_change_request">“%1$s” yapıtını (%2$s) şu şekilde değiştir:</string>
     <string name="library_viewer_public_link">Herkese açık bağlantı</string>
     <string name="library_viewer_link_copied">Bağlantı kopyalandı</string>
     <string name="library_viewer_open_link_title">Bu bağlantı açılsın mı?</string>

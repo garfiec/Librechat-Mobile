@@ -157,7 +157,12 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
 @Serializable data object ArtifactArchive : ChatRoute
 
 /** One library artifact at [version], or its newest when null. */
-@Serializable data class LibraryArtifactViewer(val artifactId: String, val version: Int? = null) : ChatRoute
+@Serializable data class LibraryArtifactViewer(
+    val artifactId: String,
+    val version: Int? = null,
+    /** Opened from the chat right beneath it, which a request to the agent goes back to. */
+    val fromChat: Boolean = false,
+) : ChatRoute
 
 /** The source files of [version] of a library artifact, starting with [path], or with its main one when null. */
 @Serializable data class LibraryArtifactCode(
@@ -190,6 +195,8 @@ fun EntryProviderScope<NavKey>.chatEntries(
     onBack: () -> Unit,
     /** Removes the given entry wherever it sits; for a screen closing itself, which may not be on top. */
     onRemove: (NavKey) -> Unit,
+    /** Goes from the given entry back to the chat beneath it; false when it can't. */
+    onReturnToChat: (NavKey) -> Boolean,
     onNavigateToChat: (conversationId: String, isTemporary: Boolean) -> Unit,
     /** The chat a landing's first message started, replacing [onNavigateToChat] for that hand-off. */
     onLandingStartedChat: (conversationId: String, isTemporary: Boolean) -> Unit,
@@ -286,7 +293,7 @@ fun EntryProviderScope<NavKey>.chatEntries(
     }
     sharedChatEntry(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
     chatArtifactEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove)
-    artifactLibraryEntries(onNavigate = onNavigate, onBack = onBack, onRemove = onRemove, onSignInAgain = onSignInAgain)
+    artifactLibraryEntries(onNavigate, onBack, onRemove, onReturnToChat, onSignInAgain)
     entry<PromptsLibrary> {
         // The chat entry is off-composition while the library is up, so the text is staged here and
         // collected when the chat screen re-enters on pop.
@@ -350,6 +357,7 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
     onRemove: (NavKey) -> Unit,
+    onReturnToChat: (NavKey) -> Boolean,
     onSignInAgain: () -> Unit,
 ) {
     entry<ArtifactLibrary> {
@@ -368,6 +376,7 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
         )
     }
     entry<LibraryArtifactViewer> { key ->
+        val promptInsertionHandoff = koinInject<PromptInsertionHandoff>()
         LibraryArtifactViewerScreen(
             artifactId = key.artifactId,
             version = key.version,
@@ -375,6 +384,11 @@ private fun EntryProviderScope<NavKey>.artifactLibraryEntries(
             onOpen = { id -> onNavigate(LibraryArtifactViewer(id)) },
             onOpenCode = { id, version -> onNavigate(LibraryArtifactCode(id, version)) },
             onSignInAgain = onSignInAgain,
+            onAskAgent = if (key.fromChat) {
+                { text -> if (onReturnToChat(key)) promptInsertionHandoff.put(text, append = true) }
+            } else {
+                null
+            },
         )
     }
     entry<LibraryArtifactCode> { key ->

@@ -857,6 +857,9 @@ class StreamingManagerDelegate(
         }
     }
 
+    /** Whether a reply is under way that will end by itself: a Stop already in flight ends this one. */
+    val isFollowingReply: Boolean get() = handle.state.isStreaming && !abortRequested
+
     /** Returns whether a live reply was detached: the run goes on server-side with no one following it. */
     fun onPause(): Boolean {
         wasStreaming = handle.state.isStreaming
@@ -973,7 +976,7 @@ class StreamingManagerDelegate(
      * and completes the flow, and nothing may end it with a reload: the outgoing account's
      * conversation would be read with the incoming account's credentials.
      */
-    private fun originAccountChanged(): Boolean {
+    fun originAccountChanged(): Boolean {
         val origin = streamOriginAccountId ?: return false
         return activeAccountProvider.currentAccountId() != origin
     }

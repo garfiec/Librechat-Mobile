@@ -27,8 +27,11 @@ import com.garfiec.librechat.core.ui.platform.rememberClipboardWriter
 import com.garfiec.librechat.core.ui.theme.isSurfaceDark
 import com.garfiec.librechat.feature.chat.components.rememberMcpSignIn
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.chat.resources.exhibit_untitled
+import com.garfiec.librechat.feature.chat.resources.library_change_request
 import com.garfiec.librechat.feature.chat.resources.library_copy_title
 import com.garfiec.librechat.feature.chat.resources.library_error_link_refused
+import com.garfiec.librechat.feature.chat.resources.library_fix_request
 import com.garfiec.librechat.feature.chat.resources.library_link_copied
 import com.garfiec.librechat.feature.chat.resources.library_place_absent
 import com.garfiec.librechat.feature.chat.resources.library_place_failed
@@ -101,6 +104,17 @@ private suspend fun copyLink(clipboard: ClipboardWriter, snackbar: SnackbarHostS
 
 private suspend fun copyTitle(original: String): String = getString(Res.string.library_copy_title, original)
 
+/** Never holds what the page says about itself: that could tell the agent to do anything. */
+internal suspend fun fixRequest(artifactId: String, state: LibraryArtifactViewerUiState): String =
+    getString(Res.string.library_fix_request, titleInRequest(state), state.version ?: 0, artifactId)
+
+/** Ends in a space, for the user to go on. */
+internal suspend fun changeRequest(artifactId: String, state: LibraryArtifactViewerUiState): String =
+    getString(Res.string.library_change_request, titleInRequest(state), artifactId) + " "
+
+private suspend fun titleInRequest(state: LibraryArtifactViewerUiState): String =
+    quotableTitle(state.title) ?: getString(Res.string.exhibit_untitled)
+
 @Composable
 fun LibraryArtifactViewerScreen(
     artifactId: String,
@@ -110,12 +124,15 @@ fun LibraryArtifactViewerScreen(
     onOpenCode: (artifactId: String, version: Int) -> Unit,
     /** Ends this session and opens the sign-in for the same account, whose provider renews its sign-in. */
     onSignInAgain: () -> Unit,
+    /** Goes back to the chat the artifact was opened from with a text for its composer, or null for none. */
+    onAskAgent: ((text: String) -> Unit)?,
     modifier: Modifier = Modifier,
     viewModel: LibraryArtifactViewerViewModel = koinViewModel(key = "library:$artifactId:$version") {
         parametersOf(artifactId, version)
     },
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val shown by viewModel.state.collectAsStateWithLifecycle()
+    val state = remember(shown, onAskAgent != null) { shown.copy(fromChat = onAskAgent != null) }
     val uriHandler = LocalUriHandler.current
     val browser = LocalExternalUriHandler.current ?: uriHandler
     val clipboard = rememberClipboardWriter()
@@ -124,14 +141,15 @@ fun LibraryArtifactViewerScreen(
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnOpen by rememberUpdatedState(onOpen)
     val currentOnOpenCode by rememberUpdatedState(onOpenCode)
+    val currentOnAskAgent by rememberUpdatedState(onAskAgent)
 
     DisposableEffect(viewModel) {
         viewModel.setVisible(true)
         onDispose { viewModel.setVisible(false) }
     }
     LifecycleStartEffect(viewModel) {
-        viewModel.live.setSeen(true)
-        onStopOrDispose { viewModel.live.setSeen(false) }
+        viewModel.setStarted(true)
+        onStopOrDispose { viewModel.setStarted(false) }
     }
     LaunchedEffect(state.deleted) { if (state.deleted) currentOnBack() }
     LaunchedEffect(viewModel) { viewModel.opened.collect { currentOnOpen(it) } }
@@ -142,6 +160,8 @@ fun LibraryArtifactViewerScreen(
         archived = state.archiveNotice,
         onArchivedEnd = viewModel::endNotice,
         onUndo = { viewModel.setArchived(!it.archived, announced = false) },
+        updatedTo = state.updatedTo,
+        onUpdateEnd = viewModel::endUpdate,
     )
 
     val actions = remember(viewModel, onBack, uriHandler, browser) {
@@ -164,6 +184,8 @@ fun LibraryArtifactViewerScreen(
                 onMakeCopy = { viewModel.copy(::copyTitle) },
                 onSetArchived = { viewModel.setArchived(it) },
                 onViewCode = { viewModel.state.value.version?.let { currentOnOpenCode(artifactId, it) } },
+                onFix = { scope.launch { currentOnAskAgent?.invoke(fixRequest(artifactId, viewModel.state.value)) } },
+                onAskChange = { scope.launch { currentOnAskAgent?.invoke(changeRequest(artifactId, viewModel.state.value)) } },
             ),
         )
     }
@@ -182,9 +204,11 @@ fun LibraryArtifactViewerScreen(
                 LibraryArtifactPageFrame(
                     url = url,
                     round = state.round,
-                    live = viewModel.live.isServed,
-                    onMessage = viewModel::onFrameMessage,
-                    onPageEnd = viewModel.live::cancelCalls,
+                    live = state.next?.takeIf { it.url == url }?.live ?: viewModel.live.isServed,
+                    onMessage = { raw, reply, whenPainted ->
+                        viewModel.onFrameMessage(raw, from = url, whenPainted = whenPainted, reply = reply)
+                    },
+                    onPageEnd = { viewModel.onPageEnd(url) },
                     modifier = frameModifier,
                 )
             },
@@ -220,7 +244,12 @@ fun SharedArtifactScreen(
             modifier = modifier,
             snackbarHost = { LibraryPageSnackbarHost(snackbar) },
             frame = { url, frameModifier ->
-                LibraryArtifactPageFrame(url = url, round = state.round, onMessage = viewModel::onFrameMessage, modifier = frameModifier)
+                LibraryArtifactPageFrame(
+                    url = url,
+                    round = state.round,
+                    onMessage = { raw, reply, _ -> viewModel.onFrameMessage(raw, reply) },
+                    modifier = frameModifier,
+                )
             },
         )
     }
@@ -231,7 +260,7 @@ fun SharedArtifactScreen(
 private fun LibraryArtifactPageFrame(
     url: String,
     round: Int,
-    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    onMessage: LibraryFrameListener,
     modifier: Modifier = Modifier,
     live: Boolean = false,
     onPageEnd: () -> Unit = {},

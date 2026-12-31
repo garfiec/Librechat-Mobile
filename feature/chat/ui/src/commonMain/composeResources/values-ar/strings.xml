@@ -1677,6 +1677,41 @@
     <string name="library_viewer_outdated">الإصدار %1$d من %2$d</string>
     <string name="library_viewer_restore">استعادة</string>
     <string name="library_viewer_show_newest">عرض الأحدث</string>
+    <string name="library_updated">تم التحديث إلى الإصدار %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="zero">%1$d خطأ</item>
+        <item quantity="one">%1$d خطأ</item>
+        <item quantity="two">%1$d خطآن</item>
+        <item quantity="few">%1$d أخطاء</item>
+        <item quantity="many">%1$d خطأ</item>
+        <item quantity="other">%1$d خطأ</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="zero">%1$d ملف مفقود</item>
+        <item quantity="one">%1$d ملف مفقود</item>
+        <item quantity="two">%1$d ملفان مفقودان</item>
+        <item quantity="few">%1$d ملفات مفقودة</item>
+        <item quantity="many">%1$d ملفًا مفقودًا</item>
+        <item quantity="other">%1$d ملف مفقود</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="zero">%1$d عنوان محظور</item>
+        <item quantity="one">%1$d عنوان محظور</item>
+        <item quantity="two">%1$d عنوانان محظوران</item>
+        <item quantity="few">%1$d عناوين محظورة</item>
+        <item quantity="many">%1$d عنوانًا محظورًا</item>
+        <item quantity="other">%1$d عنوان محظور</item>
+    </plurals>
+    <string name="library_problem_blank">لا يعرض هذا العنصر التفاعلي شيئًا</string>
+    <string name="library_problem_file_absent">هذا الملف ليس جزءًا من العنصر التفاعلي</string>
+    <string name="library_problem_file_not_loaded">لم يُحمَّل هذا الملف</string>
+    <string name="library_problem_file_refused">لم يُحمَّل هذا الملف (%1$s)</string>
+    <string name="library_problem_blocked_by">حظره %1$s</string>
+    <string name="library_problem_unknown">خطأ غير معروف</string>
+    <string name="library_fix">إصلاح</string>
+    <string name="library_ask_change">طلب تغيير</string>
+    <string name="library_fix_request">في العنصر التفاعلي «%1$s» (%3$s) مشكلات في الإصدار %2$d. تحقّق من كيفية عرضه لديّ وأصلحها.</string>
+    <string name="library_change_request">غيّر العنصر التفاعلي «%1$s» (%2$s) كما يلي:</string>
     <string name="library_viewer_public_link">رابط عام</string>
     <string name="library_viewer_link_copied">تم نسخ الرابط</string>
     <string name="library_viewer_open_link_title">فتح هذا الرابط؟</string>

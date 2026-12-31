@@ -1453,6 +1453,29 @@
     <string name="library_viewer_outdated">Версия %1$d от %2$d</string>
     <string name="library_viewer_restore">Възстановяване</string>
     <string name="library_viewer_show_newest">Показване на най-новата</string>
+    <string name="library_updated">Обновено до версия %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d грешка</item>
+        <item quantity="other">%1$d грешки</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d липсващ файл</item>
+        <item quantity="other">%1$d липсващи файла</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d блокиран адрес</item>
+        <item quantity="other">%1$d блокирани адреса</item>
+    </plurals>
+    <string name="library_problem_blank">Този артефакт не показва нищо</string>
+    <string name="library_problem_file_absent">Този файл не е част от артефакта</string>
+    <string name="library_problem_file_not_loaded">Този файл не се зареди</string>
+    <string name="library_problem_file_refused">Този файл не се зареди (%1$s)</string>
+    <string name="library_problem_blocked_by">Блокирано от %1$s</string>
+    <string name="library_problem_unknown">Неизвестна грешка</string>
+    <string name="library_fix">Поправяне</string>
+    <string name="library_ask_change">Заявяване на промяна</string>
+    <string name="library_fix_request">Артефактът „%1$s“ (%3$s) има проблеми във версия %2$d. Провери как се е показал при мен и ги поправи.</string>
+    <string name="library_change_request">Промени артефакта „%1$s“ (%2$s) по следния начин:</string>
     <string name="library_viewer_public_link">Публична връзка</string>
     <string name="library_viewer_link_copied">Връзката е копирана</string>
     <string name="library_viewer_open_link_title">Отваряне на тази връзка?</string>

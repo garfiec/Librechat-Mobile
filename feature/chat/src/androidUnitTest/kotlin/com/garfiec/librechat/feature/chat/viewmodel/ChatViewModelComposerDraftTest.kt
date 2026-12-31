@@ -88,6 +88,33 @@ class ChatViewModelComposerDraftTest {
     }
 
     @Test
+    fun `a request about an artifact goes below what is typed, unsent, and is saved with it`() = draftTest { vm ->
+        vm.onInputChanged("half-typed")
+
+        fixture.promptInsertionHandoff.put("Fix it", append = true)
+        vm.consumePendingPromptInsertion()
+        advanceUntilIdle()
+
+        assertEquals("half-typed\nFix it", vm.uiState.value.inputText)
+        coVerify { fixture.draftRepository.saveDraft(NEW_CHAT, "half-typed\nFix it") }
+    }
+
+    @Test
+    fun `a request about an artifact waits for the draft of a chat that is opened again`() {
+        val draft = CompletableDeferred<String?>()
+        coEvery { fixture.draftRepository.awaitDraft(CONVERSATION) } coAnswers { draft.await() }
+        draftTest(initialConversationId = CONVERSATION) { vm ->
+            fixture.promptInsertionHandoff.put("Fix it", append = true)
+            vm.consumePendingPromptInsertion()
+            advanceUntilIdle()
+            draft.complete(DRAFT)
+            advanceUntilIdle()
+
+            assertEquals("$DRAFT\nFix it", vm.uiState.value.inputText)
+        }
+    }
+
+    @Test
     fun `dictated text is saved as the draft`() = draftTest {
         voiceHandle.captured.update { composer = composer.copy(inputText = "dictated words") }
 

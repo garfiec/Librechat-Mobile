@@ -30,6 +30,7 @@ import com.garfiec.librechat.feature.chat.resources.library_error_outdated
 import com.garfiec.librechat.feature.chat.resources.library_error_restore
 import com.garfiec.librechat.feature.chat.resources.library_error_unarchive
 import com.garfiec.librechat.feature.chat.resources.library_unarchived
+import com.garfiec.librechat.feature.chat.resources.library_updated
 import com.garfiec.librechat.feature.chat.resources.shared_artifact_gone
 import com.garfiec.librechat.feature.chat.screen.showNotice
 import com.garfiec.librechat.feature.chat.screen.showUndo
@@ -44,10 +45,22 @@ fun LibraryNotices(
     archived: LibraryArchiveNotice?,
     onArchivedEnd: (LibraryArchiveNotice) -> Unit,
     onUndo: (LibraryArchiveNotice) -> Unit,
+    /** The version a page on screen has moved on to. */
+    updatedTo: Int? = null,
+    onUpdateEnd: (version: Int) -> Unit = {},
 ) {
     val currentOnErrorEnd by rememberUpdatedState(onErrorEnd)
     val currentOnArchivedEnd by rememberUpdatedState(onArchivedEnd)
     val currentOnUndo by rememberUpdatedState(onUndo)
+    val currentOnUpdateEnd by rememberUpdatedState(onUpdateEnd)
+    LaunchedEffect(updatedTo) {
+        if (updatedTo == null) return@LaunchedEffect
+        try {
+            snackbar.showNotice(getString(Res.string.library_updated, updatedTo))
+        } finally {
+            currentOnUpdateEnd(updatedTo)
+        }
+    }
     LaunchedEffect(error) {
         if (error == null) return@LaunchedEffect
         try {

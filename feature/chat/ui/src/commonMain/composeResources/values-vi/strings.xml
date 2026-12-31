@@ -1420,6 +1420,26 @@
     <string name="library_viewer_outdated">Phiên bản %1$d / %2$d</string>
     <string name="library_viewer_restore">Khôi phục</string>
     <string name="library_viewer_show_newest">Xem bản mới nhất</string>
+    <string name="library_updated">Đã cập nhật lên phiên bản %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">%1$d lỗi</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">%1$d tệp bị thiếu</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">%1$d địa chỉ bị chặn</item>
+    </plurals>
+    <string name="library_problem_blank">Artifact này không hiển thị gì</string>
+    <string name="library_problem_file_absent">Tệp này không thuộc artifact</string>
+    <string name="library_problem_file_not_loaded">Tệp này không tải được</string>
+    <string name="library_problem_file_refused">Tệp này không tải được (%1$s)</string>
+    <string name="library_problem_blocked_by">Bị chặn bởi %1$s</string>
+    <string name="library_problem_unknown">Lỗi không xác định</string>
+    <string name="library_fix">Sửa</string>
+    <string name="library_ask_change">Yêu cầu thay đổi</string>
+    <string name="library_fix_request">Artifact "%1$s" (%3$s) có vấn đề ở phiên bản %2$d. Hãy kiểm tra cách nó hiển thị cho tôi và sửa các vấn đề đó.</string>
+    <string name="library_change_request">Thay đổi artifact "%1$s" (%2$s) như sau:</string>
     <string name="library_viewer_public_link">Liên kết công khai</string>
     <string name="library_viewer_link_copied">Đã sao chép liên kết</string>
     <string name="library_viewer_open_link_title">Mở liên kết này?</string>

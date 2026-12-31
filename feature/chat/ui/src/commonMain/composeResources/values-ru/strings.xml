@@ -1611,6 +1611,35 @@
     <string name="library_viewer_outdated">Версия %1$d из %2$d</string>
     <string name="library_viewer_restore">Восстановить</string>
     <string name="library_viewer_show_newest">Показать новейшую</string>
+    <string name="library_updated">Обновлено до версии %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d ошибка</item>
+        <item quantity="few">%1$d ошибки</item>
+        <item quantity="many">%1$d ошибок</item>
+        <item quantity="other">%1$d ошибки</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d отсутствующий файл</item>
+        <item quantity="few">%1$d отсутствующих файла</item>
+        <item quantity="many">%1$d отсутствующих файлов</item>
+        <item quantity="other">%1$d отсутствующего файла</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d заблокированный адрес</item>
+        <item quantity="few">%1$d заблокированных адреса</item>
+        <item quantity="many">%1$d заблокированных адресов</item>
+        <item quantity="other">%1$d заблокированного адреса</item>
+    </plurals>
+    <string name="library_problem_blank">Этот артефакт ничего не показывает</string>
+    <string name="library_problem_file_absent">Этот файл не входит в артефакт</string>
+    <string name="library_problem_file_not_loaded">Этот файл не загрузился</string>
+    <string name="library_problem_file_refused">Этот файл не загрузился (%1$s)</string>
+    <string name="library_problem_blocked_by">Заблокировано: %1$s</string>
+    <string name="library_problem_unknown">Неизвестная ошибка</string>
+    <string name="library_fix">Исправить</string>
+    <string name="library_ask_change">Попросить об изменении</string>
+    <string name="library_fix_request">В артефакте «%1$s» (%3$s) есть проблемы в версии %2$d. Проверь, как он отобразился у меня, и исправь их.</string>
+    <string name="library_change_request">Измени артефакт «%1$s» (%2$s) следующим образом:</string>
     <string name="library_viewer_public_link">Публичная ссылка</string>
     <string name="library_viewer_link_copied">Ссылка скопирована</string>
     <string name="library_viewer_open_link_title">Открыть эту ссылку?</string>

@@ -539,6 +539,8 @@ Models write both the private-use character and its literal escape: convert the 
 - **Backgrounding:** `onPause` must not cancel the collector while a Stop is pending; `onResume`
   touches nothing when the session already ended. Where `LiveProgressDelegate.keepStreaming()` takes
   the reply (Android 16+ Live Update), nothing detaches; `onResume` and `onCleared` release it.
+  A chat covered only by library artifacts (`ShownChatSignal`) keeps its stream while the app is in
+  front, so they hear of new versions; `CoveredChatDelegate` detaches and re-attaches in its place.
 
 ## Key Components
 | Component | Purpose |

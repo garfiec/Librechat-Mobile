@@ -98,6 +98,10 @@ internal class LibraryLiveData(
         if (live.calls.isNotEmpty()) add(Member(ref, title, live, isInside = false))
     }
 
+    /** Whether a page with [live] will be [served][isServed] once it is [shown][show]. */
+    suspend fun willServe(live: LibraryArtifactLive?): Boolean =
+        live != null && support.mayServe() && repository.userId() != null && repository.settings != null
+
     private fun leave() {
         watching.forEach(Job::cancel)
         watching.clear()

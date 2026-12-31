@@ -1568,6 +1568,32 @@
     <string name="library_viewer_outdated">Versión %1$d de %2$d</string>
     <string name="library_viewer_restore">Restaurar</string>
     <string name="library_viewer_show_newest">Mostrar la más reciente</string>
+    <string name="library_updated">Actualizado a la versión %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d error</item>
+        <item quantity="many">%1$d errores</item>
+        <item quantity="other">%1$d errores</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d archivo que falta</item>
+        <item quantity="many">%1$d archivos que faltan</item>
+        <item quantity="other">%1$d archivos que faltan</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d dirección bloqueada</item>
+        <item quantity="many">%1$d direcciones bloqueadas</item>
+        <item quantity="other">%1$d direcciones bloqueadas</item>
+    </plurals>
+    <string name="library_problem_blank">Este artefacto no muestra nada</string>
+    <string name="library_problem_file_absent">Este archivo no forma parte del artefacto</string>
+    <string name="library_problem_file_not_loaded">Este archivo no se cargó</string>
+    <string name="library_problem_file_refused">Este archivo no se cargó (%1$s)</string>
+    <string name="library_problem_blocked_by">Bloqueado por %1$s</string>
+    <string name="library_problem_unknown">Error desconocido</string>
+    <string name="library_fix">Corregir</string>
+    <string name="library_ask_change">Pedir un cambio</string>
+    <string name="library_fix_request">El artefacto «%1$s» (%3$s) tiene problemas en la versión %2$d. Comprueba cómo se me mostró y corrígelos.</string>
+    <string name="library_change_request">Cambia el artefacto «%1$s» (%2$s) de la siguiente manera:</string>
     <string name="library_viewer_public_link">Enlace público</string>
     <string name="library_viewer_link_copied">Enlace copiado</string>
     <string name="library_viewer_open_link_title">¿Abrir este enlace?</string>

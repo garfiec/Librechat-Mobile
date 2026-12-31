@@ -1486,6 +1486,32 @@
     <string name="library_viewer_outdated">%1$d versija iš %2$d</string>
     <string name="library_viewer_restore">Atkurti</string>
     <string name="library_viewer_show_newest">Rodyti naujausią</string>
+    <string name="library_updated">Atnaujinta į versiją %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d klaida</item>
+        <item quantity="few">%1$d klaidos</item>
+        <item quantity="other">%1$d klaidų</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d trūkstamas failas</item>
+        <item quantity="few">%1$d trūkstami failai</item>
+        <item quantity="other">%1$d trūkstamų failų</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d užblokuotas adresas</item>
+        <item quantity="few">%1$d užblokuoti adresai</item>
+        <item quantity="other">%1$d užblokuotų adresų</item>
+    </plurals>
+    <string name="library_problem_blank">Šis artefaktas nieko nerodo</string>
+    <string name="library_problem_file_absent">Šis failas nepriklauso artefaktui</string>
+    <string name="library_problem_file_not_loaded">Šis failas neįkeltas</string>
+    <string name="library_problem_file_refused">Šis failas neįkeltas (%1$s)</string>
+    <string name="library_problem_blocked_by">Užblokavo %1$s</string>
+    <string name="library_problem_unknown">Nežinoma klaida</string>
+    <string name="library_fix">Taisyti</string>
+    <string name="library_ask_change">Prašyti pakeitimo</string>
+    <string name="library_fix_request">Artefakto „%1$s“ (%3$s) versijoje %2$d yra problemų. Patikrink, kaip jis man buvo parodytas, ir jas ištaisyk.</string>
+    <string name="library_change_request">Pakeisk artefaktą „%1$s“ (%2$s) taip:</string>
     <string name="library_viewer_public_link">Vieša nuoroda</string>
     <string name="library_viewer_link_copied">Nuoroda nukopijuota</string>
     <string name="library_viewer_open_link_title">Atverti šią nuorodą?</string>

@@ -1519,6 +1519,35 @@
     <string name="library_viewer_outdated">Версія %1$d з %2$d</string>
     <string name="library_viewer_restore">Відновити</string>
     <string name="library_viewer_show_newest">Показати найновішу</string>
+    <string name="library_updated">Оновлено до версії %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d помилка</item>
+        <item quantity="few">%1$d помилки</item>
+        <item quantity="many">%1$d помилок</item>
+        <item quantity="other">%1$d помилки</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d відсутній файл</item>
+        <item quantity="few">%1$d відсутні файли</item>
+        <item quantity="many">%1$d відсутніх файлів</item>
+        <item quantity="other">%1$d відсутнього файлу</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d заблокована адреса</item>
+        <item quantity="few">%1$d заблоковані адреси</item>
+        <item quantity="many">%1$d заблокованих адрес</item>
+        <item quantity="other">%1$d заблокованої адреси</item>
+    </plurals>
+    <string name="library_problem_blank">Цей артефакт нічого не показує</string>
+    <string name="library_problem_file_absent">Цей файл не входить до артефакту</string>
+    <string name="library_problem_file_not_loaded">Цей файл не завантажився</string>
+    <string name="library_problem_file_refused">Цей файл не завантажився (%1$s)</string>
+    <string name="library_problem_blocked_by">Заблоковано: %1$s</string>
+    <string name="library_problem_unknown">Невідома помилка</string>
+    <string name="library_fix">Виправити</string>
+    <string name="library_ask_change">Попросити про зміну</string>
+    <string name="library_fix_request">В артефакті «%1$s» (%3$s) є проблеми у версії %2$d. Перевір, як він показався в мене, і виправ їх.</string>
+    <string name="library_change_request">Зміни артефакт «%1$s» (%2$s) так:</string>
     <string name="library_viewer_public_link">Публічне посилання</string>
     <string name="library_viewer_link_copied">Посилання скопійовано</string>
     <string name="library_viewer_open_link_title">Відкрити це посилання?</string>

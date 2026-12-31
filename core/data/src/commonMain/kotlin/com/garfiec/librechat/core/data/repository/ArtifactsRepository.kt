@@ -70,7 +70,10 @@ interface ArtifactsRepository {
     /** Bytes one file of an artifact may hold on this server, or null when it doesn't say. */
     val fileSizeLimit: Flow<Long?>
 
-    /** Versions made in the editor, for the screens under it. */
+    /**
+     * Versions made in the editor or by a run whose stream is followed, for the screens showing the
+     * artifact. One may be heard of twice, or be an older one that a call read.
+     */
     val published: SharedFlow<ArtifactVersionRef>
 
     suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?): Result<LibraryArtifactList>
@@ -107,7 +110,6 @@ interface ArtifactsRepository {
      */
     suspend fun publish(artifactId: String, request: PublishLibraryArtifactRequest): Result<LibraryArtifactDetail>
 
-    /** Tells [published] of a version the user made. */
     fun announce(ref: ArtifactVersionRef)
 
     /** [ref] with the list of its files. */
@@ -146,10 +148,10 @@ interface ArtifactsRepository {
     /** `<server>/a/<id>`, the artifact's page in the web client, with `?v=<version>` unless it is null. */
     fun webUrl(artifactId: String, version: Int?): String
 
-    /** The version the library viewer shows now, or null. */
-    fun setShown(ref: ArtifactVersionRef?)
+    /** The version the library viewer shows now, or null. With [follows] it moves on to each newer one. */
+    fun setShown(ref: ArtifactVersionRef?, follows: Boolean = false)
 
-    /** Answers a run's question about a version: declined unless the viewer shows it. */
+    /** Answers a run's question about a version: declined unless the viewer shows it, or is about to. */
     fun answerDisplay(event: StreamEvent.ArtifactVersion)
 }
 
@@ -161,7 +163,9 @@ class ArtifactsRepositoryImpl(
     private val scope: CoroutineScope,
 ) : ArtifactsRepository {
     @Volatile
-    private var shown: ArtifactVersionRef? = null
+    private var shown: Shown? = null
+
+    private class Shown(val ref: ArtifactVersionRef, val follows: Boolean)
 
     override val available: Flow<Boolean?> =
         combine(configRepository.startupConfig, roleRepository.userPermissions) { config, role ->
@@ -179,7 +183,7 @@ class ArtifactsRepositoryImpl(
 
     override val fileSizeLimit: Flow<Long?> = configRepository.startupConfig.map { it?.exhibitsFileSizeLimit }
 
-    private val _published = MutableSharedFlow<ArtifactVersionRef>(extraBufferCapacity = 8)
+    private val _published = MutableSharedFlow<ArtifactVersionRef>(extraBufferCapacity = 64)
     override val published: SharedFlow<ArtifactVersionRef> = _published.asSharedFlow()
 
     override suspend fun list(scope: String, query: String?, archived: Boolean, cursor: String?) =
@@ -258,12 +262,16 @@ class ArtifactsRepositoryImpl(
     override fun webUrl(artifactId: String, version: Int?): String =
         "${cleanServerUrl(serverUrlProvider.getBaseUrl())}/a/$artifactId${version?.let { "?v=$it" }.orEmpty()}"
 
-    override fun setShown(ref: ArtifactVersionRef?) {
-        shown = ref
+    override fun setShown(ref: ArtifactVersionRef?, follows: Boolean) {
+        shown = ref?.let { Shown(it, follows) }
     }
 
     override fun answerDisplay(event: StreamEvent.ArtifactVersion) {
-        if (shown == ArtifactVersionRef(event.artifactId, event.version)) return
+        val viewer = shown?.takeIf { it.ref.artifactId == event.artifactId }
+        if (viewer != null) {
+            val isNext = viewer.follows && !event.inspect && event.version > viewer.ref.version
+            if (isNext || event.version == viewer.ref.version) return
+        }
         scope.launch {
             safeApiCall {
                 api.decline(event.artifactId, event.version, DeclineArtifactDisplay(renderId = event.ask, declined = true))

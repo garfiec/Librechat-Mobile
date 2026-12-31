@@ -68,3 +68,27 @@ private fun EmptyArchivePreview() = Library(archive.copy(rows = emptyList()))
 @PreviewNarrowScreens
 @Composable
 private fun ArchivedViewerPreview() = LibreChatTheme { LibraryArtifactViewerContent(viewer, viewerActions, frame = { _, _ -> }) }
+
+private val broken = viewer.copy(
+    failed = false,
+    archived = false,
+    url = "u",
+    canEdit = true,
+    fromChat = true,
+    problems = LibraryProblems(
+        listOf(
+            LibraryProblem(LibraryProblemKind.ERROR, "rates is undefined", "App.tsx:18"),
+            LibraryProblem(LibraryProblemKind.FILE, "img/ferry.png", "not_in_artifact"),
+        ),
+    ),
+)
+
+@PreviewNarrowScreens
+@Composable
+private fun BrokenPagePreview() = LibreChatTheme { LibraryArtifactViewerContent(broken, viewerActions, frame = { _, _ -> }) }
+
+@PreviewNarrowScreens
+@Composable
+private fun BrokenPageGlassPreview() = LibreChatTheme(darkTheme = true, uiStyle = UiStyle.LIQUID_GLASS) {
+    LibraryArtifactViewerContent(broken, viewerActions, frame = { _, _ -> })
+}

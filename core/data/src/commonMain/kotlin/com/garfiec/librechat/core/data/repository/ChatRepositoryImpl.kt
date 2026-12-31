@@ -15,6 +15,7 @@ import com.garfiec.librechat.core.model.StreamEvent
 import com.garfiec.librechat.core.model.TitleStreamEvent
 import com.garfiec.librechat.core.model.code.CodeWorkspaceSubmission
 import com.garfiec.librechat.core.model.error.ServerErrorCode
+import com.garfiec.librechat.core.model.exhibits.ArtifactToolResults
 import com.garfiec.librechat.core.model.request.AddedConversation
 import com.garfiec.librechat.core.model.request.ChatResumeRequest
 import com.garfiec.librechat.core.model.request.EditedContent
@@ -63,7 +64,7 @@ class ChatRepositoryImpl(
 
     /** Also answers `on_artifact_version` here: the run waits on it whatever screen follows the stream. */
     private fun Flow<StreamEvent>.announcingFiledChat(conversationId: String): Flow<StreamEvent> = onEach { event ->
-        if (event is StreamEvent.ArtifactVersion) artifacts?.answerDisplay(event)
+        artifacts?.let { event.tellOfVersions(it) }
         if (event is StreamEvent.Final && conversationId in filedChatsPending.value) {
             filedChatsPending.update { it - conversationId }
             projectChanges.bump()
@@ -389,5 +390,23 @@ class ChatRepositoryImpl(
         val RETRYABLE_START_FAILURES = setOf(FailureKind.Network, FailureKind.Timeout)
         const val START_NETWORK_RETRIES = 2
         const val START_NETWORK_BACKOFF_MS = 1_000L
+    }
+}
+
+/** Tells [artifacts] of the versions a run makes, and of those a resumed stream catches up on. */
+private fun StreamEvent.tellOfVersions(artifacts: ArtifactsRepository) {
+    val outputs = when (this) {
+        is StreamEvent.ArtifactVersion -> {
+            artifacts.answerDisplay(this)
+            if (!inspect) artifacts.announce(ArtifactVersionRef(artifactId, version))
+            return
+        }
+        // A server that doesn't wait for the display sends only the call's result.
+        is StreamEvent.ToolCallComplete -> listOf(output)
+        is StreamEvent.Sync -> aggregatedContent.mapNotNull { it.toolCall?.output }
+        else -> return
+    }
+    outputs.mapNotNull(ArtifactToolResults::parse).forEach { result ->
+        result.artifactId?.let { artifacts.announce(ArtifactVersionRef(it, result.version)) }
     }
 }

@@ -19,6 +19,7 @@ import com.garfiec.librechat.feature.auth.navigation.isAddAccountFlowRoute
 import com.garfiec.librechat.feature.chat.navigation.ArtifactEditor
 import com.garfiec.librechat.feature.chat.navigation.Chat
 import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactEditor
+import com.garfiec.librechat.feature.chat.navigation.LibraryArtifactViewer
 import com.garfiec.librechat.feature.chat.navigation.NewChat
 import com.garfiec.librechat.feature.chat.navigation.PublicArtifact
 import com.garfiec.librechat.feature.chat.navigation.SharedChat
@@ -118,6 +119,23 @@ class Navigator(
             backStack.removeLastOrNull()
         }
     }
+
+    /**
+     * Goes from [route] back to the chat it was opened from, right beneath it. False, with nothing
+     * changed, when [route] is no longer on top, as after a second tap.
+     */
+    fun returnToChat(route: NavKey): Boolean {
+        val beneath = backStack.getOrNull(backStack.lastIndex - 1)
+        if (currentRoute != route || !beneath.isChat) return false
+        goBack()
+        return true
+    }
+
+    /** Opens a library artifact, which can go back to the chat when one is on top. */
+    fun navigateToLibraryArtifact(artifactId: String, version: Int?) =
+        navigate(LibraryArtifactViewer(artifactId, version, fromChat = currentRoute.isChat))
+
+    private val NavKey?.isChat: Boolean get() = this is Chat || this is NewChat
 
     /**
      * Handles the Search shortcut (Ctrl+Shift+F, or ⌘+Shift+F on a Mac keyboard). Returns whether the

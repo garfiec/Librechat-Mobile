@@ -1420,6 +1420,26 @@
     <string name="library_viewer_outdated">Versi %1$d dari %2$d</string>
     <string name="library_viewer_restore">Pulihkan</string>
     <string name="library_viewer_show_newest">Tampilkan terbaru</string>
+    <string name="library_updated">Diperbarui ke versi %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="other">%1$d kesalahan</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="other">%1$d file tidak ada</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="other">%1$d alamat diblokir</item>
+    </plurals>
+    <string name="library_problem_blank">Artefak ini tidak menampilkan apa pun</string>
+    <string name="library_problem_file_absent">File ini bukan bagian dari artefak</string>
+    <string name="library_problem_file_not_loaded">File ini tidak dimuat</string>
+    <string name="library_problem_file_refused">File ini tidak dimuat (%1$s)</string>
+    <string name="library_problem_blocked_by">Diblokir oleh %1$s</string>
+    <string name="library_problem_unknown">Kesalahan tidak dikenal</string>
+    <string name="library_fix">Perbaiki</string>
+    <string name="library_ask_change">Minta perubahan</string>
+    <string name="library_fix_request">Artefak “%1$s” (%3$s) bermasalah di versi %2$d. Periksa bagaimana tampilannya bagi saya dan perbaiki.</string>
+    <string name="library_change_request">Ubah artefak “%1$s” (%2$s) sebagai berikut:</string>
     <string name="library_viewer_public_link">Tautan publik</string>
     <string name="library_viewer_link_copied">Tautan disalin</string>
     <string name="library_viewer_open_link_title">Buka tautan ini?</string>

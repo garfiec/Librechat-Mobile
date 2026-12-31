@@ -1453,6 +1453,29 @@
     <string name="library_viewer_outdated">نسخه %1$d از %2$d</string>
     <string name="library_viewer_restore">بازیابی</string>
     <string name="library_viewer_show_newest">نمایش جدیدترین</string>
+    <string name="library_updated">به نسخه %1$d به‌روزرسانی شد</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d خطا</item>
+        <item quantity="other">%1$d خطا</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d فایل ناموجود</item>
+        <item quantity="other">%1$d فایل ناموجود</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d نشانی مسدودشده</item>
+        <item quantity="other">%1$d نشانی مسدودشده</item>
+    </plurals>
+    <string name="library_problem_blank">این آرتیفکت چیزی نشان نمی‌دهد</string>
+    <string name="library_problem_file_absent">این فایل بخشی از آرتیفکت نیست</string>
+    <string name="library_problem_file_not_loaded">این فایل بارگیری نشد</string>
+    <string name="library_problem_file_refused">این فایل بارگیری نشد (%1$s)</string>
+    <string name="library_problem_blocked_by">مسدودشده توسط %1$s</string>
+    <string name="library_problem_unknown">خطای ناشناخته</string>
+    <string name="library_fix">رفع مشکل</string>
+    <string name="library_ask_change">درخواست تغییر</string>
+    <string name="library_fix_request">آرتیفکت «%1$s» (%3$s) در نسخه %2$d مشکل دارد. ببین برای من چگونه نمایش داده شد و مشکل‌ها را رفع کن.</string>
+    <string name="library_change_request">آرتیفکت «%1$s» (%2$s) را این‌گونه تغییر بده:</string>
     <string name="library_viewer_public_link">لینک عمومی</string>
     <string name="library_viewer_link_copied">لینک کپی شد</string>
     <string name="library_viewer_open_link_title">این لینک باز شود؟</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.viewinterop.UIKitView
 import com.garfiec.librechat.feature.chat.components.mcpapp.McpAppRelayPage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.cValue
+import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSURL
 import platform.UIKit.UIColor
 import platform.WebKit.WKNavigationAction
@@ -16,6 +17,7 @@ import platform.WebKit.WKNavigationActionPolicy
 import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKScriptMessage
 import platform.WebKit.WKScriptMessageHandlerProtocol
+import platform.WebKit.WKSnapshotConfiguration
 import platform.WebKit.WKUserContentController
 import platform.WebKit.WKUserScript
 import platform.WebKit.WKUserScriptInjectionTime
@@ -31,11 +33,13 @@ function __sb_post(m) { window.webkit.messageHandlers.${LibraryArtifactPage.BRID
 @Composable
 internal actual fun LibraryArtifactFrame(
     page: LibraryArtifactPage,
-    onMessage: (raw: String, reply: (String) -> Unit) -> Unit,
+    onMessage: LibraryFrameListener,
     modifier: Modifier,
 ) {
-    val forward by rememberUpdatedState(onMessage)
-    val handler = remember { FrameMessageHandler { raw, reply -> forward(raw, reply) } }
+    val listener by rememberUpdatedState(onMessage)
+    val handler = remember {
+        FrameMessageHandler { raw, reply, whenPainted -> listener.onMessage(raw, reply, whenPainted) }
+    }
     val navigation = remember(page) { HostNavigationPolicy(page.origin) }
     UIKitView(
         modifier = modifier,
@@ -70,7 +74,7 @@ internal actual fun LibraryArtifactFrame(
 
 /** Only the host page's own messages: the artifact's frames see the same handler. */
 private class FrameMessageHandler(
-    private val forward: (raw: String, reply: (String) -> Unit) -> Unit,
+    private val listener: LibraryFrameListener,
 ) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(
         userContentController: WKUserContentController,
@@ -79,11 +83,25 @@ private class FrameMessageHandler(
         if (!didReceiveScriptMessage.frameInfo.mainFrame) return
         val body = didReceiveScriptMessage.body as? String ?: return
         val webView = didReceiveScriptMessage.webView
-        forward(body) { raw ->
-            // Runs in the main frame, the host page.
-            webView?.evaluateJavaScript("window.__sb_fromHost(${McpAppRelayPage.inlineScriptString(raw)})", completionHandler = null)
-        }
+        listener.onMessage(
+            raw = body,
+            reply = { raw ->
+                // Runs in the main frame, the host page.
+                webView?.evaluateJavaScript("window.__sb_fromHost(${McpAppRelayPage.inlineScriptString(raw)})", completionHandler = null)
+            },
+            whenPainted = { block -> webView?.whenPainted(block) },
+        )
     }
+}
+
+/** A snapshot, of one point as nobody looks at it, is taken once the page as it is now has been drawn. */
+@OptIn(ExperimentalForeignApi::class)
+private fun WKWebView.whenPainted(block: () -> Unit) {
+    val configuration = WKSnapshotConfiguration().apply {
+        rect = CGRectMake(0.0, 0.0, 1.0, 1.0)
+        afterScreenUpdates = true
+    }
+    takeSnapshotWithConfiguration(configuration) { _, _ -> block() }
 }
 
 /** The host page loads once at the server's origin; the artifact's frame navigates freely. */

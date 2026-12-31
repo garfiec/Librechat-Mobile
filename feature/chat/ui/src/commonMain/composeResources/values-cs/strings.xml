@@ -1519,6 +1519,35 @@
     <string name="library_viewer_outdated">Verze %1$d z %2$d</string>
     <string name="library_viewer_restore">Obnovit</string>
     <string name="library_viewer_show_newest">Zobrazit nejnovější</string>
+    <string name="library_updated">Aktualizováno na verzi %1$d</string>
+    <plurals name="library_problem_errors">
+        <item quantity="one">%1$d chyba</item>
+        <item quantity="few">%1$d chyby</item>
+        <item quantity="many">%1$d chyby</item>
+        <item quantity="other">%1$d chyb</item>
+    </plurals>
+    <plurals name="library_problem_files">
+        <item quantity="one">%1$d chybějící soubor</item>
+        <item quantity="few">%1$d chybějící soubory</item>
+        <item quantity="many">%1$d chybějícího souboru</item>
+        <item quantity="other">%1$d chybějících souborů</item>
+    </plurals>
+    <plurals name="library_problem_addresses">
+        <item quantity="one">%1$d blokovaná adresa</item>
+        <item quantity="few">%1$d blokované adresy</item>
+        <item quantity="many">%1$d blokované adresy</item>
+        <item quantity="other">%1$d blokovaných adres</item>
+    </plurals>
+    <string name="library_problem_blank">Tento artefakt nic nezobrazuje</string>
+    <string name="library_problem_file_absent">Tento soubor není součástí artefaktu</string>
+    <string name="library_problem_file_not_loaded">Tento soubor se nenačetl</string>
+    <string name="library_problem_file_refused">Tento soubor se nenačetl (%1$s)</string>
+    <string name="library_problem_blocked_by">Blokováno: %1$s</string>
+    <string name="library_problem_unknown">Neznámá chyba</string>
+    <string name="library_fix">Opravit</string>
+    <string name="library_ask_change">Požádat o změnu</string>
+    <string name="library_fix_request">Artefakt „%1$s“ (%3$s) má ve verzi %2$d problémy. Zkontroluj, jak se mi zobrazil, a oprav je.</string>
+    <string name="library_change_request">Změň artefakt „%1$s“ (%2$s) takto:</string>
     <string name="library_viewer_public_link">Veřejný odkaz</string>
     <string name="library_viewer_link_copied">Odkaz zkopírován</string>
     <string name="library_viewer_open_link_title">Otevřít tento odkaz?</string>
