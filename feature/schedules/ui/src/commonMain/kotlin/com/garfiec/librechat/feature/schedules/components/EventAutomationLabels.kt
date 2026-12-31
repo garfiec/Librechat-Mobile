@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.garfiec.librechat.core.model.events.EventActivity
 import com.garfiec.librechat.core.model.events.EventActors
-import com.garfiec.librechat.core.model.events.EventFilters
 import com.garfiec.librechat.core.model.events.EventGroup
+import com.garfiec.librechat.core.model.events.EventLimit
 import com.garfiec.librechat.core.model.events.EventOutcome
 import com.garfiec.librechat.core.model.events.EventProviders
 import com.garfiec.librechat.core.model.events.EventReply
@@ -20,8 +20,98 @@ import com.garfiec.librechat.core.model.events.MANUAL_EVENT
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentState
 import com.garfiec.librechat.core.ui.components.pullrequest.PullRequestGlyphs
 import com.garfiec.librechat.core.ui.theme.statusColors
-import com.garfiec.librechat.feature.schedules.resources.*
 import com.garfiec.librechat.feature.schedules.resources.Res
+import com.garfiec.librechat.feature.schedules.resources.event_access_active
+import com.garfiec.librechat.feature.schedules.resources.event_access_nothing
+import com.garfiec.librechat.feature.schedules.resources.event_actors_any
+import com.garfiec.librechat.feature.schedules.resources.event_actors_linked
+import com.garfiec.librechat.feature.schedules.resources.event_actors_members
+import com.garfiec.librechat.feature.schedules.resources.event_actors_undecided
+import com.garfiec.librechat.feature.schedules.resources.event_actors_write
+import com.garfiec.librechat.feature.schedules.resources.event_allow_again
+import com.garfiec.librechat.feature.schedules.resources.event_allow_tools
+import com.garfiec.librechat.feature.schedules.resources.event_connection_gone
+import com.garfiec.librechat.feature.schedules.resources.event_group_event
+import com.garfiec.librechat.feature.schedules.resources.event_group_item
+import com.garfiec.librechat.feature.schedules.resources.event_group_repository
+import com.garfiec.librechat.feature.schedules.resources.event_group_single
+import com.garfiec.librechat.feature.schedules.resources.event_group_team
+import com.garfiec.librechat.feature.schedules.resources.event_limit_branches
+import com.garfiec.librechat.feature.schedules.resources.event_limit_labels
+import com.garfiec.librechat.feature.schedules.resources.event_limit_repositories
+import com.garfiec.librechat.feature.schedules.resources.event_limit_states
+import com.garfiec.librechat.feature.schedules.resources.event_limit_teams
+import com.garfiec.librechat.feature.schedules.resources.event_limit_types
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_duplicate
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_failed
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_pending
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_queued
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_skipped
+import com.garfiec.librechat.feature.schedules.resources.event_outcome_unconfirmed
+import com.garfiec.librechat.feature.schedules.resources.event_paused_failures
+import com.garfiec.librechat.feature.schedules.resources.event_provider_webhook
+import com.garfiec.librechat.feature.schedules.resources.event_reason_access
+import com.garfiec.librechat.feature.schedules.resources.event_reason_approval_expired
+import com.garfiec.librechat.feature.schedules.resources.event_reason_changed
+import com.garfiec.librechat.feature.schedules.resources.event_reason_connection
+import com.garfiec.librechat.feature.schedules.resources.event_reason_error_response
+import com.garfiec.librechat.feature.schedules.resources.event_reason_project
+import com.garfiec.librechat.feature.schedules.resources.event_reason_step_limit
+import com.garfiec.librechat.feature.schedules.resources.event_reason_stopped
+import com.garfiec.librechat.feature.schedules.resources.event_reason_unavailable
+import com.garfiec.librechat.feature.schedules.resources.event_reply_empty
+import com.garfiec.librechat.feature.schedules.resources.event_reply_failed
+import com.garfiec.librechat.feature.schedules.resources.event_reply_forbidden
+import com.garfiec.librechat.feature.schedules.resources.event_reply_limited
+import com.garfiec.librechat.feature.schedules.resources.event_reply_missing
+import com.garfiec.librechat.feature.schedules.resources.event_reply_run_failed
+import com.garfiec.librechat.feature.schedules.resources.event_reply_sending
+import com.garfiec.librechat.feature.schedules.resources.event_reply_sent
+import com.garfiec.librechat.feature.schedules.resources.event_reply_stopped
+import com.garfiec.librechat.feature.schedules.resources.event_reply_unavailable
+import com.garfiec.librechat.feature.schedules.resources.event_run_without_tools
+import com.garfiec.librechat.feature.schedules.resources.event_skip_actor
+import com.garfiec.librechat.feature.schedules.resources.event_skip_bot
+import com.garfiec.librechat.feature.schedules.resources.event_skip_branch
+import com.garfiec.librechat.feature.schedules.resources.event_skip_condition
+import com.garfiec.librechat.feature.schedules.resources.event_skip_connection
+import com.garfiec.librechat.feature.schedules.resources.event_skip_event
+import com.garfiec.librechat.feature.schedules.resources.event_skip_installation
+import com.garfiec.librechat.feature.schedules.resources.event_skip_label
+import com.garfiec.librechat.feature.schedules.resources.event_skip_linked
+import com.garfiec.librechat.feature.schedules.resources.event_skip_off
+import com.garfiec.librechat.feature.schedules.resources.event_skip_other
+import com.garfiec.librechat.feature.schedules.resources.event_skip_repository
+import com.garfiec.librechat.feature.schedules.resources.event_skip_state
+import com.garfiec.librechat.feature.schedules.resources.event_skip_target
+import com.garfiec.librechat.feature.schedules.resources.event_skip_team
+import com.garfiec.librechat.feature.schedules.resources.event_skip_type
+import com.garfiec.librechat.feature.schedules.resources.event_skip_unavailable
+import com.garfiec.librechat.feature.schedules.resources.event_skip_unknown
+import com.garfiec.librechat.feature.schedules.resources.event_skip_watch
+import com.garfiec.librechat.feature.schedules.resources.event_tools_changed
+import com.garfiec.librechat.feature.schedules.resources.event_tools_expired
+import com.garfiec.librechat.feature.schedules.resources.event_tools_not_allowed
+import com.garfiec.librechat.feature.schedules.resources.event_type_checks
+import com.garfiec.librechat.feature.schedules.resources.event_type_github_issue_opened
+import com.garfiec.librechat.feature.schedules.resources.event_type_github_issue_reopened
+import com.garfiec.librechat.feature.schedules.resources.event_type_issue_comment
+import com.garfiec.librechat.feature.schedules.resources.event_type_issue_created
+import com.garfiec.librechat.feature.schedules.resources.event_type_issue_updated
+import com.garfiec.librechat.feature.schedules.resources.event_type_manual
+import com.garfiec.librechat.feature.schedules.resources.event_type_pull_closed
+import com.garfiec.librechat.feature.schedules.resources.event_type_pull_comment
+import com.garfiec.librechat.feature.schedules.resources.event_type_review
+import com.garfiec.librechat.feature.schedules.resources.event_type_review_comment
+import com.garfiec.librechat.feature.schedules.resources.event_type_session_created
+import com.garfiec.librechat.feature.schedules.resources.event_type_session_prompted
+import com.garfiec.librechat.feature.schedules.resources.event_type_webhook
+import com.garfiec.librechat.feature.schedules.resources.event_withheld_access
+import com.garfiec.librechat.feature.schedules.resources.event_withheld_changed
+import com.garfiec.librechat.feature.schedules.resources.event_withheld_missing
+import com.garfiec.librechat.feature.schedules.resources.schedule_run_status_unknown
+import com.garfiec.librechat.feature.schedules.resources.schedule_tool_access
+import com.garfiec.librechat.feature.schedules.resources.schedule_turn_on
 import com.garfiec.librechat.feature.schedules.viewmodel.EventActivityRow
 import com.garfiec.librechat.feature.schedules.viewmodel.EventAttention
 import com.garfiec.librechat.feature.schedules.viewmodel.RunResultFilter
@@ -30,14 +120,24 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The events that start it, which is the only name an automation has (web `subscriptionTitle`). */
 @Composable
-internal fun eventAutomationTitle(automation: EventSubscription): String =
-    automation.events.map { eventTypeLabel(it) }.joinToString(" · ").ifEmpty { automation.id }
+internal fun eventAutomationTitle(automation: EventSubscription): String = eventTitle(automation.events).ifEmpty { automation.id }
+
+@Composable
+internal fun eventTitle(events: List<String>): String = events.map { eventTypeLabel(it) }.joinToString(" · ")
+
+@Composable
+internal fun eventProviderName(provider: String): String = when (provider) {
+    EventProviders.GITHUB -> "GitHub"
+    EventProviders.LINEAR -> "Linear"
+    EventProviders.WEBHOOK -> stringResource(Res.string.event_provider_webhook)
+    else -> provider
+}
 
 @Composable
 internal fun eventTypeLabel(type: String): String = EVENT_TYPE_LABELS[type]?.let { stringResource(it) } ?: type
 
 /** MIRRORED from upstream `eventLabels` (scripts/mirrors.json: event-type-labels). */
-private val EVENT_TYPE_LABELS: Map<String, StringResource> = mapOf(
+internal val EVENT_TYPE_LABELS: Map<String, StringResource> = mapOf(
     "github.pull_request_review.submitted" to Res.string.event_type_review,
     "github.pull_request_review_comment.created" to Res.string.event_type_review_comment,
     "github.issue_comment.created" to Res.string.event_type_pull_comment,
@@ -65,19 +165,24 @@ internal fun eventIcon(type: String?): ImageVector = when {
 }
 
 /** Each limit that is set, with its values. */
-internal fun EventFilters.limits(): List<Pair<StringResource, List<String>>> = listOf(
-    Res.string.event_limit_repositories to repositories,
-    Res.string.event_limit_branches to branches,
-    Res.string.event_limit_labels to labels,
-    Res.string.event_limit_types to types,
-    Res.string.event_limit_teams to teams,
-    Res.string.event_limit_states to states,
-).filter { (_, values) -> values.isNotEmpty() }
+internal fun Map<String, List<String>>.limits(): List<Pair<StringResource, List<String>>> =
+    LIMIT_LABELS.mapNotNull { (limit, label) -> this[limit]?.takeIf { it.isNotEmpty() }?.let { label to it } }
 
+internal val LIMIT_LABELS: Map<String, StringResource> = mapOf(
+    EventLimit.REPOSITORIES to Res.string.event_limit_repositories,
+    EventLimit.BRANCHES to Res.string.event_limit_branches,
+    EventLimit.LABELS to Res.string.event_limit_labels,
+    EventLimit.TYPES to Res.string.event_limit_types,
+    EventLimit.TEAMS to Res.string.event_limit_teams,
+    EventLimit.STATES to Res.string.event_limit_states,
+)
+
+/** On Linear, write access is being a full member of the workspace. */
 @Composable
-internal fun eventActorsLabel(actors: String): String = when (actors) {
+internal fun eventActorsLabel(actors: String, provider: String?): String = when (actors) {
     EventActors.LINKED -> stringResource(Res.string.event_actors_linked)
-    EventActors.WRITE -> stringResource(Res.string.event_actors_write)
+    EventActors.WRITE ->
+        stringResource(if (provider == EventProviders.LINEAR) Res.string.event_actors_members else Res.string.event_actors_write)
     EventActors.ANY -> stringResource(Res.string.event_actors_any)
     else -> actors
 }
@@ -201,10 +306,14 @@ internal fun eventActivityReason(event: EventActivity): String? {
     return when {
         code == START_UNCONFIRMED -> null
         code == "condition" && rule != null -> stringResource(Res.string.event_skip_condition, rule + 1)
-        code != null -> EVENT_SKIP_LABELS[code]?.let { stringResource(it) } ?: stringResource(Res.string.event_skip_other, code)
+        code != null -> eventSkipLabel(code)
         else -> event.run?.let { eventRunReason(it) }?.let { stringResource(it) }
     }
 }
+
+@Composable
+internal fun eventSkipLabel(code: String): String =
+    EVENT_SKIP_LABELS[code]?.let { stringResource(it) } ?: stringResource(Res.string.event_skip_other, code)
 
 private const val START_UNCONFIRMED = "manual_unconfirmed"
 

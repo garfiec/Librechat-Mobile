@@ -4,11 +4,13 @@ import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.garfiec.librechat.feature.schedules.screen.EventAutomationScreen
+import com.garfiec.librechat.feature.schedules.screen.EventEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.FixedRunReviewScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleEditorScreen
 import com.garfiec.librechat.feature.schedules.screen.ScheduleRunHistoryScreen
 import com.garfiec.librechat.feature.schedules.screen.SchedulesListScreen
 import com.garfiec.librechat.feature.schedules.viewmodel.ActivitySubject
+import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorOpening
 import com.garfiec.librechat.feature.schedules.viewmodel.FixedRunTarget
 import com.garfiec.librechat.feature.schedules.viewmodel.ScheduleRunRow
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +46,9 @@ data class FixedRunReview(
 /** One event automation (0.9.0-rc1), by its server id. */
 @Serializable data class EventAutomation(val automationId: String) : SchedulesRoute
 
+/** Edits [automationId], or creates an event automation on one of [provider]'s connections. */
+@Serializable data class EventEditor(val automationId: String? = null, val provider: String = "") : SchedulesRoute
+
 /**
  * [runHistoryReloads] fires when a link opens the run history while it is already on top;
  * [reviewReopens] carries a review's route when a link opens it while it is already on top.
@@ -69,6 +74,7 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onOpenRuns = { onNavigate(ScheduleRunHistory()) },
             onOpenAgent = onOpenAgent,
             onOpenEvent = { id -> onNavigate(EventAutomation(id)) },
+            onCreateEvent = { provider -> onNavigate(EventEditor(provider = provider)) },
         )
     }
     entry<EventAutomation> { key ->
@@ -77,6 +83,18 @@ fun EntryProviderScope<NavKey>.schedulesEntries(
             onBack = onBack,
             onOpenConversation = onOpenConversation,
             onSeeAllActivity = { onNavigate(ScheduleRunHistory(automationId = key.automationId)) },
+            onEdit = { onNavigate(EventEditor(automationId = key.automationId)) },
+        )
+    }
+    entry<EventEditor> { key ->
+        EventEditorScreen(
+            opening = EventEditorOpening(key.automationId, key.provider),
+            onBack = onBack,
+            onDone = { id ->
+                onBack()
+                // Editing returns to the automation's page; a new one has none open yet.
+                if (key.automationId == null) onNavigate(EventAutomation(id))
+            },
         )
     }
     entry<ScheduleEditor> { key ->
@@ -115,6 +133,7 @@ val schedulesSerializersModule = SerializersModule {
         subclass(ScheduleEditor::class, ScheduleEditor.serializer())
         subclass(ScheduleRunHistory::class, ScheduleRunHistory.serializer())
         subclass(FixedRunReview::class, FixedRunReview.serializer())
+        subclass(EventEditor::class, EventEditor.serializer())
         subclass(EventAutomation::class, EventAutomation.serializer())
     }
 }

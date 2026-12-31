@@ -2,16 +2,15 @@ package com.garfiec.librechat.feature.schedules.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.garfiec.librechat.core.common.result.ApiException
 import com.garfiec.librechat.core.common.result.Result
 import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
-import com.garfiec.librechat.core.model.error.ServerErrorCode
 import com.garfiec.librechat.core.model.events.AGENT_EVENTS_NOT_SUPPORTED
 import com.garfiec.librechat.core.model.events.EventErrorCode
+import com.garfiec.librechat.core.model.events.EventRunReceipt
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.offersEventAutomations
 import com.garfiec.librechat.core.model.permissions.Permission
@@ -23,6 +22,7 @@ import com.garfiec.librechat.core.ui.grant.RunGrantSheetState
 import com.garfiec.librechat.core.ui.grant.RunGrantSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,6 +114,61 @@ class EventAutomationsViewModel(
         )
     }
 
+    /** Opens the test on the first of its events, which starts nothing. */
+    fun openTest(automation: EventSubscription) {
+        automation.events.firstOrNull()?.let { test(automation, it) }
+    }
+
+    fun test(automation: EventSubscription, type: String) {
+        _uiState.update { it.copy(test = EventTestState(type)) }
+        viewModelScope.launch {
+            val result = repository.test(automation.id, type)
+            _uiState.update { state ->
+                // Closed, or moved to another event, while it was read.
+                val open = state.test?.takeIf { it.type == type } ?: return@update state
+                state.copy(test = open.copy(result = result.getOrNull(), failed = result is Result.Error))
+            }
+        }
+    }
+
+    fun closeTest() = _uiState.update { it.copy(test = null) }
+
+    fun runNow(automation: EventSubscription) {
+        if (!_uiState.value.canWrite || _uiState.value.manualRun?.isWaiting == true) return
+        _uiState.update { it.copy(manualRun = EventManualRun()) }
+        viewModelScope.launch {
+            when (val queued = repository.run(automation)) {
+                is Result.Success -> {
+                    val receipt = awaitReceipt(automation.id, queued.data)
+                    val run =
+                        EventManualRun(receipt?.status ?: EventManualRun.UNCONFIRMED, chatId = receipt?.conversationId)
+                    _uiState.update { it.copy(manualRun = run) }
+                }
+                is Result.Error -> {
+                    // A coded refusal queued nothing; without an answer it may have been queued.
+                    val refused = queued.eventErrorCode != null
+                    _uiState.update {
+                        it.copy(
+                            manualRun = EventManualRun(status = EventManualRun.UNCONFIRMED).takeUnless { refused },
+                            notice = if (refused) queued.notice() else it.notice,
+                        )
+                    }
+                }
+                is Result.Loading -> Unit
+            }
+            load()
+        }
+    }
+
+    /** Asks at most as often as the web does; null when it never settled. */
+    private suspend fun awaitReceipt(id: String, key: String): EventRunReceipt? {
+        repeat(RECEIPT_READS) {
+            delay(RECEIPT_INTERVAL_MS)
+            repository.runReceipt(id, key).getOrNull()?.takeIf { it.status != EventRunReceipt.PENDING }?.let { return it }
+        }
+        return null
+    }
+
     fun consumeNotice() = _uiState.update { it.copy(notice = null) }
 
     private fun write(id: String, done: EventAutomationsNotice? = null, block: suspend () -> Result<*>) {
@@ -148,6 +203,7 @@ class EventAutomationsViewModel(
                 agentNames = agentNames,
                 runs = lastRuns?.getOrNull() ?: state.runs,
                 runsFailed = lastRuns is Result.Error,
+                connections = connected?.values?.toList() ?: state.connections,
                 grant = access ?: state.grant,
             )
             when (listed) {
@@ -155,6 +211,7 @@ class EventAutomationsViewModel(
                     isLoaded = true,
                     loadFailed = false,
                     notRecorded = listed.data.recorded == false,
+                    manualRuns = listed.data.manualRuns,
                     rows = listed.data.subscriptions.map { automation ->
                         EventAutomationRow(
                             automation = automation,
@@ -165,7 +222,7 @@ class EventAutomationsViewModel(
                     },
                 )
                 is Result.Error ->
-                    if (listed.code == AGENT_EVENTS_NOT_SUPPORTED) {
+                    if (listed.eventErrorCode == AGENT_EVENTS_NOT_SUPPORTED) {
                         next.copy(usable = false, canWrite = false, notOffered = true)
                     } else {
                         next.copy(loadFailed = true)
@@ -175,7 +232,7 @@ class EventAutomationsViewModel(
         }
     }
 
-    private fun Result.Error.notice(): EventAutomationsNotice = when (code) {
+    private fun Result.Error.notice(): EventAutomationsNotice = when (eventErrorCode) {
         EventErrorCode.CONFLICT -> EventAutomationsNotice.CONFLICT
         EventErrorCode.NOT_FOUND -> EventAutomationsNotice.GONE
         EventErrorCode.AGENT_UNAVAILABLE -> EventAutomationsNotice.AGENT_UNAVAILABLE
@@ -184,12 +241,12 @@ class EventAutomationsViewModel(
         else -> EventAutomationsNotice.FAILED
     }
 
-    private val Result.Error.code: String?
-        get() = ServerErrorCode.generationCodeOf((exception as? ApiException)?.body)
-
     private data class Gate(val usable: Boolean, val canWrite: Boolean, val notOffered: Boolean)
 
     private companion object {
+        const val RECEIPT_READS = 12
+        const val RECEIPT_INTERVAL_MS = 1_500L
+
         /** Upstream `ACTIVITY_PATH`, opened on one automation. */
         const val WEB_PATH = "/workspace/automations/activity?subscription="
     }

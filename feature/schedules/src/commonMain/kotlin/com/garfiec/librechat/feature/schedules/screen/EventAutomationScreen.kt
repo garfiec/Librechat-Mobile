@@ -32,6 +32,7 @@ fun EventAutomationScreen(
     onBack: () -> Unit,
     onOpenConversation: (String) -> Unit,
     onSeeAllActivity: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventAutomationsViewModel = koinViewModel { parametersOf(automationId) },
 ) {
@@ -50,7 +51,7 @@ fun EventAutomationScreen(
     EventAutomationContent(
         automationId = automationId,
         uiState = uiState,
-        actions = eventAutomationActions(viewModel, onOpen = {}),
+        actions = eventAutomationActions(viewModel, onOpen = {}, onEdit = { onEdit() }),
         onBack = onBack,
         onOpenConversation = onOpenConversation,
         onSeeAllActivity = onSeeAllActivity,
@@ -60,7 +61,18 @@ fun EventAutomationScreen(
     )
 }
 
-internal fun eventAutomationActions(viewModel: EventAutomationsViewModel, onOpen: (String) -> Unit) = EventAutomationActions(
+internal fun eventAutomationActions(
+    viewModel: EventAutomationsViewModel,
+    onOpen: (String) -> Unit = {},
+    onEdit: (String) -> Unit = {},
+    onCreate: (provider: String) -> Unit = {},
+) = EventAutomationActions(
+    onCreate = onCreate,
+    onEdit = onEdit,
+    onOpenTest = viewModel::openTest,
+    onTest = viewModel::test,
+    onCloseTest = viewModel::closeTest,
+    onRunNow = viewModel::runNow,
     onOpen = onOpen,
     onSetEnabled = viewModel::setEnabled,
     onDelete = viewModel::delete,

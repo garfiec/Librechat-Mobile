@@ -9,10 +9,15 @@ import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.Agent
 import com.garfiec.librechat.core.model.config.StartupConfig
 import com.garfiec.librechat.core.model.events.EventConnection
+import com.garfiec.librechat.core.model.events.EventGroup
+import com.garfiec.librechat.core.model.events.EventManualBlock
 import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventRunReceipt
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.EventSubscriptionsResponse
 import com.garfiec.librechat.core.model.events.EventSuspension
+import com.garfiec.librechat.core.model.events.EventTestResult
+import com.garfiec.librechat.core.model.events.manualBlock
 import com.garfiec.librechat.core.model.permissions.UserRolePermissions
 import com.garfiec.librechat.core.model.schedule.RunGrantTools
 import com.garfiec.librechat.core.model.schedule.ScheduleMcpConsentOffer
@@ -28,6 +33,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -181,6 +187,61 @@ class EventAutomationsViewModelTest {
         assertThat(state.runs).hasSize(1)
         assertThat(state.grant?.state).isEqualTo("active")
         assertThat(state.webUrl).isEqualTo("https://chat.example.com/workspace/automations/activity?subscription=e1")
+    }
+
+    @Test
+    fun a_test_closed_or_moved_on_while_it_was_read_is_dropped() = runTest(dispatcher) {
+        val first = CompletableDeferred<Result<EventTestResult>>()
+        coEvery { repository.test("e1", "github.issues.opened") } coAnswers { first.await() }
+        coEvery { repository.test("e1", "github.issues.labeled") } returns Result.Success(EventTestResult(input = "second"))
+        val vm = viewModel()
+
+        vm.openTest(automation)
+        vm.test(automation, "github.issues.labeled")
+        first.complete(Result.Success(EventTestResult(input = "first")))
+        assertThat(vm.uiState.value.test?.result?.input).isEqualTo("second")
+
+        vm.closeTest()
+        assertThat(vm.uiState.value.test).isNull()
+    }
+
+    @Test
+    fun a_run_by_hand_waits_for_its_chat() = runTest(dispatcher) {
+        coEvery { repository.run(automation) } returns Result.Success("k")
+        coEvery { repository.runReceipt("e1", "k") } returnsMany listOf(
+            Result.Success(EventRunReceipt()),
+            Result.Success(EventRunReceipt(EventRunReceipt.ADMITTED, "chat")),
+        )
+        val vm = viewModel()
+
+        vm.runNow(automation)
+        assertThat(vm.uiState.value.manualRun?.isWaiting).isTrue()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.manualRun?.chatId).isEqualTo("chat")
+    }
+
+    @Test
+    fun a_run_by_hand_that_got_no_answer_may_have_started() = runTest(dispatcher) {
+        coEvery { repository.run(automation) } returns Result.Error(message = "timeout")
+        val vm = viewModel()
+        vm.runNow(automation)
+        assertThat(vm.uiState.value.manualRun?.status).isEqualTo(EventManualRun.UNCONFIRMED)
+
+        coEvery { repository.run(automation) } returns refusal(409, "subscription_conflict")
+        vm.runNow(automation)
+        assertThat(vm.uiState.value.manualRun).isNull()
+        assertThat(vm.uiState.value.notice).isEqualTo(EventAutomationsNotice.CONFLICT)
+    }
+
+    @Test
+    fun what_can_be_run_by_hand() {
+        assertThat(automation.manualBlock("active")).isNull()
+        assertThat(automation.manualBlock("missing")).isEqualTo(EventManualBlock.TOOLS)
+        assertThat(automation.copy(enabled = false).manualBlock("active")).isEqualTo(EventManualBlock.OFF)
+        assertThat(automation.copy(group = EventGroup(by = "event")).manualBlock("active")).isNull()
+        assertThat(automation.copy(group = EventGroup(by = "item")).manualBlock("active")).isEqualTo(EventManualBlock.GROUPED)
+        assertThat(automation.copy(prompt = "Look at {{ issue.number }}").manualBlock("active")).isEqualTo(EventManualBlock.FIELDS)
     }
 
     @Test
