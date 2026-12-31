@@ -539,4 +539,9 @@
     <string name="agent_memory_scope_user_description">Uses the memories saved to your account, shared with your other agents.</string>
     <string name="agent_memory_scope_agent">This agent only</string>
     <string name="agent_memory_scope_agent_description">This agent keeps its own memories, apart from your shared memories and from other agents. It won’t see the memories you’ve already saved.</string>
+    <string name="agent_automations">Automations</string>
+    <string name="agent_scheduled_chats">Scheduled chats</string>
+    <string name="agent_automations_note">Run this agent without you. Everyone who uses the agent sets up their own.</string>
+    <string name="agent_automations_schedules">Scheduled: %1$d</string>
+    <string name="agent_automations_events">Event triggers: %1$d</string>
 </resources>

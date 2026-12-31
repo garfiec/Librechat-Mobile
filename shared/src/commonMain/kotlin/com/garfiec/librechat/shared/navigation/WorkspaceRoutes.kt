@@ -19,7 +19,9 @@ import com.garfiec.librechat.feature.conversations.navigation.ArchivedConversati
 import com.garfiec.librechat.feature.conversations.navigation.BookmarkChats
 import com.garfiec.librechat.feature.conversations.navigation.Bookmarks
 import com.garfiec.librechat.feature.files.navigation.Files
+import com.garfiec.librechat.feature.schedules.navigation.AgentAutomations
 import com.garfiec.librechat.feature.schedules.navigation.EventAutomation
+import com.garfiec.librechat.feature.schedules.navigation.EventEditor
 import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleRunHistory
@@ -58,7 +60,9 @@ internal fun NavKey?.workspaceDestination(): WorkspaceDestination? = when (this)
     SkillsList, is SkillDetail, is SkillEditor, is SkillFile -> WorkspaceDestination.SKILLS
     PromptsLibrary, is PromptEditor -> WorkspaceDestination.PROMPTS
     McpServers, is McpServerEditor -> WorkspaceDestination.MCP_SERVERS
-    SchedulesList, is ScheduleEditor, is ScheduleRunHistory, is FixedRunReview, is EventAutomation ->
+    SchedulesList, is AgentAutomations, is ScheduleEditor, is ScheduleRunHistory, is FixedRunReview, is EventAutomation,
+    is EventEditor,
+    ->
         WorkspaceDestination.SCHEDULES
     Memories -> WorkspaceDestination.MEMORIES
     Bookmarks, is BookmarkChats -> WorkspaceDestination.BOOKMARKS

@@ -43,6 +43,8 @@ class ScheduleEditorViewModel(
     private val conversationRepository: ConversationRepository,
     /** A new schedule that posts into this chat; ignored when editing. */
     private val inConversationId: String? = null,
+    /** The agent a new schedule starts on; the first one where it is null or out of reach. */
+    private val startingAgentId: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleEditorUiState(isEditing = scheduleId != null))
@@ -110,7 +112,7 @@ class ScheduleEditorViewModel(
                 }
                 ?: ScheduleDraft(
                     timezone = TimeZone.currentSystemDefault().id,
-                    agentId = agents.firstOrNull()?.id.orEmpty(),
+                    agentId = (agents.firstOrNull { it.id == startingAgentId } ?: agents.firstOrNull())?.id.orEmpty(),
                 )
             _uiState.value = _uiState.value.copy(
                 draft = draft,

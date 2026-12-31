@@ -529,4 +529,9 @@
     <string name="artifacts_in_chat_note">アーティファクトは、作成されたメッセージの中に残ります。</string>
     <string name="artifacts_library_title">アーティファクトライブラリに保存</string>
     <string name="artifacts_library_note">エージェントは後から変更できます。すべてのバージョンが保存され、共有もできます。</string>
+    <string name="agent_automations">自動化</string>
+    <string name="agent_scheduled_chats">スケジュールされたチャット</string>
+    <string name="agent_automations_note">不在時にもこのエージェントを実行できます。設定は、エージェントを使う人ごとに行います。</string>
+    <string name="agent_automations_schedules">スケジュール済み: %1$d</string>
+    <string name="agent_automations_events">イベントトリガー: %1$d</string>
 </resources>

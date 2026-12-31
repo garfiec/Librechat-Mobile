@@ -30,8 +30,11 @@ enum class ScheduleEditorNotice {
     SIGN_IN_REQUIRED,
 }
 
-/** How the editor was opened: [inConversationId] creates a schedule that posts into that chat. */
-data class ScheduleEditorOpening(val scheduleId: String?, val inConversationId: String? = null)
+/**
+ * How the editor was opened: [inConversationId] creates a schedule that posts into that chat, and
+ * [agentId] is the agent a new one starts on.
+ */
+data class ScheduleEditorOpening(val scheduleId: String?, val inConversationId: String? = null, val agentId: String? = null)
 
 /** The chat a new schedule was opened from ("Schedule in this chat"). */
 @Immutable

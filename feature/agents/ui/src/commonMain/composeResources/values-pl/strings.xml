@@ -484,4 +484,9 @@
     <string name="artifacts_in_chat_note">Artefakty znajdują się w wiadomości, w której powstały.</string>
     <string name="artifacts_library_title">Zapisywane w twojej bibliotece artefaktów</string>
     <string name="artifacts_library_note">Agent może do nich wrócić i je zmienić. Każda wersja jest zachowywana, a ty możesz je udostępniać.</string>
+    <string name="agent_automations">Automatyzacje</string>
+    <string name="agent_scheduled_chats">Zaplanowane czaty</string>
+    <string name="agent_automations_note">Uruchamiaj tego agenta bez swojego udziału. Każdy, kto z niego korzysta, konfiguruje własne automatyzacje.</string>
+    <string name="agent_automations_schedules">Zaplanowane: %1$d</string>
+    <string name="agent_automations_events">Wyzwalacze zdarzeń: %1$d</string>
 </resources>

@@ -484,4 +484,9 @@
     <string name="artifacts_in_chat_note">Артефакти містяться в повідомленні, у якому їх створено.</string>
     <string name="artifacts_library_title">Зберігаються у вашій бібліотеці артефактів</string>
     <string name="artifacts_library_note">Агент може повернутися до них і змінити їх. Усі версії зберігаються, і ви можете ділитися артефактами.</string>
+    <string name="agent_automations">Автоматизації</string>
+    <string name="agent_scheduled_chats">Заплановані чати</string>
+    <string name="agent_automations_note">Запускайте цього агента без вашої участі. Кожен, хто користується агентом, налаштовує автоматизації для себе.</string>
+    <string name="agent_automations_schedules">За розкладом: %1$d</string>
+    <string name="agent_automations_events">Тригери подій: %1$d</string>
 </resources>

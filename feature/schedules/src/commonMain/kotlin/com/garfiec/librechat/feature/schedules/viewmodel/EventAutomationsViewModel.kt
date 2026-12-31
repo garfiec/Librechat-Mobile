@@ -7,6 +7,7 @@ import com.garfiec.librechat.core.common.result.getOrNull
 import com.garfiec.librechat.core.data.repository.AgentRepository
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.data.repository.EventAutomationRepository
+import com.garfiec.librechat.core.data.repository.ProjectRepository
 import com.garfiec.librechat.core.data.repository.RoleRepository
 import com.garfiec.librechat.core.model.events.AGENT_EVENTS_NOT_SUPPORTED
 import com.garfiec.librechat.core.model.events.EventErrorCode
@@ -41,6 +42,7 @@ import kotlinx.coroutines.sync.withLock
 class EventAutomationsViewModel(
     private val repository: EventAutomationRepository,
     private val agentRepository: AgentRepository,
+    private val projectRepository: ProjectRepository,
     private val configRepository: ConfigRepository,
     private val roleRepository: RoleRepository,
     private val automationId: String? = null,
@@ -197,6 +199,8 @@ class EventAutomationsViewModel(
         val names = agents.await().getOrNull()?.associate { it.id to it.name.orEmpty() }
         val lastRuns = runs?.await()
         val access = grant?.await()?.getOrNull()
+        val projectId = listed.getOrNull()?.subscriptions?.firstOrNull { it.id == automationId }?.chatProjectId
+        val project = projectId?.let { projectRepository.getProject(it) }
         _uiState.update { state ->
             val agentNames = names ?: state.agentNames
             val next = state.copy(
@@ -205,6 +209,11 @@ class EventAutomationsViewModel(
                 runsFailed = lastRuns is Result.Error,
                 connections = connected?.values?.toList() ?: state.connections,
                 grant = access ?: state.grant,
+                project = when (project) {
+                    is Result.Success -> listOf(ProjectChoice(project.data.id, project.data.name))
+                    // One read before keeps its name; none can be opened where it has none.
+                    else -> state.project.orEmpty()
+                },
             )
             when (listed) {
                 is Result.Success -> next.copy(

@@ -89,6 +89,7 @@ internal fun AgentEditorForm(
     actions: AgentEditorActions,
     avatarPicker: @Composable (avatarUrl: String?, agentName: String) -> Unit,
     aclSection: @Composable () -> Unit,
+    automationsSection: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isRemote = runtimeView?.picked != null
@@ -335,6 +336,7 @@ internal fun AgentEditorForm(
         // The permissions routes work on a saved agent's id.
         if (uiState.agentId != null) {
             aclSection()
+            automationsSection()
         } else {
             Text(
                 text = stringResource(Res.string.acl_create_mode_notice),

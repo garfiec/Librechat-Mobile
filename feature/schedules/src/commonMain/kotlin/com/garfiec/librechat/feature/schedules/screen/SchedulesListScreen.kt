@@ -46,6 +46,7 @@ fun SchedulesListScreen(
     onOpenEvent: (automationId: String) -> Unit = {},
     onCreateEvent: (provider: String) -> Unit = {},
     eventsViewModel: EventAutomationsViewModel = koinViewModel(),
+    agent: AutomationsAgent? = null,
 ) {
     val events by eventsViewModel.uiState.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
@@ -115,6 +116,7 @@ fun SchedulesListScreen(
         eventActions = eventAutomationActions(eventsViewModel, onOpen = onOpenEvent, onCreate = onCreateEvent),
         snackbarHostState = snackbarHostState,
         modifier = modifier,
+        agent = agent,
     )
 }
 

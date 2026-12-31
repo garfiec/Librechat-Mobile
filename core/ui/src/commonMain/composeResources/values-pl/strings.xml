@@ -473,6 +473,7 @@
     <string name="run_grant_changed_tools">Zmienione od czasu zgody, teraz odrzucane: %1$s</string>
     <string name="run_grant_other_allowed">Inne dozwolone narzędzia: %1$s</string>
     <string name="run_grant_none_selected">Wybierz co najmniej jedno narzędzie, aby potwierdzić.</string>
+    <string name="run_grant_needs_code">Aby potwierdzić, zezwól na wykonywanie kodu. Wymagają tego obszary robocze kodu.</string>
     <string name="run_grant_hours">Ważność autoryzacji (godziny)</string>
     <string name="run_grant_hours_range">Od 1 do %1$d</string>
     <string name="run_grant_retry">Spróbuj ponownie</string>

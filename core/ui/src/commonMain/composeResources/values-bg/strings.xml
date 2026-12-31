@@ -461,6 +461,7 @@
     <string name="run_grant_changed_tools">Променени след разрешаването, вече отказани: %1$s</string>
     <string name="run_grant_other_allowed">Други разрешени инструменти: %1$s</string>
     <string name="run_grant_none_selected">Изберете поне един инструмент, за да потвърдите.</string>
+    <string name="run_grant_needs_code">Разрешете изпълнението на код, за да потвърдите. Работните пространства за код се нуждаят от него.</string>
     <string name="run_grant_hours">Валидност на упълномощаването (часове)</string>
     <string name="run_grant_hours_range">От 1 до %1$d</string>
     <string name="run_grant_retry">Повторен опит</string>

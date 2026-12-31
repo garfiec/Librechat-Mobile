@@ -461,6 +461,7 @@
     <string name="run_grant_changed_tools">پس از اجازه تغییر کرده و اکنون رد می‌شود: %1$s</string>
     <string name="run_grant_other_allowed">ابزارهای مجاز دیگر: %1$s</string>
     <string name="run_grant_none_selected">برای تأیید، دست‌کم یک ابزار انتخاب کنید.</string>
+    <string name="run_grant_needs_code">برای تأیید، اجرای کد را مجاز کنید. فضاهای کاری کد به آن نیاز دارند.</string>
     <string name="run_grant_hours">مدت اعتبار مجوز (ساعت)</string>
     <string name="run_grant_hours_range">1 تا %1$d</string>
     <string name="run_grant_retry">تلاش دوباره</string>

@@ -480,4 +480,9 @@
     <string name="artifacts_in_chat_note">Артефактите се намират в съобщението, в което са създадени.</string>
     <string name="artifacts_library_title">Запазват се във вашата библиотека с артефакти</string>
     <string name="artifacts_library_note">Агентът може да се върне към тях и да ги промени. Всяка версия се пази и можете да ги споделяте.</string>
+    <string name="agent_automations">Автоматизации</string>
+    <string name="agent_scheduled_chats">Планирани чатове</string>
+    <string name="agent_automations_note">Изпълнявайте този агент без ваше участие. Всеки, който използва агента, настройва свои автоматизации.</string>
+    <string name="agent_automations_schedules">Планирани: %1$d</string>
+    <string name="agent_automations_events">Тригери за събития: %1$d</string>
 </resources>

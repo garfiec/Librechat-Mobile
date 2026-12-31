@@ -455,6 +455,7 @@
     <string name="run_grant_changed_tools">เปลี่ยนแปลงหลังจากอนุญาต ตอนนี้ถูกปฏิเสธ: %1$s</string>
     <string name="run_grant_other_allowed">เครื่องมืออื่นที่อนุญาต: %1$s</string>
     <string name="run_grant_none_selected">เลือกเครื่องมืออย่างน้อยหนึ่งรายการเพื่อยืนยัน</string>
+    <string name="run_grant_needs_code">อนุญาตการเรียกใช้โค้ดเพื่อยืนยัน พื้นที่ทำงานโค้ดจำเป็นต้องใช้</string>
     <string name="run_grant_hours">อายุการอนุญาต (ชั่วโมง)</string>
     <string name="run_grant_hours_range">1 ถึง %1$d</string>
     <string name="run_grant_retry">ลองอีกครั้ง</string>

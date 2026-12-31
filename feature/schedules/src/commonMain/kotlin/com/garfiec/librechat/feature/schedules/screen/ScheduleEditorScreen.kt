@@ -36,8 +36,9 @@ fun ScheduleEditorScreen(
     onReviewRun: (ScheduleRunRow) -> Unit = {},
     onSeeAllRuns: (scheduleId: String) -> Unit = {},
     inConversationId: String? = null,
+    startingAgentId: String? = null,
     viewModel: ScheduleEditorViewModel =
-        koinViewModel { parametersOf(ScheduleEditorOpening(scheduleId, inConversationId)) },
+        koinViewModel { parametersOf(ScheduleEditorOpening(scheduleId, inConversationId, startingAgentId)) },
     signInViewModel: ScheduleSignInViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()

@@ -468,6 +468,7 @@
     <string name="run_grant_changed_tools">Seit der Erlaubnis geändert, jetzt abgelehnt: %1$s</string>
     <string name="run_grant_other_allowed">Andere erlaubte Tools: %1$s</string>
     <string name="run_grant_none_selected">Wähle mindestens ein Tool aus, um zu bestätigen.</string>
+    <string name="run_grant_needs_code">Erlaube zum Bestätigen die Codeausführung. Die Code-Arbeitsbereiche benötigen sie.</string>
     <string name="run_grant_hours">Gültigkeitsdauer der Autorisierung (Stunden)</string>
     <string name="run_grant_hours_range">1 bis %1$d</string>
     <string name="run_grant_retry">Erneut versuchen</string>

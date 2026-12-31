@@ -7121,7 +7121,7 @@
       },
       "kotlin": {
         "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/code/CodeWorkspaceResolver.kt",
-        "symbol": "CodeWorkspaceResolver.proposeTransition / Transition (and feature/chat CodeWorkspaceView transitionView)"
+        "symbol": "CodeWorkspaceResolver.proposeTransition / Transition (and feature/chat/ui CodeWorkspaceView transitionView)"
       },
       "why": "A saved chat's move/attach/detach/recover: which machines a transition targets, how a target's pick inherits the replaced checkout and carries its owners' agentIds, when Confirm is ready, and which label and explanation (describeTransition) the change gets.",
       "failure_mode": "A transition the server refuses as invalid/locked, or one whose label says Attach for a Move. Nothing fails to decode."
@@ -9041,7 +9041,7 @@
         "mode": "block"
       },
       "kotlin": {
-        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventFields.kt",
         "symbol": "INSERTED_FIELD"
       },
       "why": "How instructions name a field of the event, which a run by hand has none of.",
@@ -9074,6 +9074,103 @@
       },
       "why": "The kinds of item the server counts the use of.",
       "failure_mode": "Items of a new kind are missing from the Usage page."
+    },
+    {
+      "id": "event-fields",
+      "upstream": {
+        "file": "packages/data-provider/src/events/fields.ts",
+        "mode": "file"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventFields.kt",
+        "symbol": "EventFields"
+      },
+      "why": "The fields each event carries with their types and values, the comparisons a type takes, and which fields instructions may insert.",
+      "failure_mode": "The editor offers a condition or an inserted field the server refuses, or keeps one it can show out of sight."
+    },
+    {
+      "id": "event-group-window",
+      "upstream": {
+        "file": "packages/data-provider/src/types/subscriptions.ts",
+        "symbol": "supportsGroupWindow",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "core/model/src/commonMain/kotlin/com/garfiec/librechat/core/model/events/EventSubscription.kt",
+        "symbol": "EventGroup.canGatherAcross"
+      },
+      "why": "The chat groupings whose wait may gather events across items.",
+      "failure_mode": "The editor offers gathering a whole chat where the server refuses it, or hides it where it is taken."
+    },
+    {
+      "id": "event-window",
+      "upstream": {
+        "file": "client/src/components/Automations/eventForm.ts",
+        "symbol": "windowFrom",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/EventDraft.kt",
+        "symbol": "EventDraft.waitOf"
+      },
+      "why": "How a typed wait in seconds is read: up to three decimals, 0 for none, and the longest wait taken.",
+      "failure_mode": "A wait the web saves is refused in the app, or one the server refuses is sent."
+    },
+    {
+      "id": "event-field-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "fieldLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventFieldLabels.kt",
+        "symbol": "DETAIL_LABELS"
+      },
+      "why": "The words for each field an event carries.",
+      "failure_mode": "A new field is named by its raw id."
+    },
+    {
+      "id": "event-comparison-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "opLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventFieldLabels.kt",
+        "symbol": "COMPARISON_LABELS"
+      },
+      "why": "The words for each comparison of a condition.",
+      "failure_mode": "A new comparison is named by its raw id."
+    },
+    {
+      "id": "event-value-labels",
+      "upstream": {
+        "file": "client/src/components/SidePanel/Agents/Events/labels.ts",
+        "symbol": "valueLabels",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/ui/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/components/EventFieldLabels.kt",
+        "symbol": "VALUE_LABELS"
+      },
+      "why": "The words for the values a field takes one of.",
+      "failure_mode": "A new value is named by its raw id."
+    },
+    {
+      "id": "code-additional-workspaces-max",
+      "upstream": {
+        "file": "packages/data-provider/src/code/workspace.ts",
+        "symbol": "MAX_ADDITIONAL_CODE_WORKSPACES",
+        "mode": "block"
+      },
+      "kotlin": {
+        "file": "feature/schedules/src/commonMain/kotlin/com/garfiec/librechat/feature/schedules/viewmodel/EventWorkspacePicker.kt",
+        "symbol": "MAX_ADDITIONAL"
+      },
+      "why": "How many more workspaces on one machine a new chat may work in.",
+      "failure_mode": "The picker takes more than the server does, and the save is refused."
     }
   ]
 }

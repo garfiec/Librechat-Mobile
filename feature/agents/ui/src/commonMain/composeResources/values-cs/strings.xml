@@ -484,4 +484,9 @@
     <string name="artifacts_in_chat_note">Artefakty jsou ve zprávě, ve které vznikly.</string>
     <string name="artifacts_library_title">Ukládají se do vaší knihovny artefaktů</string>
     <string name="artifacts_library_note">Agent se k nim může vrátit a změnit je. Každá verze se uchová a artefakty můžete sdílet.</string>
+    <string name="agent_automations">Automatizace</string>
+    <string name="agent_scheduled_chats">Naplánované chaty</string>
+    <string name="agent_automations_note">Spouštějte tohoto agenta bez vaší účasti. Každý, kdo agenta používá, si nastavuje vlastní automatizace.</string>
+    <string name="agent_automations_schedules">Naplánované: %1$d</string>
+    <string name="agent_automations_events">Spouštěče událostí: %1$d</string>
 </resources>

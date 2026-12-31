@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,7 @@ import com.garfiec.librechat.feature.schedules.resources.automations_empty_body
 import com.garfiec.librechat.feature.schedules.resources.automations_empty_title
 import com.garfiec.librechat.feature.schedules.resources.automations_new
 import com.garfiec.librechat.feature.schedules.resources.automations_none_match
+import com.garfiec.librechat.feature.schedules.resources.event_for_agent
 import com.garfiec.librechat.feature.schedules.resources.schedule_authorize
 import com.garfiec.librechat.feature.schedules.resources.schedule_cancel
 import com.garfiec.librechat.feature.schedules.resources.schedule_delete
@@ -125,6 +127,11 @@ class SchedulesListActions(
     val onDismissTurnOnOffer: () -> Unit = {},
 )
 
+/** The one agent a list is about. */
+@Immutable
+data class AutomationsAgent(val id: String, val name: String)
+
+/** The user's schedules and event automations; with [agent], only those that run it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SchedulesListScreenContent(
@@ -135,6 +142,7 @@ fun SchedulesListScreenContent(
     signIn: ScheduleSignInUiState = ScheduleSignInUiState(),
     events: EventAutomationsUiState = EventAutomationsUiState(),
     eventActions: EventAutomationActions = EventAutomationActions(),
+    agent: AutomationsAgent? = null,
 ) {
     val signInEndsFirst = remember(signIn, uiState.schedules) { signIn.endsBeforeNextRunOf(uiState.schedules) }
     var choosesNew by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +150,8 @@ fun SchedulesListScreenContent(
     var query by rememberSaveable { mutableStateOf("") }
     var agentId by rememberSaveable { mutableStateOf<String?>(null) }
     val schedules = if (uiState.isDisabledOnServer) emptyList() else uiState.schedules
-    val entries = automationEntries(schedules, events)
+    val all = automationEntries(schedules, events)
+    val entries = if (agent == null) all else remember(all, agent) { all.filter { it.agentId == agent.id } }
     val agents = remember(entries, events.agentNames) {
         entries.map { it.agentId }.distinct().mapNotNull { id -> events.agentNames[id]?.let { id to it } }.sortedBy { it.second }
     }
@@ -202,7 +211,8 @@ fun SchedulesListScreenContent(
                     LoadingIndicator()
                 entries.isEmpty() && events.usable && !events.loadFailed -> EmptyState(
                     title = stringResource(Res.string.automations_empty_title),
-                    body = stringResource(Res.string.automations_empty_body),
+                    body = agent?.let { stringResource(Res.string.event_for_agent, it.name) }
+                        ?: stringResource(Res.string.automations_empty_body),
                 )
                 entries.isEmpty() && !events.usable -> EmptyState(
                     title = stringResource(Res.string.schedules_empty_title),
@@ -219,6 +229,9 @@ fun SchedulesListScreenContent(
                 ) {
                     if (events.usable && entries.size > 1) {
                         item(key = "find") { FindAutomation(query, { query = it }, agents, agentId, { agentId = it }) }
+                    }
+                    if (agent != null) {
+                        item(key = "agent") { Note(stringResource(Res.string.event_for_agent, agent.name)) }
                     }
                     if (events.notRecorded) item(key = "not_recorded") { NotRecordedNote() }
                     if (events.loadFailed) item(key = "events_failed") { LoadFailed(eventActions.onRetry) }

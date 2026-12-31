@@ -5,11 +5,14 @@ import androidx.compose.runtime.Composable
 import com.garfiec.librechat.core.model.events.EventAction
 import com.garfiec.librechat.core.model.events.EventActors
 import com.garfiec.librechat.core.model.events.EventCap
+import com.garfiec.librechat.core.model.events.EventComparison
+import com.garfiec.librechat.core.model.events.EventCondition
 import com.garfiec.librechat.core.model.events.EventConnection
 import com.garfiec.librechat.core.model.events.EventGroup
 import com.garfiec.librechat.core.model.events.EventLimit
 import com.garfiec.librechat.core.model.events.EventProviders
 import com.garfiec.librechat.core.model.events.EventRun
+import com.garfiec.librechat.core.model.events.EventShape
 import com.garfiec.librechat.core.model.events.EventSubscription
 import com.garfiec.librechat.core.model.events.EventSuspension
 import com.garfiec.librechat.core.model.events.EventTestResult
@@ -29,6 +32,8 @@ import com.garfiec.librechat.feature.schedules.viewmodel.EventAutomationsUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.EventDraft
 import com.garfiec.librechat.feature.schedules.viewmodel.EventEditorUiState
 import com.garfiec.librechat.feature.schedules.viewmodel.EventTestState
+import com.garfiec.librechat.feature.schedules.viewmodel.EventWorkspaces
+import com.garfiec.librechat.feature.schedules.viewmodel.ProjectChoice
 import com.garfiec.librechat.feature.schedules.viewmodel.SchedulesListUiState
 
 @PreviewNarrowScreens
@@ -62,6 +67,14 @@ private fun EventConditionsMaterialPreview() = EventConditionsHost(UiStyle.MATER
 @PreviewNarrowScreens
 @Composable
 private fun EventConditionsGlassPreview() = EventConditionsHost(UiStyle.LIQUID_GLASS)
+
+@PreviewNarrowScreens
+@Composable
+private fun EventDeliveryMaterialPreview() = EventDeliveryHost(UiStyle.MATERIAL)
+
+@PreviewNarrowScreens
+@Composable
+private fun EventDeliveryGlassPreview() = EventDeliveryHost(UiStyle.LIQUID_GLASS)
 
 @PreviewNarrowScreens
 @Composable
@@ -167,10 +180,29 @@ private fun EventAutomationHost(style: UiStyle) = LibreChatTheme(darkTheme = tru
 private val editing = EventEditorUiState(
     isEditing = true,
     provider = EventProviders.GITHUB,
-    draft = EventDraft.of(review).copy(prompt = ""),
+    draft = EventDraft.of(review).copy(
+        prompt = "",
+        conditions = listOf(
+            EventCondition("review.state", EventComparison.IN, values = listOf("approved", "changes_requested")),
+            EventCondition("title", EventComparison.CONTAINS),
+        ),
+    ),
     loadedDraft = EventDraft.of(review),
     stored = review,
-    connections = listOf(github),
+    connections = listOf(
+        github.copy(
+            shape = EventShape(
+                groups = listOf(EventGroup.ITEM, "event", "repository", "single"),
+                conditions = true,
+                codeWorkspaces = true,
+                projectSelection = true,
+                reply = true,
+            ),
+        ),
+    ),
+    projects = listOf(ProjectChoice("p1", "Customer care")),
+    canUseProjects = true,
+    workspaces = EventWorkspaces(isOffered = true),
     agents = listOf(AgentChoice("a1", "Support helper")),
     isLoading = false,
     refusedSaves = 1,
@@ -184,4 +216,9 @@ private fun EventEditorHost(style: UiStyle) = LibreChatTheme(darkTheme = true, u
 @Composable
 private fun EventConditionsHost(style: UiStyle) = LibreChatTheme(darkTheme = true, uiStyle = style) {
     EventConditionsPage(editing, EventEditorActions(), onBack = {})
+}
+
+@Composable
+private fun EventDeliveryHost(style: UiStyle) = LibreChatTheme(darkTheme = true, uiStyle = style) {
+    EventDeliveryPage(editing, EventEditorActions(), onBack = {})
 }

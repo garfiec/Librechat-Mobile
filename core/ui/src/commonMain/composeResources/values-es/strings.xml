@@ -474,6 +474,7 @@
     <string name="run_grant_changed_tools">Cambiaron desde que se permitieron, ahora rechazadas: %1$s</string>
     <string name="run_grant_other_allowed">Otras herramientas permitidas: %1$s</string>
     <string name="run_grant_none_selected">Elige al menos una herramienta para confirmar.</string>
+    <string name="run_grant_needs_code">Permite la ejecución de código para confirmar. Los espacios de trabajo de código la necesitan.</string>
     <string name="run_grant_hours">Duración de la autorización (horas)</string>
     <string name="run_grant_hours_range">De 1 a %1$d</string>
     <string name="run_grant_retry">Reintentar</string>

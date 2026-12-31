@@ -133,6 +133,7 @@ import com.garfiec.librechat.feature.files.navigation.filePickerEntries
 import com.garfiec.librechat.feature.files.navigation.filesEntries
 import com.garfiec.librechat.feature.insights.navigation.Insights
 import com.garfiec.librechat.feature.insights.navigation.insightsEntries
+import com.garfiec.librechat.feature.schedules.navigation.AgentAutomations
 import com.garfiec.librechat.feature.schedules.navigation.EventAutomation
 import com.garfiec.librechat.feature.schedules.navigation.FixedRunReview
 import com.garfiec.librechat.feature.schedules.navigation.ScheduleEditor
@@ -1041,6 +1042,7 @@ fun MainNavDisplay(
                     promptInsertionHandoff.put(prompt)
                     navigator.navigateToTopLevel(NewChat(agentId))
                 },
+                onOpenAutomations = { agentId, name -> navigator.navigate(AgentAutomations(agentId, name)) },
             )
             skillsEntries(
                 onNavigate = { navigator.navigate(it) },

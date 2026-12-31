@@ -549,6 +549,7 @@
     <string name="run_grant_changed_tools">Changed since allowed, now refused: %1$s</string>
     <string name="run_grant_other_allowed">Other tools allowed: %1$s</string>
     <string name="run_grant_none_selected">Choose at least one tool to confirm.</string>
+    <string name="run_grant_needs_code">Allow code execution to confirm. The code workspaces need it.</string>
     <string name="run_grant_hours">Authorization lifetime (hours)</string>
     <string name="run_grant_hours_range">1 to %1$d</string>
     <string name="run_grant_retry">Retry</string>

@@ -473,6 +473,7 @@
     <string name="run_grant_changed_tools">Změněné od povolení, nyní odmítané: %1$s</string>
     <string name="run_grant_other_allowed">Další povolené nástroje: %1$s</string>
     <string name="run_grant_none_selected">Pro potvrzení vyberte alespoň jeden nástroj.</string>
+    <string name="run_grant_needs_code">Pro potvrzení povolte spouštění kódu. Pracovní prostory pro kód ho potřebují.</string>
     <string name="run_grant_hours">Platnost autorizace (hodiny)</string>
     <string name="run_grant_hours_range">1 až %1$d</string>
     <string name="run_grant_retry">Zkusit znovu</string>

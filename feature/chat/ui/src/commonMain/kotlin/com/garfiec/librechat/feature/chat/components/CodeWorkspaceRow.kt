@@ -448,12 +448,13 @@ private fun SheetNote(text: String) {
 }
 
 @Composable
-internal fun MachineSection(
+fun MachineSection(
     section: CodeMachineSection,
     onSelect: (environmentId: String, workspaceId: String) -> Unit,
     onSetCheckout: (environmentId: String, mode: CodeCheckoutMode) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column {
+    Column(modifier) {
         AdaptiveSectionHeader(section.name, horizontalInset = 24.dp)
         section.usedBy?.let {
             Text(
@@ -580,10 +581,10 @@ private fun WorkspaceRow(
 }
 
 @Composable
-private fun RadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
+fun RadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .padding(horizontal = 12.dp, vertical = 4.dp),

@@ -492,6 +492,7 @@
     <string name="run_grant_changed_tools">تغيّرت منذ السماح بها، وهي مرفوضة الآن: %1$s</string>
     <string name="run_grant_other_allowed">أدوات أخرى مسموح بها: %1$s</string>
     <string name="run_grant_none_selected">اختر أداة واحدة على الأقل للتأكيد.</string>
+    <string name="run_grant_needs_code">اسمح بتنفيذ الكود للتأكيد، فمساحات عمل الكود تحتاج إليه.</string>
     <string name="run_grant_hours">مدة صلاحية التفويض (بالساعات)</string>
     <string name="run_grant_hours_range">من 1 إلى %1$d</string>
     <string name="run_grant_retry">إعادة المحاولة</string>

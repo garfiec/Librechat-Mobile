@@ -478,4 +478,9 @@
     <string name="artifacts_in_chat_note">artifact จะอยู่ในข้อความที่สร้างขึ้นมา</string>
     <string name="artifacts_library_title">บันทึกไว้ในคลัง artifact ของคุณ</string>
     <string name="artifacts_library_note">เอเจนต์กลับมาเปลี่ยนแปลงได้ ระบบเก็บทุกเวอร์ชันไว้ และคุณแชร์ได้</string>
+    <string name="agent_automations">ระบบอัตโนมัติ</string>
+    <string name="agent_scheduled_chats">แชทตั้งเวลา</string>
+    <string name="agent_automations_note">ให้เอเจนต์นี้ทำงานได้โดยที่คุณไม่ต้องอยู่ ทุกคนที่ใช้เอเจนต์จะตั้งค่าของตัวเอง</string>
+    <string name="agent_automations_schedules">ตั้งเวลาไว้: %1$d</string>
+    <string name="agent_automations_events">ทริกเกอร์เหตุการณ์: %1$d</string>
 </resources>

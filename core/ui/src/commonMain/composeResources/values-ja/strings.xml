@@ -462,6 +462,7 @@
     <string name="run_grant_changed_tools">許可後に変更されたため拒否: %1$s</string>
     <string name="run_grant_other_allowed">その他の許可済みツール: %1$s</string>
     <string name="run_grant_none_selected">確定するにはツールを1つ以上選択してください。</string>
+    <string name="run_grant_needs_code">確定するにはコード実行を許可してください。コードワークスペースに必要です。</string>
     <string name="run_grant_hours">承認の有効時間（時間）</string>
     <string name="run_grant_hours_range">1～%1$d</string>
     <string name="run_grant_retry">再試行</string>

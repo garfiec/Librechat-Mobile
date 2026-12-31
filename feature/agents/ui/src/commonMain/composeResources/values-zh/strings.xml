@@ -529,4 +529,9 @@
     <string name="artifacts_in_chat_note">Artifact 保留在生成它的消息中。</string>
     <string name="artifacts_library_title">保存到你的 Artifact 库</string>
     <string name="artifacts_library_note">智能体之后可以再次更改它们。每个版本都会保留，你也可以分享它们。</string>
+    <string name="agent_automations">自动化</string>
+    <string name="agent_scheduled_chats">定时聊天</string>
+    <string name="agent_automations_note">无需你在场即可运行此智能体。每个使用该智能体的人都要设置自己的自动化。</string>
+    <string name="agent_automations_schedules">定时：%1$d</string>
+    <string name="agent_automations_events">事件触发器：%1$d</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.garfiec.librechat.core.model.schedule
 
+import com.garfiec.librechat.core.model.code.CodeWorkspaceSelection
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -46,6 +47,8 @@ data class ScheduleMcpConsentView(
     val requireAfterMs: Long? = null,
     /** What saving the subject can renew; null where a save renews nothing. */
     val renewal: RunGrantRenewal? = null,
+    /** A schedule's workspaces: its grant is refused without code execution. An event automation's never is, and sends none. */
+    val codeWorkspaces: List<CodeWorkspaceSelection>? = null,
 ) {
     /**
      * [state], except that an agent with nothing to allow is missing no grant. The server's own list of

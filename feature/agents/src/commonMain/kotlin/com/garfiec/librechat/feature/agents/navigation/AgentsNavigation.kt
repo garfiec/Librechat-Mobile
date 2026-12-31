@@ -28,6 +28,7 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data class AgentEditorEdit(val agentId: String) : AgentsRoute
 
+@Suppress("LongParameterList") // one callback per host navigation action
 fun EntryProviderScope<NavKey>.agentsEntries(
     onNavigate: (NavKey) -> Unit,
     onBack: () -> Unit,
@@ -38,6 +39,8 @@ fun EntryProviderScope<NavKey>.agentsEntries(
     onPopWhile: ((NavKey) -> Boolean) -> Unit,
     onStartChat: (String) -> Unit,
     onStartChatWithPrompt: (agentId: String, prompt: String) -> Unit,
+    /** Opens what runs the agent on its own: its schedules and event automations. */
+    onOpenAutomations: (agentId: String, name: String) -> Unit,
 ) {
     entry<AgentMarketplace> {
         MarketplaceScreen(
@@ -89,6 +92,7 @@ fun EntryProviderScope<NavKey>.agentsEntries(
             onDuplicate = { agentId -> onReplace(key, AgentDetail(agentId = agentId)) },
             onDelete = { onPopWhile { it == key || it == deletedDetail } },
             agentId = key.agentId,
+            onOpenAutomations = onOpenAutomations,
         )
     }
 }

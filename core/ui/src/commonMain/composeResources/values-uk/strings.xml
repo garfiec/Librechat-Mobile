@@ -473,6 +473,7 @@
     <string name="run_grant_changed_tools">Змінилися після дозволу, тепер відхиляються: %1$s</string>
     <string name="run_grant_other_allowed">Інші дозволені інструменти: %1$s</string>
     <string name="run_grant_none_selected">Виберіть принаймні один інструмент, щоб підтвердити.</string>
+    <string name="run_grant_needs_code">Щоб підтвердити, дозвольте виконання коду. Воно потрібне робочим просторам коду.</string>
     <string name="run_grant_hours">Тривалість авторизації (години)</string>
     <string name="run_grant_hours_range">Від 1 до %1$d</string>
     <string name="run_grant_retry">Повторити</string>

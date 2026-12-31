@@ -53,6 +53,18 @@ fun EventEditorScreen(
             onDiscard = viewModel::discardChanges,
             onDismissDiscard = viewModel::dismissDiscardConfirmation,
             grant = viewModel.consentActions,
+            workspaces = with(viewModel.workspacePicker) {
+                EventWorkspaceActions(
+                    onOpen = viewModel::chooseWorkspaces,
+                    onUse = viewModel::useWorkspaces,
+                    onClose = ::close,
+                    onBrowse = ::browse,
+                    onSelect = ::select,
+                    onSetCheckout = ::setCheckout,
+                    onSetAdditional = ::setAdditional,
+                    onRefresh = ::refresh,
+                )
+            },
         ),
         snackbarHostState = snackbarHostState,
         modifier = modifier,
