@@ -46,7 +46,7 @@ private const val SNAPSHOT_SCALE = 0.5f
 
 /**
  * Pooled App web views, software-rendered ([configureLazyListWebView]) everywhere but the panel: a
- * view detaching when its card scrolls away crashes the hardware (GL functor) path, and a panel-sized
+ * hardware view (GL functor) can crash when it is drawn into an offscreen layer, and a panel-sized
  * software layer squashes the App. Every path that takes a view off its parent ([attach]'s move,
  * [detach], [destroy]) puts it back on software first ([toSoftware]).
  */

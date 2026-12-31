@@ -38,6 +38,7 @@ import com.garfiec.librechat.core.data.repository.ArtifactShortcutRepository
 import com.garfiec.librechat.core.data.repository.WebStores
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.feature.chat.components.web.rememberWebAssetBaseUrl
+import com.garfiec.librechat.feature.chat.components.web.skipDrawWhenClippedOut
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.artifact_preview_failed
 import kotlinx.coroutines.launch
@@ -147,6 +148,7 @@ internal fun ArtifactWebPage(
                         }
                         false // let the WebView handle the event normally
                     }
+                    skipDrawWhenClippedOut()
                     setBackgroundColor(bgColor)
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
