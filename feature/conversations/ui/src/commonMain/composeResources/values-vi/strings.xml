@@ -248,7 +248,6 @@
     <string name="bookmark_chats_empty_description">Thêm cuộc trò chuyện vào dấu trang này từ menu của cuộc trò chuyện, trong mục "Dấu trang…"</string>
     <string name="bookmark_chats_load_error">Không thể tải các cuộc trò chuyện này</string>
     <string name="workspace">Không gian làm việc</string>
-    <string name="workspace_current">Không gian làm việc · %1$s</string>
     <string name="workspace_expanded">Đã mở rộng</string>
     <string name="workspace_collapsed">Đã thu gọn</string>
     <string name="workspace_group_build">Xây dựng và tự động hóa</string>

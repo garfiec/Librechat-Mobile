@@ -263,7 +263,6 @@
     <string name="bookmark_chats_empty_description">Додайте до неї чат через меню чату, пункт «Закладки…»</string>
     <string name="bookmark_chats_load_error">Не вдалося завантажити ці чати</string>
     <string name="workspace">Робочий простір</string>
-    <string name="workspace_current">Робочий простір · %1$s</string>
     <string name="workspace_expanded">Розгорнуто</string>
     <string name="workspace_collapsed">Згорнуто</string>
     <string name="workspace_group_build">Створення й автоматизація</string>

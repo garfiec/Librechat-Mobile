@@ -248,7 +248,6 @@
     <string name="bookmark_chats_empty_description">可從對話選單的「書籤…」將對話加入此書籤</string>
     <string name="bookmark_chats_load_error">無法載入這些對話</string>
     <string name="workspace">工作區</string>
-    <string name="workspace_current">工作區 · %1$s</string>
     <string name="workspace_expanded">已展開</string>
     <string name="workspace_collapsed">已收合</string>
     <string name="workspace_group_build">建立與自動化</string>

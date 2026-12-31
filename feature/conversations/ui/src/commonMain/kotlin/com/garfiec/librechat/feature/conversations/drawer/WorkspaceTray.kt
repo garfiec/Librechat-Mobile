@@ -115,7 +115,6 @@ import com.garfiec.librechat.feature.conversations.resources.workspace_archived
 import com.garfiec.librechat.feature.conversations.resources.workspace_artifacts
 import com.garfiec.librechat.feature.conversations.resources.workspace_automations
 import com.garfiec.librechat.feature.conversations.resources.workspace_collapsed
-import com.garfiec.librechat.feature.conversations.resources.workspace_current
 import com.garfiec.librechat.feature.conversations.resources.workspace_expanded
 import com.garfiec.librechat.feature.conversations.resources.workspace_group_build
 import com.garfiec.librechat.feature.conversations.resources.workspace_group_data
@@ -205,14 +204,10 @@ internal fun WorkspaceDestination.label(): String = stringResource(labelRes)
  * The top of the drawer footer: the Workspace row, which opens the tray of the [workspace]'s
  * destinations, then its pinned ones as one-tap rows in the user's order. The pinned rows wait for
  * the stored list (null until read), so pins already there don't grow in as if just added.
- *
- * [current] is the destination open in the tablet's content pane (null on a phone, or for a chat):
- * its pinned row is highlighted if pinned, else the Workspace row, showing its icon and name.
  */
 @Composable
 internal fun WorkspaceFooterRows(
     workspace: WorkspaceUiState,
-    current: WorkspaceDestination?,
     onOpen: (WorkspaceDestination) -> Unit,
     onPin: (WorkspaceDestination) -> Unit,
     onUnpin: (WorkspaceDestination) -> Unit,
@@ -226,7 +221,6 @@ internal fun WorkspaceFooterRows(
             sections = workspace.sections,
             badges = workspace.badges,
             pinned = pins,
-            current = current?.takeIf { it !in pins },
             onOpen = onOpen,
             onPin = onPin,
             onUnpin = onUnpin,
@@ -239,7 +233,6 @@ internal fun WorkspaceFooterRows(
                     icon = destination.icon,
                     label = destination.label(),
                     onClick = { onOpen(destination) },
-                    selected = current == destination,
                     badge = workspace.badges[destination] ?: 0,
                 )
             }
@@ -252,7 +245,6 @@ private fun WorkspaceRow(
     sections: List<List<WorkspaceDestination>>,
     badges: Map<WorkspaceDestination, Int>,
     pinned: List<WorkspaceDestination>,
-    current: WorkspaceDestination?,
     onOpen: (WorkspaceDestination) -> Unit,
     onPin: (WorkspaceDestination) -> Unit,
     onUnpin: (WorkspaceDestination) -> Unit,
@@ -265,8 +257,6 @@ private fun WorkspaceRow(
     // The tray is an overlay, so it would outlive the drawer closing under it.
     LaunchedEffect(isOpen) { if (!isOpen) expanded = false }
     val drag = rememberMenuDragSelection()
-    val workspace = stringResource(Res.string.workspace)
-    val label = current?.let { stringResource(Res.string.workspace_current, it.label()) } ?: workspace
     val chevronTurn by animateFloatAsState(if (expanded) 180f else 0f, label = "workspaceChevron")
     val stateText = stringResource(if (expanded) Res.string.workspace_expanded else Res.string.workspace_collapsed)
     // A hold or an upward drag opens the tray, toward where it opens; a sideways drag is left to the
@@ -283,7 +273,7 @@ private fun WorkspaceRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (expanded || current != null) {
+                    if (expanded) {
                         Modifier.background(adaptiveSelectedRowColor, DragSelectRowShape)
                     } else {
                         Modifier
@@ -296,14 +286,14 @@ private fun WorkspaceRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = current?.icon ?: Icons.Default.Apps,
+                imageVector = Icons.Default.Apps,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = label,
+                text = stringResource(Res.string.workspace),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -366,7 +356,6 @@ private fun WorkspaceRow(
                         TrayRow(
                             destination = destination,
                             badge = badges[destination] ?: 0,
-                            selected = destination == current,
                             dragSelection = drag,
                             onClick = { open(destination) },
                             trailing = {
@@ -389,7 +378,6 @@ private fun WorkspaceRow(
                 PinnedTrayRows(
                     pinned = pinned,
                     badges = badges,
-                    current = current,
                     dragSelection = drag,
                     scroll = scroll,
                     trayFrame = trayFrame,
@@ -413,7 +401,6 @@ private fun WorkspaceRow(
 private fun PinnedTrayRows(
     pinned: List<WorkspaceDestination>,
     badges: Map<WorkspaceDestination, Int>,
-    current: WorkspaceDestination?,
     dragSelection: MenuDragSelection,
     scroll: ScrollState,
     trayFrame: State<LayoutCoordinates?>,
@@ -517,7 +504,6 @@ private fun PinnedTrayRows(
             TrayRow(
                 destination = destination,
                 badge = badges[destination] ?: 0,
-                selected = destination == current,
                 dragSelection = dragSelection,
                 onClick = { onOpen(destination) },
                 modifier = Modifier
@@ -589,7 +575,6 @@ private fun PinnedTrayRows(
 private fun TrayRow(
     destination: WorkspaceDestination,
     badge: Int,
-    selected: Boolean,
     dragSelection: MenuDragSelection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -631,7 +616,6 @@ private fun TrayRow(
         trailingIcon = trailing,
         onClick = onClick,
         modifier = modifier
-            .then(if (selected) Modifier.background(adaptiveSelectedRowColor, DragSelectRowShape) else Modifier)
             .menuDragTarget(dragSelection, onClick),
     )
 }

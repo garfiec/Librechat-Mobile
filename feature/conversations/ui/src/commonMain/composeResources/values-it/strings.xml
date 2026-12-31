@@ -258,7 +258,6 @@
     <string name="bookmark_chats_empty_description">Aggiungi una chat a questo segnalibro dal menu della chat, in Segnalibri…</string>
     <string name="bookmark_chats_load_error">Impossibile caricare queste chat</string>
     <string name="workspace">Area di lavoro</string>
-    <string name="workspace_current">Area di lavoro · %1$s</string>
     <string name="workspace_expanded">Espansa</string>
     <string name="workspace_collapsed">Compressa</string>
     <string name="workspace_group_build">Crea e automatizza</string>

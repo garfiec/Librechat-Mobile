@@ -10,6 +10,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.garfiec.librechat.core.ui.navigation.SidebarRoute
 import com.garfiec.librechat.feature.auth.navigation.AuthRoute
 import com.garfiec.librechat.feature.auth.navigation.Login
 import com.garfiec.librechat.feature.auth.navigation.ServerUrl
@@ -61,6 +62,8 @@ class Navigator(
     // Terms is an AuthRoute but sits over a signed-in stack, not in the sign-in flow: counted here,
     // a hard expiry while it is open would leave the user on it over a dead session.
     val isInAuthFlow: Boolean get() = currentRoute.let { it is AuthRoute && it !is Terms }
+
+    val offersSidebar: Boolean get() = currentRoute is SidebarRoute
 
     private inline fun changing(mutation: () -> Unit) {
         val top = backStack.lastOrNull()

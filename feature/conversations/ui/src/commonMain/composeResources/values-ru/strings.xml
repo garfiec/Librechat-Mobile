@@ -279,7 +279,6 @@
     <string name="bookmark_chats_empty_description">Добавьте чат через его меню, в разделе «Закладки…»</string>
     <string name="bookmark_chats_load_error">Не удалось загрузить эти чаты</string>
     <string name="workspace">Рабочая область</string>
-    <string name="workspace_current">Рабочая область · %1$s</string>
     <string name="workspace_expanded">Развёрнуто</string>
     <string name="workspace_collapsed">Свёрнуто</string>
     <string name="workspace_group_build">Создание и автоматизация</string>

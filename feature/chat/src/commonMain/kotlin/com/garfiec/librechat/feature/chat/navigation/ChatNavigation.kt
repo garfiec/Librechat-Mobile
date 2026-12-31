@@ -19,6 +19,7 @@ import com.garfiec.librechat.core.data.datastore.PreferenceStore
 import com.garfiec.librechat.core.data.repository.ConfigRepository
 import com.garfiec.librechat.core.model.exhibits.SharedArtifactSource
 import com.garfiec.librechat.core.model.preferences.ArtifactDisplayMode
+import com.garfiec.librechat.core.ui.navigation.SidebarRoute
 import com.garfiec.librechat.feature.chat.components.LocalArtifactFileActions
 import com.garfiec.librechat.feature.chat.components.LocalOpenLibraryArtifact
 import com.garfiec.librechat.feature.chat.components.LocalOpenSubagentThreadPanel
@@ -96,7 +97,7 @@ import org.koin.core.parameter.parametersOf
      */
     val chatProjectId: String? = null,
     val chatProjectName: String? = null,
-) : ChatRoute
+) : ChatRoute, SidebarRoute
 
 /** True for the landing a New chat tap would open: not filed into a project. */
 val NewChat.isPlainLanding: Boolean get() = chatProjectId == null
@@ -118,7 +119,7 @@ val NewChat.handoffKey: String? get() = chatHandoffKey(conversationId = null, ch
     val highlightQuery: String? = null,
     /** The hit matched in the message's reasoning, so the jump lands on a match there. */
     val targetInReasoning: Boolean = false,
-) : ChatRoute
+) : ChatRoute, SidebarRoute
 
 @Serializable data object PromptsLibrary : ChatRoute
 

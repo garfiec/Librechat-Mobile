@@ -253,7 +253,6 @@
     <string name="bookmark_chats_empty_description">Добавете чат към нея от менюто на чата, в „Отметки…“</string>
     <string name="bookmark_chats_load_error">Неуспешно зареждане на тези чатове</string>
     <string name="workspace">Работно пространство</string>
-    <string name="workspace_current">Работно пространство · %1$s</string>
     <string name="workspace_expanded">Разгънато</string>
     <string name="workspace_collapsed">Свито</string>
     <string name="workspace_group_build">Създаване и автоматизация</string>

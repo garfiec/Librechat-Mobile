@@ -146,7 +146,6 @@ import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
 import com.garfiec.librechat.core.ui.components.AdaptivePullToRefreshBox
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
 import com.garfiec.librechat.core.ui.components.CornerStatusDot
-import com.garfiec.librechat.core.ui.components.DragSelectRowShape
 import com.garfiec.librechat.core.ui.components.EndpointIcon
 import com.garfiec.librechat.core.ui.components.MenuDragSelection
 import com.garfiec.librechat.core.ui.components.MenuLift
@@ -268,7 +267,6 @@ fun DrawerContent(
     footerContent: (@Composable () -> Unit)? = null,
     /** The Workspace row's destinations and the ones pinned under it, in the user's order. */
     workspace: WorkspaceUiState = workspaceUiState(WorkspaceDestination.entries, storedIds = emptyList()),
-    currentWorkspace: WorkspaceDestination? = null,
     onPinWorkspace: (WorkspaceDestination) -> Unit = {},
     onUnpinWorkspace: (WorkspaceDestination) -> Unit = {},
     onReorderWorkspacePins: (List<WorkspaceDestination>) -> Unit = {},
@@ -1001,7 +999,6 @@ fun DrawerContent(
             ) {
                 WorkspaceFooterRows(
                     workspace = workspace,
-                    current = currentWorkspace,
                     onOpen = onWorkspaceClick,
                     onPin = onPinWorkspace,
                     onUnpin = onUnpinWorkspace,
@@ -1916,15 +1913,12 @@ internal fun DrawerFooterItem(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    /** The tablet's content pane shows this row's screen. */
-    selected: Boolean = false,
     /** A count pill after the label; 0 shows none. */
     badge: Int = 0,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (selected) Modifier.background(adaptiveSelectedRowColor, DragSelectRowShape) else Modifier)
             .dragSelectRow(state = null, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,

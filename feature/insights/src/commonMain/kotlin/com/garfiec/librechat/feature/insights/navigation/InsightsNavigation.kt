@@ -2,7 +2,6 @@ package com.garfiec.librechat.feature.insights.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.garfiec.librechat.core.ui.navigation.FullWidthRoute
 import com.garfiec.librechat.feature.insights.screen.InsightsConversationsScreen
 import com.garfiec.librechat.feature.insights.screen.InsightsPeopleScreen
 import com.garfiec.librechat.feature.insights.screen.InsightsScreen
@@ -16,13 +15,13 @@ import kotlinx.serialization.modules.subclass
 @Serializable sealed interface InsightsRoute : NavKey
 
 /** [scope] and [agentId] are what a link asked for; null keeps the last choice. */
-@Serializable data class Insights(val scope: String? = null, val agentId: String? = null) : InsightsRoute, FullWidthRoute
+@Serializable data class Insights(val scope: String? = null, val agentId: String? = null) : InsightsRoute
 
-@Serializable data class InsightsPeople(val quiet: Boolean) : InsightsRoute, FullWidthRoute
+@Serializable data class InsightsPeople(val quiet: Boolean) : InsightsRoute
 
-@Serializable data object InsightsConversations : InsightsRoute, FullWidthRoute
+@Serializable data object InsightsConversations : InsightsRoute
 
-@Serializable data object InsightsUsage : InsightsRoute, FullWidthRoute
+@Serializable data object InsightsUsage : InsightsRoute
 
 fun EntryProviderScope<NavKey>.insightsEntries(onNavigate: (NavKey) -> Unit, onBack: () -> Unit) {
     entry<Insights> { route ->

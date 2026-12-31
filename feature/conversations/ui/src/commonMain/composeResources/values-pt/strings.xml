@@ -273,7 +273,6 @@
     <string name="bookmark_chats_empty_description">Adicione um chat pelo menu dele, em Marcadores…</string>
     <string name="bookmark_chats_load_error">Não foi possível carregar estes chats</string>
     <string name="workspace">Espaço de trabalho</string>
-    <string name="workspace_current">Espaço de trabalho · %1$s</string>
     <string name="workspace_expanded">Expandido</string>
     <string name="workspace_collapsed">Recolhido</string>
     <string name="workspace_group_build">Criar e automatizar</string>

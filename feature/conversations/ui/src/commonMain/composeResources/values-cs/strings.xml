@@ -263,7 +263,6 @@
     <string name="bookmark_chats_empty_description">Chat do ní přidáte z jeho nabídky v položce Záložky…</string>
     <string name="bookmark_chats_load_error">Nepodařilo se načíst tyto chaty</string>
     <string name="workspace">Pracovní prostor</string>
-    <string name="workspace_current">Pracovní prostor · %1$s</string>
     <string name="workspace_expanded">Rozbaleno</string>
     <string name="workspace_collapsed">Sbaleno</string>
     <string name="workspace_group_build">Tvorba a automatizace</string>

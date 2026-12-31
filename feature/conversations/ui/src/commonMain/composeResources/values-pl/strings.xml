@@ -263,7 +263,6 @@
     <string name="bookmark_chats_empty_description">Dodaj do niej czat z menu czatu, w sekcji Zakładki…</string>
     <string name="bookmark_chats_load_error">Nie udało się wczytać tych czatów</string>
     <string name="workspace">Obszar roboczy</string>
-    <string name="workspace_current">Obszar roboczy · %1$s</string>
     <string name="workspace_expanded">Rozwinięty</string>
     <string name="workspace_collapsed">Zwinięty</string>
     <string name="workspace_group_build">Twórz i automatyzuj</string>

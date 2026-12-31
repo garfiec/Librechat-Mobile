@@ -253,7 +253,6 @@
     <string name="bookmark_chats_empty_description">از منوی چت، زیر «نشانک‌ها…»، چتی را به آن اضافه کنید.</string>
     <string name="bookmark_chats_load_error">بارگیری این چت‌ها ممکن نشد</string>
     <string name="workspace">فضای کاری</string>
-    <string name="workspace_current">فضای کاری · %1$s</string>
     <string name="workspace_expanded">باز</string>
     <string name="workspace_collapsed">جمع‌شده</string>
     <string name="workspace_group_build">ساخت و خودکارسازی</string>

@@ -689,9 +689,10 @@ fun PhoneLayout(
         // A full-screen viewer with gestures of its own (the PDF viewer) turns it off while shown.
         // Off, too, while the screen takes back itself (a dirty editor's discard prompt, an open
         // sheet): on iOS the drawer's drag would otherwise win the edge swipe that means back there.
-        // Kept on while the drawer shows, so it can still be dragged or tapped shut.
+        // Kept on while the drawer shows, so it can still be dragged or tapped shut. isOpen is for
+        // Material: drawerShowing only turns true in Liquid Glass, whose sheet reports its width.
         gesturesEnabled = isLoggedIn && !navigator.isInAuthFlow && !drawerGestureLock.isLocked &&
-            (!backClaims.isClaimed || drawerShowing),
+            ((navigator.offersSidebar && !backClaims.isClaimed) || drawerShowing || drawerState.isOpen),
         // Liquid Glass shows the screen through the panel, so it dims it only lightly.
         scrimColor = if (glass != null) GlassDrawerScrim else DrawerDefaults.scrimColor,
         drawerContent = {

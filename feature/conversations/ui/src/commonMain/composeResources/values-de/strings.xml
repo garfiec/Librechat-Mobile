@@ -269,7 +269,6 @@
     <string name="bookmark_chats_empty_description">Füge einen Chat über sein Menü unter „Lesezeichen…“ hinzu.</string>
     <string name="bookmark_chats_load_error">Diese Chats konnten nicht geladen werden</string>
     <string name="workspace">Arbeitsbereich</string>
-    <string name="workspace_current">Arbeitsbereich · %1$s</string>
     <string name="workspace_expanded">Ausgeklappt</string>
     <string name="workspace_collapsed">Eingeklappt</string>
     <string name="workspace_group_build">Erstellen und automatisieren</string>

@@ -248,7 +248,6 @@
     <string name="bookmark_chats_empty_description">Tambahkan chat ke penanda ini dari menu chat, di bagian Penanda…</string>
     <string name="bookmark_chats_load_error">Tidak dapat memuat chat ini</string>
     <string name="workspace">Ruang kerja</string>
-    <string name="workspace_current">Ruang kerja · %1$s</string>
     <string name="workspace_expanded">Diluaskan</string>
     <string name="workspace_collapsed">Diciutkan</string>
     <string name="workspace_group_build">Bangun dan otomatiskan</string>

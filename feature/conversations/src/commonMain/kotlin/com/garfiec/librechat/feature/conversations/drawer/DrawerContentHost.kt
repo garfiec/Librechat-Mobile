@@ -47,9 +47,6 @@ fun DrawerContent(
     // Opens the full Search screen with the drawer's query; null hides both ways in (the field's
     // expand button and "See all").
     onOpenSearch: ((String) -> Unit)? = null,
-    // The Workspace destination open in the tablet's content pane, highlighted in the footer. Null on
-    // a phone, and while a chat is open.
-    currentWorkspace: WorkspaceDestination? = null,
     // The Usage row was tapped: the account's usage and billing (Settings › Account).
     onUsageClick: () -> Unit = onSettingsClick,
     viewModel: DrawerViewModel = koinViewModel(),
@@ -131,7 +128,6 @@ fun DrawerContent(
         onOpenSearch = onOpenSearch,
         onWorkspaceClick = onWorkspaceClick,
         workspace = workspace,
-        currentWorkspace = currentWorkspace,
         onPinWorkspace = pinsViewModel::pin,
         onUnpinWorkspace = pinsViewModel::unpin,
         onReorderWorkspacePins = pinsViewModel::reorder,

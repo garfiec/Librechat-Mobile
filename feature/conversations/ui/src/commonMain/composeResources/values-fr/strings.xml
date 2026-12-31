@@ -273,7 +273,6 @@
     <string name="bookmark_chats_empty_description">Ajoutez-y une discussion depuis son menu, dans Signets…</string>
     <string name="bookmark_chats_load_error">Impossible de charger ces discussions</string>
     <string name="workspace">Espace de travail</string>
-    <string name="workspace_current">Espace de travail · %1$s</string>
     <string name="workspace_expanded">Développé</string>
     <string name="workspace_collapsed">Réduit</string>
     <string name="workspace_group_build">Créer et automatiser</string>

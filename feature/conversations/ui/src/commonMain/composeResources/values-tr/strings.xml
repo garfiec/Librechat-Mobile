@@ -253,7 +253,6 @@
     <string name="bookmark_chats_empty_description">Sohbetin menüsündeki Yer imleri… seçeneğinden bu yer imine sohbet ekleyin.</string>
     <string name="bookmark_chats_load_error">Bu sohbetler yüklenemedi</string>
     <string name="workspace">Çalışma alanı</string>
-    <string name="workspace_current">Çalışma alanı · %1$s</string>
     <string name="workspace_expanded">Genişletildi</string>
     <string name="workspace_collapsed">Daraltıldı</string>
     <string name="workspace_group_build">Oluştur ve otomatikleştir</string>
