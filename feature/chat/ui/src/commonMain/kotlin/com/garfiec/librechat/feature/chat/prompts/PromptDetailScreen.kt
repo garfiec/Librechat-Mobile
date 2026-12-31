@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.garfiec.librechat.core.model.insights.ItemUsageState
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.ui.components.AdaptiveButton
 import com.garfiec.librechat.core.ui.components.AdaptiveScaffold
 import com.garfiec.librechat.core.ui.components.AdaptiveTextButton
@@ -33,6 +35,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarTint
 import com.garfiec.librechat.feature.chat.prompts.components.PromptPreviewPanel
 import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
+import com.garfiec.librechat.feature.insights.screen.ItemUsageCard
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +50,9 @@ fun PromptDetailScreen(
     onShare: (() -> Unit)? = null,
     onRetryText: () -> Unit = {},
     isDeleting: Boolean = false,
+    usage: ItemUsageState? = null,
+    onUsagePeriodChange: (UsagePeriod) -> Unit = {},
+    onRetryUsage: () -> Unit = {},
 ) {
     AdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
@@ -214,6 +220,8 @@ fun PromptDetailScreen(
             ) {
                 Text(stringResource(Res.string.use_in_chat))
             }
+
+            ItemUsageCard(usage, onUsagePeriodChange, onRetryUsage, Modifier.padding(top = 24.dp))
 
             Spacer(modifier = Modifier.height(16.dp))
         }

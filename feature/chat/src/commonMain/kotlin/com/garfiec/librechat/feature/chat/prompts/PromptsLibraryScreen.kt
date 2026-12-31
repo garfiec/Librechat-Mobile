@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.garfiec.librechat.core.model.insights.UsageItem
+import com.garfiec.librechat.core.model.insights.UsageKind
 import com.garfiec.librechat.core.ui.components.acl.AclSharingSheet
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.garfiec.librechat.feature.chat.resources.dialog_title_share_prompt
@@ -20,6 +22,7 @@ fun PromptsLibraryScreen(
     modifier: Modifier = Modifier,
     viewModel: PromptsViewModel = koinViewModel(),
     shareViewModel: PromptShareViewModel = koinViewModel(),
+    usageViewModel: PromptUsageViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val actions: PromptsLibraryActions = viewModel
@@ -33,6 +36,9 @@ fun PromptsLibraryScreen(
         shareViewModel.load()
     }
     val share by shareViewModel.uiState.collectAsStateWithLifecycle()
+    val usage by usageViewModel.usage.state.collectAsStateWithLifecycle()
+    val openGroupId = uiState.selectedGroup?.id
+    LaunchedEffect(openGroupId) { usageViewModel.usage.follow(openGroupId?.let { UsageItem(UsageKind.PROMPT, it) }) }
     val access by shareViewModel.access.state.collectAsStateWithLifecycle()
 
     PromptsLibraryContent(
@@ -44,6 +50,9 @@ fun PromptsLibraryScreen(
         onUseInChat = onUseInChat,
         onNavigateToEditor = onNavigateToEditor,
         modifier = modifier,
+        usage = usage,
+        onUsagePeriodChange = usageViewModel.usage::setPeriod,
+        onRetryUsage = usageViewModel.usage::retry,
     )
     AclSharingSheet(
         state = access,

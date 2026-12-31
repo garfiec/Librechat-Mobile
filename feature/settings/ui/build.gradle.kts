@@ -7,6 +7,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":feature:insights:ui"))
             implementation(libs.coil3.compose)
             implementation(libs.lifecycle.runtime.compose.kmp)
             implementation(libs.kotlinx.serialization.json)

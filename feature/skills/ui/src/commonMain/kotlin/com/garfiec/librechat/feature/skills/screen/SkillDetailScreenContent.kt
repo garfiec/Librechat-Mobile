@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.garfiec.librechat.core.model.Skill
+import com.garfiec.librechat.core.model.insights.ItemUsageState
+import com.garfiec.librechat.core.model.insights.UsagePeriod
 import com.garfiec.librechat.core.ui.components.AdaptiveCard
 import com.garfiec.librechat.core.ui.components.AdaptiveCircularProgressIndicator
 import com.garfiec.librechat.core.ui.components.AdaptiveConfirmation
@@ -59,6 +62,7 @@ import com.garfiec.librechat.core.ui.components.topbar.BarMenuSection
 import com.garfiec.librechat.core.ui.components.topbar.BarNavigation
 import com.garfiec.librechat.core.ui.components.topbar.BarTitle
 import com.garfiec.librechat.core.ui.glass.GlassControlColors
+import com.garfiec.librechat.feature.insights.screen.itemUsageSection
 import com.garfiec.librechat.feature.skills.ShareSummary
 import com.garfiec.librechat.feature.skills.components.SkillDetailHeader
 import com.garfiec.librechat.feature.skills.components.SkillFileRemoveDialog
@@ -140,6 +144,8 @@ class SkillDetailActions(
     val onDismissReplaceFile: () -> Unit = {},
     /** Null hides "Publish to marketplace" (Marketplace v2 off, no PUBLISH, or no SHARE on the skill). */
     val onPublish: (() -> Unit)? = null,
+    val onUsagePeriodChange: (UsagePeriod) -> Unit = {},
+    val onRetryUsage: () -> Unit = {},
 )
 
 /** One skill: its header, use-in-chats and sharing rows, body and files, and the dialogs over them. */
@@ -155,6 +161,7 @@ fun SkillDetailScreenContent(
     modifier: Modifier = Modifier,
     learningState: SkillLearningUiState = SkillLearningUiState(),
     learningActions: SkillLearningActions = SkillLearningActions(),
+    usage: ItemUsageState? = null,
 ) {
     AdaptiveScaffold(
         modifier = modifier,
@@ -201,6 +208,7 @@ fun SkillDetailScreenContent(
                     filesActions = filesActions,
                     learningState = learningState,
                     learningActions = learningActions,
+                    usageSection = { itemUsageSection(usage, actions.onUsagePeriodChange, actions.onRetryUsage) },
                     // The deleting overlay blocks touch only; a screen reader would still reach the
                     // rows beneath it, so the body leaves the accessibility tree while it is up.
                     modifier = if (uiState.isDeleting) Modifier.clearAndSetSemantics {} else Modifier,
@@ -358,6 +366,7 @@ private fun SkillDetailBody(
     filesActions: SkillFilesActions,
     learningState: SkillLearningUiState,
     learningActions: SkillLearningActions,
+    usageSection: LazyListScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // The sharing sheet's public state is fresher than the skill's once it has loaded.
@@ -420,6 +429,7 @@ private fun SkillDetailBody(
             item(key = "body", contentType = "body") { SkillBody(skill = skill, showSource = state.showSource) }
             skillFilesSection(filesState, filesActions, enabled = interactive)
             skillLearningSection(learningState, learningActions, enabled = interactive)
+            usageSection()
             item(key = "version", contentType = "version") {
                 Text(
                     text = stringResource(Res.string.skill_version_label, skill.version),

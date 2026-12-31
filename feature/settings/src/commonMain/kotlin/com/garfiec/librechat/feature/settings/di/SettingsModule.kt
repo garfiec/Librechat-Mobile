@@ -18,6 +18,7 @@ import com.garfiec.librechat.feature.settings.viewmodel.GeneralSettingsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.IntegrationAccountsViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpPublishViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpServerEditorViewModel
+import com.garfiec.librechat.feature.settings.viewmodel.McpUsageViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.McpViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.MemoriesViewModel
 import com.garfiec.librechat.feature.settings.viewmodel.NotificationSettingsViewModel
@@ -88,6 +89,7 @@ val settingsModule = module {
         )
     }
     viewModelOf(::McpPublishViewModel)
+    viewModelOf(::McpUsageViewModel)
     viewModelOf(::ApiKeysViewModel)
     viewModel { ServerCertificatesViewModel(get(), get(), get(), get(), get(), get(KoinQualifiers.IO)) }
     viewModelOf(::AppearanceSettingsViewModel)
