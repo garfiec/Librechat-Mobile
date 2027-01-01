@@ -97,8 +97,8 @@ The app registers the `librechat://` URL scheme for deep linking (conversations,
 
 Store builds are produced by the **Apple App Store Upload** workflow
 (`.github/workflows/appstore.yml`), not by hand: it archives a tagged release with the
-`iosApp AppStore` scheme and Xcode cloud signing (an App Store Connect API key is the only credential — no certificates or
-profiles are stored anywhere) and uploads during export. The one-time App Store Connect
+`iosApp AppStore` scheme, signs the archive with a stored Apple Development certificate and the
+upload with Apple's cloud-managed distribution certificate, and uploads during export. The one-time App Store Connect
 setup and the per-release runbook are in [`docs/RELEASING.md`](../docs/RELEASING.md)
 ("One-time App Store Connect setup" and "Uploading to TestFlight / the App Store").
 
