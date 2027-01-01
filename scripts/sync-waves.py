@@ -9,9 +9,9 @@
         writes OUT/waves.json: [{wave, groups, capabilities, items}], items as
         sync-upstream-implement.js takes them. Breaking findings come first, then whole areas.
         --together is {"name": ["finding id", ...]}: a feature spread over areas, kept in one wave
-    scripts/sync-waves.py ledger --waves FILE --done N --since SHA8 [--ledger FILE]
+    scripts/sync-waves.py ledger --waves FILE --done N [--also N,N] --since SHA8 [--ledger FILE]
         makes open-gaps.json list every finding of the waves after N, and drops those of the earlier
-        ones. Entries it didn't write itself are left alone
+        ones. --also names later waves that are built too, when waves were built side by side. Entries it didn't write itself are left alone
 
 Exit status: 0 done, 2 bad input.
 """
@@ -215,20 +215,24 @@ def plan(args: argparse.Namespace) -> int:
 # --- ledger
 
 
-def pending(ledger: list[dict], waves: list[dict], done: int, since: str) -> list[dict]:
+def pending(ledger: list[dict], waves: list[dict], done: int, since: str,
+            also: frozenset[int] = frozenset()) -> list[dict]:
     kept = [e for e in ledger if "plannedWave" not in e]
     have = {e["id"] for e in kept}
     return kept + [{"id": i["id"], "title": i["title"], "since": since, "plannedWave": w["wave"],
                     "why": "In a later wave of this sync, not built yet.", "decidedBy": None}
-                   for w in waves if w["wave"] > done for i in w["items"] if i["id"] not in have]
+                   for w in waves if w["wave"] > done and w["wave"] not in also for i in w["items"] if i["id"] not in have]
 
 
 def ledger(args: argparse.Namespace) -> int:
     waves = json.loads(Path(args.waves).read_text())
     if not 0 <= args.done <= len(waves):
         die(f"--done {args.done}: there are {len(waves)} waves")
+    also = frozenset(int(n) for n in args.also.split(",") if n)
+    if not also <= {w["wave"] for w in waves}:
+        die(f"--also {args.also}: there are {len(waves)} waves")
     path = Path(args.ledger)
-    entries = pending(json.loads(path.read_text()), waves, args.done, args.since)
+    entries = pending(json.loads(path.read_text()), waves, args.done, args.since, also)
     dump(path, entries)
     print(f"{sum('plannedWave' in e for e in entries)} findings of later waves listed, {len(entries)} entries in all")
     return 0
@@ -267,6 +271,7 @@ def self_test() -> int:
     assert after[0] == own[0] and {e["id"] for e in after[1:]} == set(sum(ids[1:], []))
     assert pending(after, plan_, 1, "abc") == after
     assert pending(after, plan_, len(waves), "abc") == own
+    assert pending(own, plan_, 0, "abc", frozenset(range(1, len(waves) + 1))) == own
     with tempfile.TemporaryDirectory() as tmp:
         dump(Path(tmp) / "x.json", {"id": "x"})
         assert load_findings(tmp) == {"x": {"id": "x"}}
@@ -292,6 +297,7 @@ def main() -> int:
     a = sub.add_parser("ledger")
     a.add_argument("--waves", required=True)
     a.add_argument("--done", type=int, required=True)
+    a.add_argument("--also", default="")
     a.add_argument("--since", required=True, help="first 8 characters of the commit this sync goes to")
     a.add_argument("--ledger", default=str(LEDGER))
     args = p.parse_args()

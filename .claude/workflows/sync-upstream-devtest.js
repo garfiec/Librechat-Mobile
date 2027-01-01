@@ -20,6 +20,7 @@ export const meta = {
 //               more than one needs a separate rig for each
 //   avds:       their AVD names, same order
 //   branchName, findingsDir
+//   repoDir, gradleSlot   as for sync-upstream-implement
 //   rig:        how to reach the test servers and accounts (paths and URLs, never key values), and the runDir of an
 //               earlier wave whose rig/ and brief.md can be reused
 //   apk:        absolute path of the debug APK to test
@@ -44,14 +45,23 @@ const MAX_TESTERS = 3
 const ROWS = SESSIONS.flatMap((s) => s.steps.flatMap((t, i) => t.checks.map((c) => ({ ...c, do: t.do, session: s.id, step: i + 1 }))))
 if (!ROWS.length || !SERIALS.length) throw new Error('sync-upstream-devtest: the plan has no checks, or serials is empty')
 
+// Every agent gets this: waves are built side by side, each in its own worktree, and share the machine's memory.
+const SLOT = A.gradleSlot || 'scripts/gradle-slot.sh'
+const PLACE = `${A.repoDir ? `WHERE YOU WORK: the repo root is ${A.repoDir}. It is NOT the current directory, and other agents are working in the other checkouts.
+Start every Bash call with "cd ${A.repoDir} && ", give file tools absolute paths under it, and never edit or commit anywhere else,
+except for the files this run keeps under ${A.runDir}.
+` : ''}GRADLE: run every Gradle command, and any script that runs Gradle, through ${SLOT} (for example
+${SLOT} ./gradlew detekt). It waits for a free slot, which can take longer than a Bash call may run: start long ones in the
+background with the output in a log file, and check on them. Never run ./gradlew --stop: other builds use the same daemons.`
+
 async function must(prompt, opts) {
-  const r = await agent(prompt, opts)
+  const r = await agent(`${prompt}\n\n${PLACE}`, opts)
   if (!r) throw new Error(`${opts.label} returned nothing (usually a usage limit). Resume this run with resumeFromRunId.`)
   return r
 }
 
 const CONTEXT = `CONTEXT: Switchboard is a native mobile client for LibreChat. This run tests branch ${A.branchName}, which brings in upstream
-LibreChat changes, on an Android emulator. Repo root is the current directory.
+LibreChat changes, on an Android emulator. Repo root is ${A.repoDir || 'the current directory'}.
 Test servers and accounts: ${A.rig}
 Never print, echo or log API key values. Evidence and results go under ${A.runDir}.`
 

@@ -96,7 +96,7 @@ Use relative paths from the repo root.
 7. **Mirrored constants.** `scripts/check-mirrors.py --from {base_commit} --to {target_commit} --diff > $A/mirrors.txt`
    Exit 1 is drift, exit 2 a broken setup to fix first. Every DRIFT and `??` row is reconciled, without asking: Phase 3
    turns them into findings. Rows whose Kotlin side is `scripts/web-assets.json` are vendored JavaScript: run
-   **`/update-web-assets`** on the last wave's branch after WF2.
+   **`/update-web-assets`** on the branch of the last wave to merge after WF2.
    Bundle what web added; a package with an advisory or without maintenance gets the registry's `advisory`, so the app asks its
    user before loading it. Move the shadcn source URLs whenever the pin moves, even if the rows are `ok`.
 8. **Transport contract.** `packages/chat/src/core/` is upstream's typed `ChatTransport` with its reference SSE parser and
@@ -164,14 +164,28 @@ scripts/sync-waves.py plan --findings $A/coverage/findings --out $A [--together 
 bump first, then whole areas, about 15 implementer groups a wave (some 11 hours of building). When a feature runs through several
 areas (a new integration with agent, settings and sharing parts), list its finding ids in `together.json` so it lands in one PR.
 
-**A wave is finished before the next one starts**: WF2 with its own translations, WF3, ledger, one PR. A mistake then surfaces before
-later waves build on it, and `develop` never drifts far. For each wave:
+**Each wave is its own PR, and waves overlap.** A wave still gets its own translations, device test and ledger update, but the machine
+must not sit idle while one is tested or waits for the user. Keep three waves building at once, each in its own worktree:
 
-1. `git fetch origin develop`, check out `origin/develop`, `git submodule update upstream`. WF2 creates the wave's branch there.
-2. Run WF2 with that wave's `items`, all `locales`, `$A/decisions.json`, and `bumpVersion` true only for wave 1 of a sync (never in an audit).
-   A run of one wave works the same way.
-3. Phases 4 and 5. The next wave starts when the PR is merged. If the user wants to go on before that, branch from the unmerged wave's tip and
-   pass that commit as `waveBase`; once it is merged, `git rebase --onto origin/develop <that commit>`.
+1. **First wave** of a sync: alone until WF2 ends, because it moves the pin. `git fetch origin develop`, check out `origin/develop`,
+   `git submodule update upstream`, `bumpVersion` true (never in an audit; a run of one wave works the same way).
+2. **As soon as its WF2 ends**, start three more without waiting for its device test or PR. Prefer waves that share no area with
+   another one being built; waves that are mostly the same area go one after another. For each, from the first wave's tip (or `origin/develop` once that is merged):
+   ```
+   git worktree add -b <branch>-wave-<n> <abs worktree> <tip>     # not under /tmp: that is RAM
+   cp local.properties <abs worktree>/
+   git -C <abs worktree> submodule update --init --reference "$(git rev-parse --path-format=absolute --git-common-dir)/modules/upstream" upstream
+   ```
+   Launch WF2 for each in the background with `repoDir`, `waveBase` = that tip, `createBranch: false`, `bumpVersion: false`, all `locales`.
+   When one ends, start the next wave in its place. Run every later command for a wave (checks, ledger, APK build) in that wave's
+   worktree, with `$A` as an absolute path: it exists only in the checkout where the sync started.
+3. **Memory is the limit, not tokens.** All Gradle work goes through `scripts/gradle-slot.sh`, yours too. Go down to two waves when
+   `free -g` shows under 8 GB available for long.
+4. **Test a wave when its WF2 ends** (Phase 4). Two waves can be tested at once, each on its own emulator with its own copy of the rig.
+5. **PRs merge one at a time**, in the order they get ready. After each merge, move the other branches once no workflow runs in them:
+   `git rebase --onto origin/develop <its waveBase>`, then rerun the build gates; its `waveBase` is then the
+   develop commit you rebased onto. Conflicts are mostly in strings files, `VERSION_GATES.md`
+   and `DISCOVERY.md`: keep both sides. For `open-gaps.json` take develop's and run the ledger command again.
 
 ```
 Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", args: {
@@ -181,7 +195,8 @@ Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", arg
   bumpVersion, createBranch,
   branchName,              // chore/sync-upstream-{tag} | -dev-{sha8} | -audit-{sha8}, plus -wave-{n} when there are several
   skillDir,
-  waveBase,                // only for a wave stacked on an unmerged one
+  waveBase,                // the commit the wave starts from, unless that is the merge base with origin/develop
+  repoDir, gradleSlot,     // the wave's worktree; the abs path of gradle-slot.sh if the branch lacks it
   locales,                 // the values-* directory names under core/ui/.../composeResources, without "values" itself
 } })
 ```
@@ -210,12 +225,13 @@ lists before you launch: move anything to a session that Android shows too, coul
 
 1. A test server at the target version, plus one at an older supported version. Reuse the rig of the wave before, and name its
    `devtest-<wave>` folder in `rig` so its scripts and seeds are reused too. No key values in `rig`.
-2. Lease an emulator (`device-lease` skill). Use one: testers switch the server's settings, so a second would need a rig of its own.
+2. Lease an emulator (`device-lease` skill). One per wave: testers switch the server's settings, so two
+   waves tested at once each need their own copy of the rig (other ports and container names). Boot a second only with 11 GB available.
 3. Build `:app:assembleFossDebug` and launch with the whole plan (both plans as an array when WF2 ran again for leftovers):
 
 ```
 Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-devtest.js", args: {
-  plan, runDir: "<abs>/$A/devtest-<wave>", serials, avds, branchName, findingsDir, rig, apk } })
+  plan, runDir: "<abs>/$A/devtest-<wave>", serials, avds, branchName, findingsDir, repoDir, gradleSlot, rig, apk } })
 ```
 
 A tester gets one session and about 100 tool calls, then a fresh one takes over; all failures are fixed in one batch and replayed from recorded
@@ -237,7 +253,9 @@ backend. Nothing may be left out that is in neither the app nor one of these fil
 
 The pin moves in wave 1, so later waves must be in the ledger from then on: run
 `scripts/sync-waves.py ledger --waves $A/waves.json --done {n} --since {sha8}` ({sha8}: the first 8 characters of the **target** commit, not of the base) and commit the ledger on the wave's branch. It lists the
-findings of the waves after n and drops the earlier ones; add what wave n left unbuilt yourself, without `plannedWave`.
+findings of the waves after n and drops the earlier ones 
+(waves often land out of order: `--done` is the last wave with no gap before it, and `--also` names the others that are merged or in
+this branch. Wave 6 landing right after wave 1 is `--done 1 --also 6`; `--done 6` would lose waves 2 to 5); add what wave n left unbuilt yourself, without `plannedWave`.
 
 **Report**, terse:
 
