@@ -32,6 +32,8 @@ export const meta = {
 //   branchName, skillDir
 //   waveBase:      commit this wave starts from; only when that isn't the merge base with origin/develop
 //                  (a wave stacked on an unmerged one)
+//   repoDir:       absolute path of the worktree to build in, when it isn't the current directory
+//   gradleSlot:    absolute path of scripts/gradle-slot.sh, when the branch doesn't have it
 //   locales:       values-* directory names to translate into; [] skips the phase
 // }
 
@@ -47,8 +49,17 @@ const LOCALES = parse(A.locales) || []
 const WAVE = `${A.waveBase || '$(git merge-base origin/develop HEAD)'}..HEAD`
 if (!ITEMS.length) throw new Error('sync-upstream-implement: args.items is empty')
 
+const ROOT = A.repoDir || 'CWD'
+// Every agent gets this: waves are built side by side, each in its own worktree, and share the machine's memory.
+const SLOT = A.gradleSlot || 'scripts/gradle-slot.sh'
+const PLACE = `${A.repoDir ? `WHERE YOU WORK: the repo root is ${A.repoDir}. It is NOT the current directory, and other agents are working in the other checkouts.
+Start every Bash call with "cd ${A.repoDir} && ", give file tools absolute paths under it, and never edit or commit anywhere else.
+` : ''}GRADLE: run every Gradle command, and any script that runs Gradle, through ${SLOT} (for example
+${SLOT} ./gradlew detekt). It waits for a free slot, which can take longer than a Bash call may run: start long ones in the
+background with the output in a log file, and check on them. Never run ./gradlew --stop: other builds use the same daemons.`
+
 async function must(prompt, opts) {
-  const r = await agent(prompt, opts)
+  const r = await agent(`${prompt}\n\n${PLACE}`, opts)
   if (!r) throw new Error(`${opts.label} returned nothing (usually a usage limit). Resume this run with resumeFromRunId.`)
   return r
 }
@@ -78,7 +89,8 @@ async function runBuildGates(round) {
     `${CONTEXT}
 
 Run the build gates for the Switchboard sync branch, IN ORDER, and report each. Do NOT use
---ignore-failures. Repo root is CWD. Don't fix anything. Give Gradle calls a 600000 ms timeout.
+--ignore-failures. Repo root is ${ROOT}. Don't fix anything. Run Gradle calls in the background with a log file and wait for them to end.
+A call that was cut off or still waiting for a slot is not a failure: run it again.
 1. assembleDebug: ./gradlew assembleDebug
 2. lint: every step of the Lint job in .github/workflows/ci.yml (read it): the vendored-asset, F-Droid listing
    and Kotlin/Native test-name scripts as well as ./gradlew detekt :app:lint
@@ -176,7 +188,7 @@ const blocked = []
 for (const g of groups) {
   const r = await must(`${CONTEXT}
 
-You are the implementer for one group of findings in a Switchboard upstream ${A.mode}. Repo root is CWD, branch ${A.branchName}.
+You are the implementer for one group of findings in a Switchboard upstream ${A.mode}. Repo root is ${ROOT}, branch ${A.branchName}.
 Earlier groups are already committed (git log); build on them.
 
 ${RULES}
@@ -229,7 +241,7 @@ for (let round = 0; round < 3; round++) {
   for (const { g, gaps } of failing) {
     await must(`${CONTEXT}
 
-A check found parts of these findings that were not built. Build them now, on branch ${A.branchName}. Repo root is CWD.
+A check found parts of these findings that were not built. Build them now, on branch ${A.branchName}. Repo root is ${ROOT}.
 GAPS: ${JSON.stringify(gaps)}
 FINDINGS (for context):
 ${itemList(g.items)}
@@ -248,7 +260,7 @@ if (LOCALES.length) {
   for (let i = 0; i < LOCALES.length; i += 4) batches.push(LOCALES.slice(i, i + 4))
   const done = await parallel(batches.map((b, i) => () => must(`${CONTEXT}
 
-Translate the app's new and reworded English strings on branch ${A.branchName} into: ${b.join(', ')}. Repo root is CWD.
+Translate the app's new and reworded English strings on branch ${A.branchName} into: ${b.join(', ')}. Repo root is ${ROOT}.
 Find them with git diff "${WAVE}" over composeResources/values/, and with scripts/i18n-coverage.py --json for keys
 missing from your languages. Read the existing translations in each file first and keep their terms, tone and form of
 address; keep placeholders, escapes and plural categories intact. Edit only the strings files of your languages. Don't commit:
@@ -267,7 +279,7 @@ if (A.bumpVersion) {
     `${CONTEXT}
 
 Version bookkeeping for the Switchboard ${A.targetMode} sync (base ${A.baseVersion},
-target commit ${A.targetCommit}). Repo root is CWD. Do these IN ORDER:
+target commit ${A.targetCommit}). Repo root is ${ROOT}. Do these IN ORDER:
 1. Set backendTargetVersion in version.properties to "${A.targetMode === 'partial' ? `${A.baseVersion}+dev.${A.sha8}` : A.targetTag ? A.targetTag.replace(/^v/, '') : A.baseVersion}".
 2. Advance the submodule:  cd upstream && git checkout ${A.targetCommit}   (detached HEAD).
 3. Rewrite UPSTREAM_VERSION (keep its comment block):
@@ -304,7 +316,7 @@ const checkConsistency = (round) => must(
   `${CONTEXT}
 
 Run version-consistency checks for the Switchboard ${A.mode} and report each as a pass/fail boolean.
-Repo root is CWD. ${A.bumpVersion
+Repo root is ${ROOT}. ${A.bumpVersion
     ? `This was a version-advancing ${A.targetMode} sync — assert:
   - sha8Prefix:   ${A.targetMode === 'partial' ? `version.properties backendTargetVersion ends with "+dev.${A.sha8}" and ${A.sha8} is a prefix of UPSTREAM_VERSION commit=` : 'backendTargetVersion matches the tag form (no +dev)'}
   - headEqualsCommit:  (cd upstream && git rev-parse HEAD) equals UPSTREAM_VERSION commit= (== ${A.targetCommit})
@@ -336,7 +348,7 @@ let buildRound = 0
 while ((!gatesGreen(build) || !consistency.ok) && buildRound < MAX_BUILD_FIX_ROUNDS) {
   buildRound++
   await must(
-    `Fix these failures on the sync branch, then stop (do not push). Repo root is CWD.
+    `Fix these failures on the sync branch, then stop (do not push). Repo root is ${ROOT}.
 BUILD: ${JSON.stringify(build)}
 CONSISTENCY: ${JSON.stringify(consistency)}
 For an iOS failure with Android passing, audit the iosMain source sets of the affected modules
@@ -382,7 +394,7 @@ while (reviewRound < MAX_REVIEW_ROUNDS && (reviewRound < REVIEW_ROLES.length || 
     `${CONTEXT}
 
 You are an INDEPENDENT ${role} for a Switchboard upstream ${A.mode}. You have NOT seen any prior
-review pass — that independence is the point. Repo root is CWD; branch is ${A.branchName}.
+review pass — that independence is the point. Repo root is ${ROOT}; branch is ${A.branchName}.
 Compare the findings below with this wave's changes: git log --stat "${WAVE}", then git diff "${WAVE}" -- <paths>, area by
 area. Commits before that range were reviewed already.
 
@@ -413,7 +425,7 @@ Do NOT fix anything. Return clean=true only if there are zero CONFIRMED issues.`
   if (confirmedOpen) {
     log(`${role} pass ${reviewRound}: ${confirmed.length} CONFIRMED issue(s) → dispatching fix`)
     await must(
-      `Fix these CONFIRMED review issues on branch ${A.branchName}, then stop (do not push). Repo root is CWD.
+      `Fix these CONFIRMED review issues on branch ${A.branchName}, then stop (do not push). Repo root is ${ROOT}.
 Fix each scenario with the smallest change that closes it, not its hypothetical neighbours; fix an
 over-building issue by deleting code, never by removing a capability a finding lists. Add tests to the class's existing test file. No comment narrating
 the fix. Commit the fixes with a clear subject. CONFIRMED ISSUES:\n${JSON.stringify(confirmed)}`,
@@ -462,7 +474,7 @@ const unplanned = (plan) => {
 const writePlan = (label, gaps) => must(
   `${CONTEXT}
 
-Write the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is CWD.
+Write the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is ${ROOT}.
 Read these findings and this wave's diff (git diff "${WAVE}", area by area):
 ${itemList(ITEMS)}
 
