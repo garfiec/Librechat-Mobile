@@ -25,7 +25,7 @@ the seams. Apart from what is left after the last device-test round, you don't r
 [you]  3. WAVES                     scripts/sync-waves.py cuts the build into waves of one PR each
        then for every wave, start to finish:
 [WF2]     sync-upstream-implement   build all of it → parity check → translate → gates → review
-[WF3]  4. sync-upstream-devtest     emulator, small batches, two fix rounds at most
+[WF3]  4. sync-upstream-devtest     emulator, a few sessions that share setup, two fix rounds at most
 [you]  5. Ledger, report, PR
 ```
 
@@ -175,7 +175,7 @@ later waves build on it, and `develop` never drifts far. For each wave:
 
 ```
 Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", args: {
-  items,                   // [{id, title, area, kind, capabilities: <count>}]
+  items,                   // the wave's items from $A/waves.json, unchanged
   findingsDir, decisions,  // the contents of $A/decisions.json
   mode, targetMode, targetCommit, baseVersion, anchorTag, targetTag, sha8,
   bumpVersion, createBranch,
@@ -192,6 +192,8 @@ Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", arg
   commit's UTC date.
 - audit: `commit=`, `backendTargetVersion`, submodule HEAD and `BackendCommitMap.kt` are unchanged.
 - `unbuilt` is empty. If not, run WF2 again with just those items and `createBranch: false`. A finding is done when every capability in its file is built.
+- `notPlanned` (finding ids, with the capability ids left out) is empty. If not, add them to a session, or to `unitOnly` with the test
+  that shows them.
 - `blocked`: check each claim against upstream before you accept it.
 - `buildGreen` is false or `unresolvedConfirmed` is true → WF2 again, scoped to the failures.
 
@@ -201,20 +203,26 @@ Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", arg
 
 Do this without being asked, before reporting the sync as done.
 
-1. A test server at the target version, plus one at an older supported version. No key values in `rig`.
-2. Lease an emulator (`device-lease` skill). One is the default; this machine rarely has memory for two.
-3. Build `:app:assembleFossDebug` and launch with every `testPlan` row whose platform isn't `ios`:
+A wave is tested in **sessions, not change by change**: WF2's `testPlan` has about 8 to 12 continuous runs through the app (a gallery of prepared
+chats, journeys, a run through the failures, one pass per older version), each checking many changes and sharing one setup. Every
+capability is a check in one of them, or is listed in `unitOnly` with the unit test that shows it, or in `iosOnly`. Look over both
+lists before you launch: move anything to a session that Android shows too, could lose or send a user's data, or touches signing in or out.
+
+1. A test server at the target version, plus one at an older supported version. Reuse the rig of the wave before, and name its
+   `devtest-<wave>` folder in `rig` so its scripts and seeds are reused too. No key values in `rig`.
+2. Lease an emulator (`device-lease` skill). Use one: testers switch the server's settings, so a second would need a rig of its own.
+3. Build `:app:assembleFossDebug` and launch with the whole plan (both plans as an array when WF2 ran again for leftovers):
 
 ```
 Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-devtest.js", args: {
-  rows, runDir: "<abs>/$A/devtest-<wave>", serials, avds, branchName, findingsDir, rig, apk } })
+  plan, runDir: "<abs>/$A/devtest-<wave>", serials, avds, branchName, findingsDir, rig, apk } })
 ```
 
-Testers get 4 rows and about 100 tool calls each, then a fresh one takes over; what failed is fixed and replayed from recorded
+A tester gets one session and about 100 tool calls, then a fresh one takes over; all failures are fixed in one batch and replayed from recorded
 steps, **two rounds at most**. Don't raise these limits and don't launch a third round, by workflow or by hand: a device agent's cost
-grows with its history, and what survives two rounds needs a diagnosis, not another pass. For each row left in `open`,
-find the cause from its evidence, then fix it and check that one row with fxdev.py yourself, or list it in the report.
-Rerun rows that are `not-run` only when what stopped them is gone.
+grows with its history, and what survives two rounds needs a diagnosis, not another pass. For each check left in `open`,
+find the cause from its evidence, then fix it and check that one with fxdev.py yourself, or list it in the report.
+Rerun checks that are `not-run` only when what stopped them is gone.
 
 Release the lease. If WF3 committed fixes, rerun the build gates.
 
@@ -228,7 +236,7 @@ branch: remove what got built; add every in-scope finding that wasn't (a diverge
 backend. Nothing may be left out that is in neither the app nor one of these files.
 
 The pin moves in wave 1, so later waves must be in the ledger from then on: run
-`scripts/sync-waves.py ledger --waves $A/waves.json --done {n} --since {sha8}` and commit the ledger on the wave's branch. It lists the
+`scripts/sync-waves.py ledger --waves $A/waves.json --done {n} --since {sha8}` ({sha8}: the first 8 characters of the **target** commit, not of the base) and commit the ledger on the wave's branch. It lists the
 findings of the waves after n and drops the earlier ones; add what wave n left unbuilt yourself, without `plannedWave`.
 
 **Report**, terse:
@@ -241,7 +249,7 @@ Coverage: {files} files, {strings} strings, {commits} commits, all accounted for
 ### Decided with you      {divergences and answers}
 ### Decided by me         {design choices worth knowing}
 ### Not ported, and why   {exclusions, blocked}
-### Tested                {pass / fail / not run; what failed; iOS: what was never run}
+### Tested                {pass / fail / not run; what failed; by unit test only; iOS: `iosOnly` and what else was never run}
 ```
 
 **The push gate.** A wave ends at local commits. Don't push and don't open a PR until the user says so: device tests on an

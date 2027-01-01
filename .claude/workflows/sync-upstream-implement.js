@@ -9,7 +9,7 @@ export const meta = {
     { title: 'Build gates', detail: 'assembleDebug, detekt and lint-job scripts, browser UI, iOS, check' },
     { title: 'Consistency asserts', detail: 'sha-prefix, HEAD==commit, map-has-pin, landedDate<=synced' },
     { title: 'Independent review', detail: '>=2 stateless passes, CONFIRMED vs PLAUSIBLE, iteration-capped' },
-    { title: 'Test plan', detail: 'one row per capability, for the device-test workflow' },
+    { title: 'Test plan', detail: 'a few sessions that share setup, every capability accounted for' },
   ],
 }
 
@@ -20,7 +20,7 @@ export const meta = {
 // HARD RULE: no agent pushes or opens a pull request. The run ends at local commits.
 //
 // args = {
-//   items:         [{id, title, area, kind, capabilities (count)}]   findings to build
+//   items:         [{id, title, area, kind, capabilities (count), missing (their ids)}]   findings to build, from waves.json
 //   findingsDir:   absolute path holding <id>.json for each item
 //   decisions:     [{id, decision}]   the user's answers on divergences
 //   mode:          'sync' | 'audit'
@@ -427,33 +427,78 @@ the fix. Commit the fixes with a clear subject. CONFIRMED ISSUES:\n${JSON.string
 const reviewClean = reviewPasses.length >= REVIEW_ROLES.length && !confirmedOpen
 
 phase('Test plan')
-const testPlan = await must(
+// Setup and navigation are most of a device test's cost, so checks share them: one session, many checks.
+const STR = { type: 'string' }
+const list = (properties, required = Object.keys(properties)) => ({ type: 'array', items: { type: 'object', properties, required } })
+const CHECK = { finding: STR, capability: STR, see: STR }
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    setup: list({ name: STR, what: STR }),
+    sessions: list({
+      title: STR, server: STR,
+      kind: { type: 'string', enum: ['gallery', 'journey', 'failures', 'older-server', 'regression'] },
+      setup: { type: 'array', items: STR },
+      steps: list({ do: STR, checks: list(CHECK) }),
+    }),
+    unitOnly: list({ finding: STR, capability: STR, why: STR, test: STR }),
+    iosOnly: list(CHECK),
+  },
+  required: ['setup', 'sessions', 'unitOnly', 'iosOnly'],
+}
+// Findings whose capabilities the plan doesn't all account for. One without a list needs one entry. "Hidden on an old server"
+// says nothing about the feature itself, and what wasn't built can't be planned.
+const notBuilt = [...blocked, ...unbuilt]
+const unplanned = (plan) => {
+  const seen = {}
+  const entries = [...plan.sessions.filter((x) => x.kind !== 'older-server').flatMap((x) => x.steps.flatMap((t) => t.checks)), ...plan.unitOnly, ...plan.iosOnly]
+  for (const e of entries) (seen[e.finding] = seen[e.finding] || new Set()).add(e.capability)
+  return ITEMS.filter((i) => !notBuilt.some((b) => b.id === i.id)).flatMap((i) => {
+    const got = seen[i.id] || new Set()
+    const gone = (i.missing || []).filter((c) => !got.has(c))
+    return gone.length || !got.size ? [`${i.id}${gone.length ? ` (${gone.join(', ')})` : ''}`] : []
+  })
+}
+const writePlan = (label, gaps) => must(
   `${CONTEXT}
 
 Write the on-device test plan for this Switchboard ${A.mode} on branch ${A.branchName}. Repo root is CWD.
 Read these findings and this wave's diff (git diff "${WAVE}", area by area):
 ${itemList(ITEMS)}
-One row per capability a user can observe, plus rows for older servers (a gated feature is HIDDEN there and nothing
-breaks) and for what this branch could have broken nearby. For a removal, the row checks that the user still gets
-the OUTCOME ("the gauge shows when a chat opens"), not only that the old call is gone. Say what to do and what to see,
-so that a tester needs neither the diff nor this report. server is "target" or an older version; platform is
-android, ios or both; needs lists setup beyond a signed-in user (a flag, a second user, a WebView version).`,
-  { label: 'test-plan', phase: 'Test plan', schema: {
-    type: 'object',
-    properties: {
-      rows: { type: 'array', items: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' }, finding: { type: 'string' }, area: { type: 'string' }, server: { type: 'string' },
-          platform: { type: 'string', enum: ['android', 'ios', 'both'] },
-          do: { type: 'string' }, expect: { type: 'string' }, needs: { type: 'string' },
-        },
-        required: ['id', 'finding', 'area', 'server', 'platform', 'do', 'expect'],
-      } },
-    },
-    required: ['rows'],
-  } }
-)
+
+Testing one change at a time repeats the same setup and navigation, so plan SESSIONS: one continuous run through the app on one server
+that checks many changes on the way. Aim for 8 to 12 sessions of 8 to 20 checks for the whole wave, fewer for a small one.
+- gallery: open prepared chats and screens that hold every new card, label, notice and saved error together, and look at them all.
+- journey: new actions in the order a person does them (start, queue, leave, come back, stop, sign out).
+- failures: one chat, flipping through the server failures one after another, with the message and the ways out of each.
+- older-server: one pass per older version that matters. Gated features are HIDDEN there and nothing breaks.
+- regression: what this wave could have broken nearby. It may be part of a journey.
+
+- setup lists everything to prepare before the first session (accounts, seeded chats, agents, failures the server can be switched to),
+  each with a short name. Sessions name what they use. Share it: one seeded chat holds many cards.
+- Each step says what to do; its checks say exactly what must be visible then, one check per capability, so that one screen with
+  ten changes has ten checks. A tester needs neither the diff nor the findings to judge them.
+- Put independent steps so that a failed one doesn't block the next.
+- Merge near-duplicates: the same action under several timings or errors is one step with the likeliest case, plus unitOnly for the rest.
+- For a removal, check that the user still gets the OUTCOME ("the gauge shows when a chat opens"), not only that the old call is gone.
+- finding is the finding's id and capability the exact id from its capabilities list ("-" when it has none; then one entry is
+  enough). Every entry whose status isn't "exists" must be in the plan. An older-server check doesn't count for that: the feature
+  itself still needs its check on the target. server is "target" or an older version.
+- unitOnly is for a change nothing on screen shows, or a state that needs exact timing or a rare server failure AND that an existing
+  unit test shows. Name that test in test ("none" only for a change nothing on screen shows).
+  Never put there: losing or sending a user's data, sign-in and sign-out, accounts getting mixed up, or a new screen or action.
+- iosOnly is for what only iOS shows. Nothing may be in none of the lists,
+  except what wasn't built. Don't plan these: ${JSON.stringify(notBuilt)}${gaps ? `
+
+An earlier plan left out these findings or capabilities: ${gaps.join('; ')}. Cover all of them, and return the whole plan again. The earlier plan:
+${JSON.stringify(testPlan)}` : ''}`,
+  { label, phase: 'Test plan', schema: PLAN_SCHEMA })
+
+let testPlan = await writePlan('test-plan')
+if (unplanned(testPlan).length) testPlan = await writePlan('test-plan:complete', unplanned(testPlan))
+const notPlanned = unplanned(testPlan)
+if (notPlanned.length) log(`test plan leaves out: ${notPlanned.join('; ')}`)
+log(`test plan: ${testPlan.sessions.length} sessions, ${testPlan.sessions.flatMap((x) => x.steps.flatMap((t) => t.checks)).length} checks, ${testPlan.unitOnly.length} by unit test only`)
 
 return {
   branchName: A.branchName,
@@ -467,5 +512,6 @@ return {
   reviewPasses,
   reviewClean,
   unresolvedConfirmed: confirmedOpen,
-  testPlan: testPlan.rows,
+  testPlan,
+  notPlanned,
 }
