@@ -165,11 +165,11 @@ bump first, then whole areas, about 15 implementer groups a wave (some 11 hours 
 areas (a new integration with agent, settings and sharing parts), list its finding ids in `together.json` so it lands in one PR.
 
 **Each wave is its own PR, and waves overlap.** A wave still gets its own translations, device test and ledger update, but the machine
-must not sit idle while one is tested or waits for the user. Keep three waves building at once, each in its own worktree:
+must not sit idle while one is tested or waits for the user. Keep several waves building at once, each in its own worktree:
 
 1. **First wave** of a sync: alone until WF2 ends, because it moves the pin. `git fetch origin develop`, check out `origin/develop`,
    `git submodule update upstream`, `bumpVersion` true (never in an audit; a run of one wave works the same way).
-2. **As soon as its WF2 ends**, start three more without waiting for its device test or PR. Prefer waves that share no area with
+2. **As soon as its WF2 ends**, start three more, then one at a time up to six while memory allows, without waiting for its device test or PR. Prefer waves that share no area with
    another one being built; waves that are mostly the same area go one after another. For each, from the first wave's tip (or `origin/develop` once that is merged):
    ```
    git worktree add -b <branch>-wave-<n> <abs worktree> <tip>     # not under /tmp: that is RAM
@@ -179,8 +179,9 @@ must not sit idle while one is tested or waits for the user. Keep three waves bu
    Launch WF2 for each in the background with `repoDir`, `waveBase` = that tip, `createBranch: false`, `bumpVersion: false`, all `locales`.
    When one ends, start the next wave in its place. Run every later command for a wave (checks, ledger, APK build) in that wave's
    worktree, with `$A` as an absolute path: it exists only in the checkout where the sync started.
-3. **Memory is the limit, not tokens.** All Gradle work goes through `scripts/gradle-slot.sh`, yours too. Go down to two waves when
-   `free -g` shows under 8 GB available for long.
+3. **Memory is the limit, not tokens.** All Gradle work goes through `scripts/gradle-slot.sh`, yours too, and an implementer
+   builds once per group, so most waves write code while one or two build. Start another wave only with 12 GB available and swap not
+   full (`free -g`), and start none while builds queue for more than about 15 minutes.
 4. **Test a wave when its WF2 ends** (Phase 4). Two waves can be tested at once, each on its own emulator with its own copy of the rig.
 5. **PRs merge one at a time**, in the order they get ready. After each merge, move the other branches once no workflow runs in them:
    `git rebase --onto origin/develop <its waveBase>`, then rerun the build gates; its `waveBase` is then the
@@ -196,6 +197,7 @@ Workflow({ scriptPath: "<abs>/.claude/workflows/sync-upstream-implement.js", arg
   branchName,              // chore/sync-upstream-{tag} | -dev-{sha8} | -audit-{sha8}, plus -wave-{n} when there are several
   skillDir,
   waveBase,                // the commit the wave starts from, unless that is the merge base with origin/develop
+  builtIds,                // only when a stopped run is started again: ids it committed in full, none with a blocked capability (items stays the full list)
   repoDir, gradleSlot,     // the wave's worktree; the abs path of gradle-slot.sh if the branch lacks it
   locales,                 // the values-* directory names under core/ui/.../composeResources, without "values" itself
 } })

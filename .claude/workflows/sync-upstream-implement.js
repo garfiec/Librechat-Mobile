@@ -32,6 +32,9 @@ export const meta = {
 //   branchName, skillDir
 //   waveBase:      commit this wave starts from; only when that isn't the merge base with origin/develop
 //                  (a wave stacked on an unmerged one)
+//   builtIds:      ids of items an earlier, stopped run of this wave already committed in full. Leave out any with a
+//                  blocked capability: this run has to report it again. They aren't built again, but are still
+//                  checked, reviewed and planned for
 //   repoDir:       absolute path of the worktree to build in, when it isn't the current directory
 //   gradleSlot:    absolute path of scripts/gradle-slot.sh, when the branch doesn't have it
 //   locales:       values-* directory names to translate into; [] skips the phase
@@ -55,7 +58,7 @@ const SLOT = A.gradleSlot || 'scripts/gradle-slot.sh'
 const PLACE = `${A.repoDir ? `WHERE YOU WORK: the repo root is ${A.repoDir}. It is NOT the current directory, and other agents are working in the other checkouts.
 Start every Bash call with "cd ${A.repoDir} && ", give file tools absolute paths under it, and never edit or commit anywhere else.
 ` : ''}GRADLE: run every Gradle command, and any script that runs Gradle, through ${SLOT} (for example
-${SLOT} ./gradlew detekt). It waits for a free slot, which can take longer than a Bash call may run: start long ones in the
+${SLOT} ./gradlew :core:model:testDebugUnitTest). It waits for a free slot, which can take longer than a Bash call may run: start long ones in the
 background with the output in a log file, and check on them. Never run ./gradlew --stop: other builds use the same daemons.`
 
 async function must(prompt, opts) {
@@ -108,6 +111,14 @@ A call that was cut off or still waiting for a slot is not a failure: run it aga
 function gatesGreen(b) {
   return ['assembleDebug', 'lint', 'web', 'check'].every((k) => b[k] === 'pass') && b.ios !== 'fail'
 }
+
+// Builds are what parallel waves queue for, so an implementer gets one. The full gates run at the end of the wave.
+const BUILD_ONCE = `BUILD ONCE. Write all the code and tests first. Then go through every capability once more and check it is reachable in the UI, and
+reread your diff for what a compiler would reject (imports, signatures, missing string resources, an expect without its actual). Then run ONE Gradle call with --continue that compiles the modules you touched and
+runs only the test classes you touched (--tests). If it fails, fix everything it reports and run that same call again; do that too
+if you change code after a green one. Three calls in total at most. Don't build in between, and don't run detekt, lint, whole test suites, the web or iOS build or an assemble:
+they run at the end of the wave. Don't edit code while it runs.
+If it still fails after the third call, commit what you have and say in the commit message what fails.`
 
 phase('Implement')
 
@@ -184,8 +195,11 @@ if (A.createBranch !== false) {
 tree is clean. If it already exists, check it out instead. Report the branch and HEAD.`, { label: 'branch', phase: 'Implement' })
 }
 
+const BUILT_IDS = new Set(parse(A.builtIds) || [])
 const blocked = []
 for (const g of groups) {
+  const todo = g.items.filter((i) => !BUILT_IDS.has(i.id))
+  if (!todo.length) continue
   const r = await must(`${CONTEXT}
 
 You are the implementer for one group of findings in a Switchboard upstream ${A.mode}. Repo root is ${ROOT}, branch ${A.branchName}.
@@ -194,10 +208,11 @@ Earlier groups are already committed (git log); build on them.
 ${RULES}
 
 FINDINGS (read each file in full):
-${itemList(g.items)}
+${itemList(todo)}
 
-Before you finish, compile what you touched and run its unit tests, then go through every capability once more and check
-it is reachable in the UI. Report each finding.`, { label: `implement:${g.name}`, phase: 'Implement', schema: BUILT })
+${BUILD_ONCE}
+
+Commit, and report each finding.`, { label: `implement:${g.name}`, phase: 'Implement', schema: BUILT })
   for (const i of r.items) blocked.push(...i.blocked.map((b) => ({ id: i.id, blocked: b })))
 }
 
@@ -248,7 +263,9 @@ ${itemList(g.items)}
 
 ${RULES}
 
-Compile and test what you touched, commit, and report each finding.`,
+${BUILD_ONCE}
+
+Commit, and report each finding.`,
     { label: `complete:${g.name}:r${round + 1}`, phase: 'Parity check', schema: BUILT })
   }
   open = failing.map((r) => r.g)
