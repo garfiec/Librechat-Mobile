@@ -1,0 +1,8 @@
+- Hide the sidebar when an artifact split would be cramped
+- Show the chats sidebar only on chats and projects
+- Connect GitHub, Linear and webhooks for event triggers
+- Show what is wrong with a library artifact's page, ask for a fix, and follow new versions
+- Set the rest of an event automation in the app
+- Show owners how much their prompt, skill or MCP server is used
+- Show admins how much each skill, prompt, MCP server and agent is used
+- And 58 more; see the release notes on GitHub.
