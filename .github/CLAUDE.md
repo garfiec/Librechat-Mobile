@@ -5,8 +5,10 @@ Setup runbooks for every release workflow: `docs/RELEASING.md`.
 ## Apple App Store upload — `.github/workflows/appstore.yml`
 - **Manual only** (`workflow_dispatch`, required `tag`); cutting a GitHub release never uploads to Apple.
 - One `upload` job on `xcode-27` (Xcode pinned, see Environment), `environment: release` (holds the secrets).
-- Xcode **cloud signing** via an App Store Connect API key: no certificates or profiles stored anywhere;
-  `-allowProvisioningUpdates` manages them.
+- Signs twice: the archive with the stored Apple Development certificate (imported into a temporary
+  keychain), the export with Apple's **cloud-managed** distribution certificate via an App Store Connect API
+  key. `-allowProvisioningUpdates` manages the profiles. Don't drop the import: Xcode then creates a
+  development certificate per run until the account hits Apple's limit and archiving fails.
 - Archives the tag with scheme `iosApp AppStore`, configuration `Release-AppStore`
   (`SWITCHBOARD_CHANNEL=appstore`), and fails unless the archived Info.plist says `SwitchboardChannel=appstore`.
   Plain `Release` is the open-source channel (release.yml's sideload IPA).
@@ -15,7 +17,8 @@ Setup runbooks for every release workflow: `docs/RELEASING.md`.
   `CFBundleVersion` (`YYYYMMPP.N`) per upload.
 - Uploads `dSYMs/` as artifact `dSYMs-<tag>-<run>-<attempt>` (90 days) before the App Store upload;
   after that, App Store Connect's copy is the only one.
-- Secrets (`release` environment): `ASC_API_KEY_P8_BASE64`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, `APPLE_TEAM_ID`.
+- Secrets (`release` environment): `ASC_API_KEY_P8_BASE64`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, `APPLE_TEAM_ID`,
+  `APPLE_DEV_CERT_P12_BASE64`, `APPLE_DEV_CERT_P12_PASSWORD`.
 
 ## Google Play upload — `.github/workflows/play.yml`
 - **Manual only** (`workflow_dispatch`: `tag`, `track` default `internal`, `status` — `draft` until the app's

@@ -208,11 +208,17 @@ second full shrink on every pull request.
 ## One-time App Store Connect setup
 
 TestFlight and the App Store are fed by the **Apple App Store Upload** workflow
-(`.github/workflows/appstore.yml`). It signs with **Xcode cloud signing**: an App Store
-Connect API key is the only Apple credential, and `-allowProvisioningUpdates` creates and
-manages the distribution certificate and provisioning profile in Apple's cloud. No `.p12`,
-no `.mobileprovision`, nothing to back up — revoking the cloud-managed certificate just makes
-the next run create another. A paid Apple Developer Program membership is required.
+(`.github/workflows/appstore.yml`). It signs twice:
+
+- The **archive** is signed with an **Apple Development** certificate stored in the `release`
+  environment. Every run starts on a clean Mac, so without a stored one Xcode would create a
+  new certificate per run until the account reached Apple's limit.
+- The **upload** is signed with the **distribution** certificate, which Apple keeps in its
+  cloud (Xcode cloud signing) and the App Store Connect API key unlocks. There is no file for
+  it, and revoking it just makes the next run create another.
+
+`-allowProvisioningUpdates` manages the provisioning profiles for both. A paid Apple Developer
+Program membership is required.
 
 1. **Create the app record** in [App Store Connect](https://appstoreconnect.apple.com) →
    *My Apps* → `+` → *New App*: platform iOS, bundle ID `com.garfiec.librechat.ios`. If the
@@ -228,7 +234,30 @@ the next run create another. A paid Apple Developer Program membership is requir
    and the **Issuer ID** from the same page. The **Team ID** is under *Membership details*
    on the developer account.
 
-3. **Add the secrets to the `release` environment**, the same environment as the Android
+3. **Create the development certificate.** This works on any machine with OpenSSL 3; no Mac is
+   needed. Work in a new directory outside the repository:
+
+   ```sh
+   umask 077
+   openssl req -new -newkey rsa:2048 -noenc -keyout dev.key -out dev.csr -subj "/CN=Switchboard CI"
+   ```
+
+   In *Certificates, Identifiers & Profiles* → *Certificates* → `+`, choose **Apple
+   Development**, upload `dev.csr` and download the `.cer` as `development.cer`. If Apple
+   refuses because the limit is reached, revoke the unused *Created via API* development
+   certificates first; that doesn't affect builds already uploaded. Then bundle the
+   certificate with its key, choosing a password when asked:
+
+   ```sh
+   openssl x509 -inform DER -in development.cer -out development.pem
+   openssl pkcs12 -export -legacy -inkey dev.key -in development.pem -out development.p12
+   ```
+
+   `-legacy` is needed because macOS can't be relied on to import OpenSSL 3's default `.p12`
+   encryption. Once the secrets below are saved, keep the `.p12` and its password somewhere safe
+   and delete the other files.
+
+4. **Add the secrets to the `release` environment**, the same environment as the Android
    signing secrets, so any protection rules on it apply to uploads too:
 
    | Secret | Value |
@@ -237,9 +266,16 @@ the next run create another. A paid Apple Developer Program membership is requir
    | `ASC_API_KEY_ID` | the 10-character Key ID |
    | `ASC_API_ISSUER_ID` | the Issuer ID (a UUID) |
    | `APPLE_TEAM_ID` | the 10-character Team ID |
+   | `APPLE_DEV_CERT_P12_BASE64` | `openssl base64 -A < development.p12` |
+   | `APPLE_DEV_CERT_P12_PASSWORD` | the password chosen for the `.p12` |
 
-   The workflow checks all four for presence before it checks anything out, so a missing
+   The workflow checks all six for presence before it checks anything out, so a missing
    one fails in seconds rather than after the build.
+
+**Renew the development certificate once a year.** It expires 12 months after it was created, and
+the upload then fails at *Import the development certificate*, before the build. Repeat step 3 and
+replace the two `APPLE_DEV_CERT_*` secrets. Don't revoke the stored certificate before its
+replacement is saved.
 
 Export compliance is already answered in `Info.plist` (`ITSAppUsesNonExemptEncryption =
 false` — the app uses only the OS's standard TLS), so a processed build never waits on the
@@ -344,7 +380,7 @@ never contacts Apple, and any existing tag can be uploaded or re-uploaded on its
 
 1. Cut the release first (above) — the workflow builds a **tag**, not a branch.
 2. Actions → **Apple App Store Upload** → *Run workflow* → enter the tag (e.g. `v2026.10.1`).
-3. The job archives the tagged commit with cloud signing, using the `iosApp AppStore` scheme
+3. The job archives the tagged commit, using the `iosApp AppStore` scheme
    and the `Release-AppStore` configuration, and fails unless the archived `Info.plist` says
    `SwitchboardChannel=appstore`. Plain `Release` is the open-source build attached to GitHub
    releases and must never reach App Store Connect. It saves the dSYMs as a 90-day artifact
