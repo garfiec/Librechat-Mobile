@@ -65,4 +65,11 @@ class TableCellMarkdownTest {
         assertEquals(listOf("Feature", "CO", "Detects", "gas"), tableCellTexts(table))
         assertEquals(0, countSegmentOccurrences(table, "**"))
     }
+
+    @Test
+    fun anEscapedBarStaysInsideItsCell() {
+        assertEquals(listOf("a | b", "c"), parseTableRow("""| a \| b | c |"""))
+        assertEquals(listOf("`x | y`", "c"), parseTableRow("""| `x \| y` | c |"""))
+        assertEquals(listOf("a", "", "b"), parseTableRow("| a | | b |"))
+    }
 }

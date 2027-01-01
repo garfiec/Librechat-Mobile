@@ -37,6 +37,9 @@ private val CODE_BLOCK_REGEX = Regex("```(\\w*)[^\\S\\n]*\\n([\\s\\S]*?)```")
 private val BLOCK_LATEX_REGEX = Regex("\\$\\$([\\s\\S]+?)\\$\\$|\\\\\\[([\\s\\S]+?)\\\\\\]")
 private val TABLE_SEPARATOR_REGEX = Regex("^\\|?\\s*:?-{1,}:?\\s*(\\|\\s*:?-{1,}:?\\s*)*\\|?$")
 
+// A `\|` is a bar inside the cell, in code spans too, as in web's parser.
+private val CELL_BAR_REGEX = Regex("""(?<!\\)\|""")
+
 private val HTML_BLOCK_TAG_NAMES = setOf(
     "html", "head", "body", "div", "section", "article", "main", "header", "footer",
     "nav", "aside", "table", "form", "fieldset", "details", "dialog", "figure",
@@ -453,7 +456,7 @@ private fun isTableSeparator(line: String): Boolean = TABLE_SEPARATOR_REGEX.matc
 
 internal fun parseTableRow(line: String): List<String> {
     val inner = line.trim().removePrefix("|").removeSuffix("|")
-    return inner.split('|').map { it.trim() }
+    return inner.split(CELL_BAR_REGEX).map { it.trim().replace("\\|", "|") }
 }
 
 internal fun parseAlignments(separatorLine: String, columnCount: Int): List<TableCellAlignment> {
