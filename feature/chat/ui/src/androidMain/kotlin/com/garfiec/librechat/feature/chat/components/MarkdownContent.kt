@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.garfiec.librechat.core.model.content.stripCitations
 import com.garfiec.librechat.core.ui.components.AdaptiveDialog
 import com.garfiec.librechat.core.ui.components.AdaptiveDivider
 import com.garfiec.librechat.core.ui.components.AdaptiveIconButton
@@ -68,6 +68,8 @@ import com.garfiec.librechat.feature.chat.resources.*
 import com.garfiec.librechat.feature.chat.resources.Res
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -107,7 +109,10 @@ actual fun MarkdownContent(
     val segments = rememberCitedMarkdownSegments(text, streaming, withoutCitations = isSearchActive)
     // Not while streaming: the bubble's live region carries the status and the text nodes the words,
     // and a description of the whole reply would be rebuilt on every flush.
-    val spokenText = if (streaming) null else remember(text) { stripCitations(text) }
+    // Off the main thread: a long reply takes longer to parse than a frame.
+    val spokenText = produceState<String?>(null, text, streaming) {
+        value = if (streaming) null else withContext(Dispatchers.Default) { spokenMarkdown(text) }
+    }
 
     // Search draws text segments with its own components (SearchableMarkdown), which don't run the
     // cursor's annotator — so an active query forces the block-level cursor too.
@@ -117,7 +122,7 @@ actual fun MarkdownContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (spokenText != null) Modifier.semantics { contentDescription = spokenText } else Modifier),
+            .then(if (streaming) Modifier else Modifier.semantics { spokenText.value?.let { contentDescription = it } }),
     ) {
         // Per-segment occurrence base offsets, advanced via countSegmentOccurrences so they stay
         // identical to the ViewModel-side numbering in SearchMatchEnumeration (mermaid blocks
