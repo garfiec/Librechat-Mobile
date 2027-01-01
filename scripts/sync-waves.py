@@ -132,8 +132,9 @@ def mirrors(args: argparse.Namespace) -> int:
 
 
 def as_item(f: dict) -> dict:
-    missing = sum(c.get("status") != "exists" for c in f.get("capabilities") or [])
-    return {"id": f["id"], "title": f["title"], "area": f["area"], "kind": f["kind"], "capabilities": missing}
+    missing = [c.get("id") for c in f.get("capabilities") or [] if c.get("status") != "exists"]
+    return {"id": f["id"], "title": f["title"], "area": f["area"], "kind": f["kind"],
+            "capabilities": len(missing), "missing": missing}
 
 
 def groups(items: list[dict]) -> list[list[dict]]:
@@ -257,6 +258,9 @@ def self_test() -> int:
     big |= {"b": f("b", "auth", severity="breaking"), "x": f("x", "skills")}
     assert {i["id"] for i in make_waves(big, {"k": ["b", "x"]}, 5)[0]} >= {"b", "x"}, "breaking comes first in a cluster too"
 
+    parts = f("p", "chat") | {"capabilities": [{"id": "p.1", "status": "exists"}, {"id": "p.2", "status": "partial"}]}
+    assert as_item(parts)["missing"] == ["p.2"] and as_item(parts)["capabilities"] == 1
+
     plan_ = [{"wave": n, "items": w} for n, w in enumerate(waves, 1)]
     own = [{"id": "old", "why": "user said no"}]
     after = pending(own, plan_, 1, "abc")
@@ -288,7 +292,7 @@ def main() -> int:
     a = sub.add_parser("ledger")
     a.add_argument("--waves", required=True)
     a.add_argument("--done", type=int, required=True)
-    a.add_argument("--since", required=True)
+    a.add_argument("--since", required=True, help="first 8 characters of the commit this sync goes to")
     a.add_argument("--ledger", default=str(LEDGER))
     args = p.parse_args()
     if args.self_test:
