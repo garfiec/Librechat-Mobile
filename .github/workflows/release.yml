@@ -361,6 +361,9 @@ jobs:
     name: Build & attach unsigned IPA
     needs: release
     runs-on: xcode-27
+    env:
+      # See ios-release-link in ci.yml. Needs JDK 25.
+      JAVA_TOOL_OPTIONS: -XX:+UseCompactObjectHeaders
     # No `environment: release` — this job uses no signing secrets. It inherits the
     # workflow-level permissions (contents: write to upload the asset; id-token/attestations
     # for provenance parity with the APK).
@@ -378,11 +381,11 @@ jobs:
         with:
           xcode-version: '27.1'
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Setup Gradle
         # SHA-pinned to match the release job's supply-chain policy (Dependabot bumps it).

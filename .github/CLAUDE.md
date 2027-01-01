@@ -86,7 +86,8 @@ Triggers: push to `develop`, PRs targeting `develop`. Concurrency cancels in-pro
 ## Environment
 - `lint`, `test`, `android`: `ubuntu-latest`, JDK 21.
 - iOS jobs (`ios`, `ios-release-link`, release's `ios`, appstore's `upload`): `xcode-27` (Apple Silicon; there
-  is no `iosSimulatorX64` target), JDK 21.
+  is no `iosSimulatorX64` target). `ios` uses JDK 21; the three Release-link jobs use JDK 25 with compact object
+  headers so the link fits the 6 GB heap. Change those three together.
 - Xcode is pinned to `'27.1'`, not `latest-stable`: only an iOS 27.1 SDK build fills the iPhone Duo inner
   display, and `latest-stable` drifts. setup-xcode matches a plain version only against non-beta Xcode, so a
   beta pin fails at "Select Xcode". Bump the pin deliberately, in all four jobs together.
